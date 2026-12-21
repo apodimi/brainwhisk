@@ -61,7 +61,7 @@ class RunnerTests(Fixture):
         elif rule=="concepts":
             ref=runner.design_contract.previous(r,"picasso.references")
             ids=[x["id"] for x in ref["sources"]]
-            doc={"recommendation":"a","recommendation_reason":"fixture reason","rejected_generic_patterns":"fixture critique","concepts":[]}
+            doc={"brief":{"objective":"fixture objective","audience":"fixture audience","primary_task":"fixture task","brand_context":"fixture context","style_intent":"fixture visual intent","style_origin":"research","scope":"fixture scope","critical_views":[{"id":"home","purpose":"fixture main"},{"id":"detail","purpose":"fixture detail"}]},"two_concepts_reason":"fixture reason","recommendation":"a","recommendation_reason":"fixture reason","rejected_generic_patterns":"fixture critique","concepts":[]}
             for c in ("a","b"):
                 doc["concepts"].append({"id":c,"name":c,"brand_specific_idea":c+" idea","business_fit":"fixture","tradeoffs":"fixture",**{k:c+" "+k for k in runner.design_contract.FIELDS},"reference_to_decisions":[{"source_id":rid,"principle":"fixture","decision":"fixture"} for rid in (ids[0],ids[3],ids[4])]})
         elif rule=="live-ready":
@@ -70,7 +70,7 @@ class RunnerTests(Fixture):
         elif rule=="live":
             doc={"page_url":"http://127.0.0.1:8000","provider_version":"fixture","boot_command":"fixture","boot_result":"fixture","poll_event":"synthetic","operator_action":"accepted","selection":"fixture","operator_preview_access":"fixture","overlay_observed":True,"poll_observed":True,"overlay_screenshot":self.image("overlay")}
         elif rule=="renders":
-            doc={"critique_method":"fixture","brand_specific_strength":"fixture","generic_patterns_rejected":"fixture","critical_flow_check":"fixture","preview_url":"http://127.0.0.1:8000","preview_access_evidence":"fixture","preview_reachable":True,"unresolved_material_visual_defects":[],"renders":[{"concept_id":c,"desktop_screenshot":self.image(c+"desktop"),"mobile_screenshot":self.image(c+"mobile"),"visual_observation":"fixture"} for c in ("a","b")]}
+            doc={"critique_method":"fixture","brand_specific_strength":"fixture","generic_patterns_rejected":"fixture","critical_flow_check":"fixture","preview_url":"http://127.0.0.1:8000","preview_access_evidence":"fixture","preview_reachable":True,"unresolved_material_visual_defects":[],"renders":[{"concept_id":c,"desktop_screenshot":self.image(c+"desktop"),"mobile_screenshot":self.image(c+"mobile"),"visual_observation":"fixture","critical_views":[{"view_id":v,"desktop_screenshot":self.image(c+v+"desktop"),"mobile_screenshot":self.image(c+v+"mobile"),"visual_observation":"fixture"} for v in ("home","detail")]} for c in ("a","b")]}
         dest=self.base/(sid+".json");dest.write_text(json.dumps(doc));return dest
     def finish(self,r,sid,outcome="verified"):
         st=runner.item(r,sid)
@@ -204,6 +204,29 @@ class RunnerTests(Fixture):
         r=runner.new_run(M,"design","undecided","deep",[])
         p=self.design_evidence(r,"picasso.visual-qa");doc=json.loads(p.read_text())
         doc["preview_reachable"]=False;p.write_text(json.dumps(doc))
+        with self.assertRaises(ValueError):runner.design_contract.validate("renders",p,r)
+
+    def test_studio_stops_at_design_approval_and_never_implements(self):
+        r=runner.new_run(M,"studio","undecided","deep",[])
+        self.assertEqual(list(r["stages"])[0],"sherlock.brief")
+        self.assertEqual(list(r["stages"])[-1],"picasso.approval")
+        self.assertFalse(any(k.startswith(("macgyver.","inspector.")) for k in r["stages"]))
+        self.preflight(r,"sherlock");self.advance(r,"sherlock")
+        self.preflight(r,"picasso");self.advance(r,"picasso")
+        runner.approve_design(r,"Fixture operator approved")
+        self.assertEqual(runner.report(r)["status"],"complete")
+
+    def test_project_specific_brief_and_all_view_evidence(self):
+        r=runner.new_run(M,"design","undecided","deep",[])
+        self.preflight(r,"picasso")
+        for sid in ("picasso.references","picasso.live-ready","picasso.ux"):
+            self.take(r,sid);self.finish(r,sid)
+        p=self.design_evidence(r,"picasso.creative");doc=json.loads(p.read_text())
+        doc["brief"]["style_origin"]="global preset";p.write_text(json.dumps(doc))
+        with self.assertRaises(ValueError):runner.design_contract.validate("concepts",p,r)
+        self.take(r,"picasso.creative");self.finish(r,"picasso.creative")
+        p=self.design_evidence(r,"picasso.visual-qa");doc=json.loads(p.read_text())
+        doc["renders"][0]["critical_views"].pop();p.write_text(json.dumps(doc))
         with self.assertRaises(ValueError):runner.design_contract.validate("renders",p,r)
 
     def test_design_routes_default_live_only_for_substantial_or_requested(self):

@@ -26,7 +26,7 @@ class CatalogTests(unittest.TestCase):
             self.assertIn(f"directors/{role}.md", text)
             self.assertEqual([p.name for p in entry.iterdir()], ["SKILL.md"])
             self.assertTrue((CORE / "directors" / (role + ".md")).is_file())
-        for rel in ("SKILL.md", "RUNBOOK.md", "skills.json", "providers.json",
+        for rel in ("SKILL.md", "RUNBOOK.md", "ART_DIRECTION.md", "skills.json", "providers.json",
                     "tools/runner.py", "tools/librarian.py", "tools/providers.py", "tools/research.py"):
             self.assertTrue((CORE / rel).is_file(), rel)
 
@@ -38,6 +38,13 @@ class CatalogTests(unittest.TestCase):
             canonical=(CORE/"directors"/(role+".md")).read_text().replace("](../","](../brainwhisk/").rstrip()
             self.assertIn(canonical,data)
             self.assertGreater(len(data.splitlines()),60,role)
+
+    def test_picasso_includes_autonomous_brief_playbook(self):
+        playbook=(CORE/"ART_DIRECTION.md").read_text().rstrip()
+        picasso=(REPO/"skills"/"brainwhisk-picasso"/"SKILL.md").read_text()
+        self.assertIn(playbook,picasso)
+        self.assertIn("Never impose a preset palette",playbook)
+        self.assertIn("Short input; complete brief owned by the Director",playbook)
 
     def test_checkout_links_full_entrypoints_and_preserves_old_migration(self):
         with tempfile.TemporaryDirectory() as d:

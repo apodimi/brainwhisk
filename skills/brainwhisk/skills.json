@@ -413,7 +413,7 @@
       },
       {
         "id": "creative",
-        "description": "Synthesize independent candidate concepts; take creative initiative instead of asking the technical operator to design.",
+        "description": "Resolve brief and project-specific visual intent autonomously; synthesize two or three distinct and original art directions without a universal aesthetic.",
         "skills": [
           "idea-refine",
           "taste"
@@ -706,6 +706,10 @@
       "picasso",
       "macgyver",
       "inspector"
+    ],
+    "studio": [
+      "sherlock",
+      "picasso"
     ],
     "discovery": [
       "sherlock"

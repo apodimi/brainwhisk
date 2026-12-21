@@ -14,6 +14,8 @@ Read and apply each selected SKILL.md and necessary references. At each verified
 
 ## 1. Research before code â€” the design evidence gate
 
+Read [ART_DIRECTION.md](ART_DIRECTION.md) to expand a short project brief without imposing a fixed aesthetic. Use existing project context and user priorities, not a fully prescribed operator prompt.
+
 Use actual host search and visual browser. Start with the specific product, market, brand and user task. Search direct competitors, Greek/regional and international design agencies, galleries (Awwwards, A1 Gallery, Godly, Pinterest, Dribbble, Behance, Mobbin), component discovery (21st.dev and alternatives), and unrelated areas such as editorial, architecture, craft, fashion, product storytelling and retail. These are leads, not a whitelist. Follow thumbnails to real sites. Search in relevant languages, broaden or narrow queries based on weak findings, and find actual project examples from designers. Avoid harvesting generic template sites or writing a list of URLs without opening the real screens.
 
 Record actual screenshot and precise treatment of image framing, composition, editorial grid, discovery patterns, typography, navigation, scroll or interactions. For each, answer: what is distinctive; how would it improve this business; what should we avoid copying? Include evidence about actual products, authenticity and conversion. Find at least 3 direct competitor domains and 3 unrelated visual domains across at least two sectors, six distinct captured images; counts alone do not prove good references. Continue targeted exploration if you cannot identify genuinely transferable design ideas. A competitor's visual weakness is useful negative evidence, not an aesthetic model.
@@ -55,6 +57,17 @@ Use this `picasso.creative` artifact schema (fill the actual data, and repeat 2â
 
 ```json
 {
+  "brief":{
+    "objective":"project goal",
+    "audience":"actual audience",
+    "primary_task":"main user task",
+    "brand_context":"actual identity, assets and constraints",
+    "style_intent":"project-specific visual hypothesis",
+    "style_origin":"mixed",
+    "scope":"design scope",
+    "critical_views":[{"id":"main","purpose":"representative critical screen"}]
+  },
+  "two_concepts_reason":"only include if presenting two rather than three",
   "recommendation":"direction-a",
   "recommendation_reason":"actual tradeoff tied to business goals",
   "rejected_generic_patterns":"specific common patterns considered and rejected",
@@ -77,7 +90,7 @@ Use this `picasso.creative` artifact schema (fill the actual data, and repeat 2â
 }
 ```
 
-The example is intentionally incomplete; the validator requires 2â€“3 concepts, at least three distinct references each and substantive structural differences. It validates structure, not creative quality. If art directions are generic or too alike, reject and rethink before making more code. Do not ask the operator to invent the layout; allow the operator to judge actual high-quality alternatives.
+The example is intentionally incomplete; the validator requires the resolved project-specific brief, style origin (operator, brand, research or mixed), declared critical views, 2â€“3 concepts (and a reason for only two), at least three distinct references each and substantive structural differences. Do not select a global style preset. The agent determines real critical views for the scope, not merely a homepage. It validates structure, not creative quality. If art directions are generic or too alike, reject and rethink before making more code. Do not ask the operator to invent the layout; allow the operator to judge actual high-quality alternatives.
 
 ## 4. Render real previews and start the real interactive session
 
@@ -125,11 +138,22 @@ Capture actual desktop and mobile evidence for each direction before or after th
   "preview_reachable":true,
   "preview_access_evidence":"operator-side access evidence; not merely curl in sandbox",
   "unresolved_material_visual_defects":[],
-  "renders":[{"concept_id":"direction-a","desktop_screenshot":"/actual/desktop.png","mobile_screenshot":"/actual/mobile.png","visual_observation":"specific observed result"}]
+  "renders":[{
+    "concept_id":"direction-a",
+    "desktop_screenshot":"/actual/desktop.png",
+    "mobile_screenshot":"/actual/mobile.png",
+    "visual_observation":"specific observed result",
+    "critical_views":[{
+      "view_id":"main",
+      "desktop_screenshot":"/actual/desktop.png",
+      "mobile_screenshot":"/actual/mobile.png",
+      "visual_observation":"specific main screen observation"
+    }]
+  }]
 }
 ```
 
-Include all actual concept IDs and distinct screenshots. Never certify subjective creativity or provenance from JSON. The runner validates minimum proof structure and prevents silent limited results, not whether an agent's statements are true. If material defects remain, rework or mark blocked. Final design selection is a separate human gate; production cannot start until approved.
+Include all actual concept IDs and distinct screenshots. Every render also includes a `critical_views` array matching the declared brief, each object with `view_id`, `desktop_screenshot`, `mobile_screenshot` and `visual_observation`; capture every relevant screen for each concept. The overview preview can reuse its own corresponding critical-view screenshot pair, but different critical views must have different captures. Never certify subjective creativity or provenance from JSON. The runner validates minimum proof structure and prevents silent limited results, not whether an agent's statements are true. If material defects remain, rework or mark blocked. Final design selection is a separate human gate; production cannot start until approved.
 
 ## Reduced scope
 

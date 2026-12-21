@@ -2,6 +2,8 @@
 
 The Design Director is a creative collaborator, not a template picker. Research is performed with actual host web search and browser tools or explicitly configured reviewed browser MCP. The bundled evidence tool generates search leads and validates diversity and recorded artifacts; it is **not a search engine**, does not execute webpages and cannot independently certify observations.
 
+Read [ART_DIRECTION.md](ART_DIRECTION.md) for the autonomous short-brief workflow and adaptive research; there is no default aesthetic.
+
 ## Start with the brief
 
 ```bash
@@ -16,7 +18,7 @@ Use the returned research ID and leads. Add queries that target this exact niche
 2. **Picasso** opens real relevant sites and unrelated excellent sites, with visual desktop/mobile inspection. Aim for at least 3 distinct competitor domains and 3 distinct cross-industry domains in a deep run, covering at least two unrelated industries; small projects can use the quick bar. Capture proof where allowed. This is a minimum evidence check, not a quota that justifies bad references.
 3. Extract individual principles separately: editorial rhythm, image framing, hierarchy, typography, navigation, composition, information flow, interaction and when motion serves a user purpose. Ask which business or UX goal each solves; reject incompatible combinations.
 4. Compose two or three genuinely distinct **original** concepts; invent a brand-specific signature idea not directly copied from a reference. A component library is an optional implementation aid selected after art direction, not a substitute for it. Avoid visually indistinguishable copies, proprietary assets, template stitching, gratuitous effects, meaningless labels, and repeated generic card/gradient patterns.
-5. Produce modular prototype files with realistic permitted assets; present actual rendered alternatives. Use Impeccable critique/Live if configured and appropriate, plus independent visual QA. Let the operator compare choices without having to prescribe typefaces or colors. Obtain explicit selected direction before production implementation.
+5. Produce modular prototype files with realistic permitted assets; present actual rendered alternatives. Use mandatory Impeccable critique and real Live in deep design, plus independent visual QA. Let the operator compare choices without having to prescribe typefaces or colors. Obtain explicit selected direction before production implementation.
 
 ## Record real evidence
 
@@ -33,7 +35,7 @@ python3 tools/research.py --project /path/to/project coverage RESEARCH_ID --dept
 
 The example URL is a placeholder, not a discovered reference. Use actual observed URLs. Categories distinguish competitors, cross-industry, galleries, components, brand and SEO. For an accessible text-only source use `--kind text` or `browser-text`, not visual. For measured data, `--kind metric --metric '{"name":"keyword volume","value":123,"unit":"monthly searches","date":"actual-source-date"}'` is illustrative syntax only: replace it with real measured data, source URL and date. Never fill gaps with invented values.
 
-Coverage verifies evidence counts, categories and screenshot file integrity, not the authenticity of observations or artistic quality. If coverage is limited, find better references; if tools or permission make that impossible, state exactly what is missing and mark the stage limited. Never pass a visual gate based on text only.
+Coverage verifies evidence counts, categories and screenshot file integrity, not the authenticity of observations or artistic quality. If coverage is limited, find better references; if tools or permission make that impossible, state exactly what is missing and mark Picasso blocked. Never pass a visual gate based on text only.
 
 ## Taste feedback
 
@@ -49,4 +51,4 @@ Default feedback is local to that customer. If the operator specifically approve
 
 ## Deep visual evidence gate
 
-Follow [DESIGN_GATES.md](DESIGN_GATES.md). Deep design verified references use the actual research record exported by research.py show, including six distinct screenshot captures (not the same screenshot repeated), actual distinct domains and specific transferable observations. Go beyond a quota: investigate new design agencies, galleries leading to actual sites, product interaction and independent sectors, critique clichés and require concrete reference-to-decision mappings. If coverage is reduced, obtain actual operator approval before marking a strict design gate limited.
+Follow [DESIGN_GATES.md](DESIGN_GATES.md). Deep design verified references use the actual research record exported by research.py show, including six distinct screenshot captures (not the same screenshot repeated), actual distinct domains and specific transferable observations. Go beyond a quota: investigate new design agencies, galleries leading to actual sites, product interaction and independent sectors, critique clichés and require concrete reference-to-decision mappings. If coverage is insufficient, continue evidence gathering or block Picasso. No limited outcome.

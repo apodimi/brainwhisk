@@ -1,7 +1,7 @@
 """Minimum design evidence checks, not automated judgments of aesthetic quality.
 
 The live/browser observations and critique statements must come from actual host actions.
-This module checks shape, artifact integrity and explicit fallback consent, not their truth.
+This module checks shape, artifact integrity and mandatory evidence, not their truth.
 """
 import hashlib
 import itertools
@@ -69,6 +69,15 @@ def validate(rule,artifact,run):
         concepts=doc.get("concepts")
         demand(isinstance(concepts,list) and 2<=len(concepts)<=3,"Require two or three substantially different original art directions")
         nonempty(doc,("recommendation","recommendation_reason","rejected_generic_patterns"))
+        if len(concepts)==2:
+            nonempty(doc,("two_concepts_reason",))
+        brief=doc.get("brief")
+        nonempty(brief,("objective","audience","primary_task","brand_context","style_intent","style_origin","scope"))
+        demand(brief["style_origin"] in ("operator","brand","research","mixed"),"Style intent must derive from project inputs or research, never a global preset")
+        views=brief.get("critical_views")
+        demand(isinstance(views,list) and bool(views),"Resolve critical screens from actual project brief")
+        for view in views: nonempty(view,("id","purpose"))
+        demand(len({v["id"] for v in views})==len(views),"Duplicate critical view identifiers")
         verified=previous(run,"picasso.references")
         sources={s["id"]:s for s in verified["sources"] if s.get("kind")=="visual"} if verified else {}
         for c in concepts:
@@ -113,6 +122,19 @@ def validate(rule,artifact,run):
         for r in renders:
             nonempty(r,("concept_id","desktop_screenshot","mobile_screenshot","visual_observation"))
             hashes.extend((image_hash(r["desktop_screenshot"]),image_hash(r["mobile_screenshot"])))
+            if concepts:
+                expected={v["id"] for v in concepts["brief"]["critical_views"]}
+                views=r.get("critical_views")
+                demand(isinstance(views,list) and all(isinstance(v,dict) for v in views),"Capture each critical screen, not just a homepage")
+                demand({v.get("view_id") for v in views}==expected and len(views)==len(expected),"Render each declared critical view for each concept")
+                pairs=set()
+                for view in views:
+                    nonempty(view,("view_id","desktop_screenshot","mobile_screenshot","visual_observation"))
+                    pair=(image_hash(view["desktop_screenshot"]),image_hash(view["mobile_screenshot"]))
+                    demand(pair[0]!=pair[1],"Desktop and mobile proof must be distinct")
+                    # The main preview may be one critical view; no duplicate views within a concept.
+                    demand(pair not in pairs,"Duplicate critical-view screenshot pairs")
+                    pairs.add(pair)
         demand(len(hashes)==len(set(hashes)),"Repeated screenshots cannot establish distinct responsive concepts")
     else:raise ValueError("Unknown design evidence rule")
     return doc

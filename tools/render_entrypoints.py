@@ -64,6 +64,9 @@ def render(role, manifest):
     # Keep every instruction from the source playbook; adjust relative link
     # targets from core/directors to the installed sibling core.
     playbook = source.read_text().replace("](../", "](../brainwhisk/")
+    if role == "picasso":
+        # Include the full reusable brief methodology, not a style prescription.
+        playbook += "\n---\n\n" + (CORE/"ART_DIRECTION.md").read_text()
     if role in ("librarian", "timekeeper"):
         commands = ("Use the actual `librarian.py` / `providers.py` maintenance commands for capability work, or `runner.py list/status/ledger` for Timekeeper. Respect exact review, scope and approval policies; do not launch unnecessary stages.")
     else:

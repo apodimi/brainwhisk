@@ -75,7 +75,7 @@ def resolve(skills, ids):
 def make_plan(m, mode, stack, depth, features):
     stages, deferred, ids = [], [], []
     # Substantial design defaults to a real interactive Live session. Explicit
-    # live also works on a quick design. Missing Live requires a recorded waiver.
+    # live also works on a quick design. Missing selected Live blocks Picasso.
     features=set(features)
     if depth=="deep" and "picasso" in m["profiles"][mode]:features.add("live")
     for director in m["profiles"][mode]:

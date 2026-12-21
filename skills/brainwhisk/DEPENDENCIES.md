@@ -24,7 +24,7 @@ python3 tools/librarian.py --project /path/to/project prepare --mode dev --stack
 python3 tools/librarian.py --project /path/to/project prepare --mode dev --stack custom
 ```
 
-`full` plans discovery → design → implementation → independent review. Without an explicit/confirmed stack it stops its dependency plan at the stack decision; run development preflight once the target is confirmed. Ringleader separately enforces design approval. Standalone modes: `discovery`, `design`, `dev`, `review`, or a named Director. `--depth quick` excludes deep-only stages; `deep` is default for substantial projects. Localized edits should bypass the full pipeline. Enable `--feature blocks`, `components`, `motion`, `variants`, `api`, `bug`, or `security-scan` only when justified. Runtime permissions and scope still apply.
+`full` plans discovery → design → implementation → independent review. Without an explicit/confirmed stack it stops its dependency plan at the stack decision; run development preflight once the target is confirmed. Ringleader separately enforces design approval. The `studio` profile runs Sherlock then Picasso and stops at human design approval. Standalone modes: `discovery`, `design`, `dev`, `review`, or a named Director. `--depth quick` excludes deep-only stages; `deep` is default for substantial projects. Localized edits should bypass the full pipeline. Enable `--feature blocks`, `components`, `motion`, `variants`, `api`, `bug`, or `security-scan` only when justified. Runtime permissions and scope still apply.
 
 ## Mandatory Picasso dependencies
 

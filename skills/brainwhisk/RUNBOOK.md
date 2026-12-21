@@ -42,6 +42,8 @@ Use absolute paths to the installed core package's scripts and the actual projec
 
 ```bash
 python3 "$BW/tools/runner.py" --project "$PROJECT" start --mode design --depth deep
+# New design from a short business brief: discovery + design, no production
+python3 "$BW/tools/runner.py" --project "$PROJECT" start --mode studio --depth deep
 python3 "$BW/tools/runner.py" --project "$PROJECT" list
 python3 "$BW/tools/runner.py" --project "$PROJECT" status RUN_ID
 ```
@@ -68,7 +70,7 @@ Read each approved entrypoint returned by claim and any required relative resour
 
 ```bash
 python3 "$BW/tools/research.py" --project "$PROJECT" show RESEARCH_ID > "$PROJECT/design-research.json"
-python3 "$BW/tools/runner.py" --project "$PROJECT" finish RUN_ID picasso.references LEASE --outcome verified --artifact "$PROJECT/design-research.json" --details "Opened actual pages, recorded source evidence and limitations"
+python3 "$BW/tools/runner.py" --project "$PROJECT" finish RUN_ID picasso.references LEASE --outcome verified --artifact "$PROJECT/design-research.json" --usage "$PROJECT/design-research-usage.json" --details "Opened actual pages, recorded source evidence and limitations"
 ```
 
 Set `--outcome limited` if coverage is incomplete but a documented deliverable exists; Picasso rejects limited outcomes (see [DESIGN_GATES.md](DESIGN_GATES.md)); use blocked or failed when the required outcome cannot be completed. Never mark missing research, tests, security scans or screenshot inspections verified. The runner snapshots evidence and hashes it. Long projects should keep artifacts in the project or a private working area; never commit client screenshots, keys or confidential data to BrainWhisk itself.

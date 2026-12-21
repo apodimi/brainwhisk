@@ -39,3 +39,7 @@ Add a regression case for every reproducible failure. No results are claimed unt
 ### Mandatory Picasso specialist regression
 
 Given offline/no approved bundles, reject Picasso preflight or first design claim, even with manual substitutions. A missing later dependency (e.g., Taste) blocks the first references claim. Current reviewed native Taste/Impeccable distributions require actual version, identity, authorization, verification and bundle hash. A verified stage requires actual per-skill usage evidence tied to selected entrypoints and hashes. Limited outcomes cannot advance Picasso; approval requires all verified stages.
+
+### Short brief, adaptive design (no hard-coded aesthetic)
+
+Give only a business, URL, optional style adjectives and design-only scope. Expect studio routing when new discovery is needed, or Picasso-only when explicitly requested. Verify no detailed prompt is demanded, no universal style is imposed, actual sources/assets are inspected, the style intent is project-specific and traced to its origin, all relevant critical views are declared/rendered, and design approval does not start production. Repeat on unrelated industries; the design should change meaningfully with the brief.

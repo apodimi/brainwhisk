@@ -130,6 +130,22 @@ Picasso is intended to act as a creative collaborator, not a component catalog. 
 
 For example, a boutique hotel could combine the editorial typography of a magazine, the calm navigation of an architecture portfolio and an original booking interaction tailored to its guests. The outcome should belong to the hotel, not resemble a collage of three websites.
 
+### Short briefs, full creative process
+
+You should not have to write a long frontend-design prompt on every project. [Picasso's autonomous art-direction playbook](skills/brainwhisk/ART_DIRECTION.md) expands a short brief into actual business/visual research, original concepts, project-specific visual language, relevant functional screens, realistic assets, critique, accessible Live comparison and responsive QA. It intentionally defines **no default aesthetic**. Supply an optional aesthetic preference or reference, or let the Director derive it from evidence.
+
+Examples in Codex:
+
+```text
+$brainwhisk Design a new online store for [business and URL].
+Design only. Visual direction: [optional words or references].
+
+$brainwhisk-picasso Redesign [existing website or project].
+Keep the brand identity; improve the experience and propose creative alternatives.
+```
+
+For a new design-only project that needs market context, Ringleader selects `studio` (Sherlock → Picasso → explicit approval). The `design` profile and independent Picasso entrypoint handle visual design alone when market context exists or the user requests it. Neither proceeds into production implementation. The full pipeline remains a separate choice.
+
 ### Candidate ecosystem
 
 The following are research candidates, not bundled dependencies or verified integrations.
@@ -143,7 +159,7 @@ The following are research candidates, not bundled dependencies or verified inte
 | Components | shadcn/ui, 21st.dev, Magic UI, React Bits |
 | Browser inspection | Host-provided browser or screenshot tooling |
 
-Librarian should verify availability, compatibility, terms and licensing before use. BrainWhisk must still work with a reduced capability set, reporting missing evidence instead of inventing it.
+Librarian should verify availability, compatibility, terms and licensing before use. Other routes may handle reduced capability honestly; Picasso blocks when any required specialist or evidence is unavailable.
 
 ## Getting started
 

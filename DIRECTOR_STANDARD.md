@@ -1,0 +1,15 @@
+# Director development standard
+
+Every director is an operational playbook, not a persona prompt. Keep the repository flat and load only relevant instructions. The operator is technical, not necessarily a designer; own reversible creative and technical decisions.
+
+## Required coverage
+Each director must define mission, triggers, non-goals, inputs, outputs, decision rules, workflows for normal and exceptional cases, tool selection and fallback, permissions, handoffs, quality gates, stopping conditions, examples and evaluation scenarios. Cover greenfield, existing projects, incomplete briefs, unavailable tools, conflicting evidence, interrupted work and scope changes where relevant.
+
+## Shared principles
+Research real competitors and diverse references before substantial design. Extract individual principles, synthesize original ideas, recommend a direction, and avoid template imitation. Reuse existing skills rather than duplicating them. Verify tool availability and licensing; prefer economical options and terminal-first workflows. Do not require design expertise from the operator. Ask only blocking or consequential questions. Preserve accessibility, usability, performance, security and existing functionality.
+
+## Evaluation
+For each scenario define input, available capabilities, expected decisions, prohibited behavior and observable pass criteria. Compare baseline and BrainWhisk on equivalent tasks and budgets. Record actual evidence, not assumed success. Every discovered failure should produce a reproducible regression case and a targeted instruction improvement. Avoid overfitting to one project or adding rules without a demonstrated purpose.
+
+## Definition of done
+A director is drafted when its playbook and scenario coverage exist; integrated when the orchestrator routes to it; validated only after real host-agent evaluations. Report these states separately. No claim of exhaustive coverage or guaranteed quality.

@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from urllib.parse import urlparse
 import librarian as lib
 
@@ -120,13 +121,31 @@ def check_record(state,provider,record,spec):
     return root
 
 
-def prepare(state,provider,spec,npm,version=None):
+def prepare(state,provider,spec,npm,version=None,*,fresh=False,refresh=False):
     if spec["kind"]!="npm":
         return {"status":"manual-review",**spec}
     active=lib.read_json(state/"providers.lock.json",{}).get(provider)
     result={"provider":provider,"active_version":active and active["version"],"docs":spec["docs"]}
     try:
-        version=version or npm.latest(spec["package"])
+        if version is None:
+            head_path=state/"provider-versions.json"
+            heads=lib.read_json(head_path,{})
+            prior=heads.get(spec["package"],{})
+            age=time.time()-prior.get("checked_at",0)
+            recent=bool(fresh and 0<=age<lib.FRESH_SECONDS and VER.fullmatch(prior.get("version","")))
+            if recent and not refresh:
+                version=prior["version"]
+                result["version_check"]="recent"
+            else:
+                try:
+                    version=npm.latest(spec["package"])
+                    heads[spec["package"]]={"version":version,"checked_at":time.time()}
+                    if fresh:lib.atomic_json(head_path,heads)
+                    result["version_check"]="online"
+                except (OSError,ValueError,subprocess.SubprocessError) as e:
+                    if not recent:raise
+                    version=prior["version"]
+                    result.update(version_check="recent",network_error=lib.error_code(e))
         demand(VER.fullmatch(version),"Use an exact semantic version")
         result["available_version"]=version
         if active and active["version"]==version:
@@ -145,7 +164,7 @@ def prepare(state,provider,spec,npm,version=None):
         demand(rec and rec["sha256"]==tree_hash(root) and rec["package"]==spec["package"],"Untrusted or corrupt staged package")
         result.update(status="update-pending-review" if active else "pending-review",candidate=dict(rec,path=str(root)))
     except (OSError,ValueError,TypeError,subprocess.SubprocessError) as e:
-        result.update(status="check-failed",error=str(e))
+        result.update(status="check-failed",error=lib.error_code(e))
     return result
 
 
@@ -164,34 +183,37 @@ def approve(state,provider,spec,version,fingerprint,rollback=False):
     return rec
 
 
-def activation(state,provider,spec,project):
+def activation(state,provider,spec,project,scope="project"):
     demand(spec["kind"]=="npm","Use the documented manual reviewed setup")
     active=lib.read_json(state/"providers.lock.json",{}).get(provider)
     demand(active,"Provider not approved")
     root=check_record(state,provider,active,spec)
     binary=str(installed_bin(root,spec))
     kind=spec["activation"]
+    demand(scope in ("project","global") and (scope=="project" or kind=="impeccable"),"Global activation supported only for Impeccable with explicit scope authorization")
     if kind=="mcp":
         argv=["codex","mcp","add","brainwhisk-"+provider,"--",binary,*spec.get("mcp_args",[])]
         return {"argv":argv,"cwd":str(project),"warning":"This configures a local Codex MCP server, possibly user-wide. Review scope and permissions. Verify actual tool availability after reconnect; do not attach to personal browser sessions."}
     if kind=="impeccable":
-        return {"argv":[binary,"install","--providers=codex","--scope=project"],"cwd":str(project),
+        return {"argv":[binary,"install","--providers=codex","--scope="+scope],"cwd":str(project),
                 "warning":"Impeccable installer may write skills/hooks or obtain a runtime binary. Review changes, approve hooks separately, verify actual version and Live mode. No automatic hook trust."}
     return {"argv":[binary,"--help"],"cwd":str(project),"warning":"Use exact binary only after operator authorization; follow official provider instructions for authentication, charges and data exposure."}
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("--project",type=Path,default=Path.cwd())
+    parser.add_argument("--project-only",action="store_true",help="Use legacy isolated provider cache")
     providers=lib.read_json(ROOT/"providers.json")["providers"]
     sub=parser.add_subparsers(dest="cmd",required=True)
     sub.add_parser("list")
     for name in ("check","prepare","approve","rollback","activation","activate"):
         p=sub.add_parser(name);p.add_argument("provider",choices=providers)
-        if name=="prepare":p.add_argument("--version")
+        if name=="prepare":p.add_argument("--version");p.add_argument("--refresh",action="store_true")
         if name in ("approve","rollback"):p.add_argument("version")
         if name=="approve":p.add_argument("--sha256",required=True);p.add_argument("--reviewed",action="store_true",required=True)
+        if name in ("activation","activate"):p.add_argument("--scope",choices=("project","global"),default="project")
         if name=="activate":p.add_argument("--confirm",action="store_true",required=True)
-    a=parser.parse_args();project=a.project.resolve();state=lib.project_state(project)
+    a=parser.parse_args();project=a.project.resolve();state=lib.project_state(project) if a.project_only else lib.shared_state()
     try:
         if a.cmd=="list":out={"providers":providers,"approved":lib.read_json(state/"providers.lock.json",{})}
         else:
@@ -208,7 +230,7 @@ def main():
                     else:
                         npm=Npm()
                         try:
-                            if a.cmd=="prepare":out=prepare(state,a.provider,spec,npm,a.version)
+                            if a.cmd=="prepare":out=prepare(state,a.provider,spec,npm,a.version,fresh=not a.project_only,refresh=a.refresh)
                             else:
                                 active=lib.read_json(state/"providers.lock.json",{}).get(a.provider)
                                 try:
@@ -219,7 +241,7 @@ def main():
                         finally:npm.close()
                 elif a.cmd in ("approve","rollback"):out=approve(state,a.provider,spec,a.version,getattr(a,"sha256",None),a.cmd=="rollback")
                 else:
-                    out=activation(state,a.provider,spec,project)
+                    out=activation(state,a.provider,spec,project,a.scope)
                     if a.cmd=="activate":
                         demand(spec["activation"]!="manual","Manual authentication/provider setup requires separate guided execution")
                         # Explicit operator invocation only, never automatic from prepare/runner.

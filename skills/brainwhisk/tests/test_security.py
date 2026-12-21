@@ -88,6 +88,21 @@ class SecurityTests(unittest.TestCase):
                 self.assertEqual(call.call_args.kwargs["env"]["NPM_CONFIG_IGNORE_SCRIPTS"],"true")
         finally:npm.close()
 
+    def test_native_cache_rejects_mutation_and_wrong_revision(self):
+        import bootstrap
+        root=self.base/"native";root.mkdir()
+        entry=root/"SKILL.md";entry.write_text("---\nname: impeccable\n---\nfixture")
+        record={"repo":"pbakaus/impeccable","upstream_commit":"a"*40,"name":"impeccable"}
+        saved=dict(record,reviewed=True,distribution_path=str(root),entrypoint=str(entry),sha256=lib.digest(root))
+        self.assertTrue(bootstrap.reusable(record,saved))
+        self.assertFalse(bootstrap.reusable(dict(record,upstream_commit="b"*40),saved))
+        entry.write_text("changed")
+        self.assertFalse(bootstrap.reusable(record,saved))
+
+    def test_project_ledgers_are_not_shared_dependency_state(self):
+        self.assertNotEqual(lib.project_state(self.base/"a"),lib.project_state(self.base/"b"))
+        self.assertNotEqual(lib.project_state(self.base/"a"),lib.shared_state())
+
     def test_public_research_rejects_ambiguous_destinations(self):
         invalid=["http://127.1/","http://2130706433/","http://0x7f000001/","http://0177.0.0.1/",
                  "http://192.168.1.1/","http://169.254.169.254/","https://[::1]/","https://foo.localhost/",

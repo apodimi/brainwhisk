@@ -35,6 +35,9 @@ python3 tools/providers.py --project /path/to/project activation impeccable
 
 ```sh
 python3 tools/providers.py --project /path/to/project activate impeccable --confirm
+# Only if the operator explicitly authorizes all-projects installation:
+python3 tools/providers.py --project /path/to/project activation impeccable --scope global
+python3 tools/providers.py --project /path/to/project activate impeccable --scope global --confirm
 ```
 
 Impeccable's installer is invoked from the approved local package with project scope and Codex target; it may additionally obtain its platform engine or offer hooks. Do not approve hooks on the operator's behalf. Inspect the resulting native skill and runtime version, then actually exercise critique or Live on a local prototype. A package version check is not proof that the engine/Live runtime or native skill is present. Use the documented Impeccable invocation from the actual host skill picker and follow current provider instructions, including any needed reload. Never inject Live into production.
@@ -58,11 +61,11 @@ python3 tools/providers.py --project /path/to/project check chrome-devtools
 python3 tools/providers.py --project /path/to/project rollback impeccable PREVIOUS_REVIEWED_VERSION
 ```
 
-Rollback selects a previously reviewed intact package. Reconfigure/verify the actual host if its existing configuration still points to a different version. The cache and approval state are per project. Native MCP registration is host-managed; do not interpret a local lock as a guarantee of matching configured runtime.
+Rollback selects a previously reviewed intact package. Reconfigure/verify the actual host if its existing configuration still points to a different version. Public package bytes and explicit reusable review decisions are shared per user; project configuration/evidence remains isolated. Native MCP registration is host-managed; do not interpret a local lock as a guarantee of matching configured runtime.
 
 ## Providers with dedicated distributions
 
-Taste and WooCommerce pack their own resources. `providers.py check taste` and `check woocommerce` inspect upstream Git HEAD when reachable and return official setup instructions. They do not execute external build scripts. Use the exact reviewed release archive/checksum for Taste and exact reviewed repository commit for WooCommerce; prepare and inspect the complete pack including relative resources. Do not copy only SKILL.md when upstream uses shared resources. Record version and verification in run evidence. If user declines or host cannot load a required Picasso distribution, block Picasso. Other Directors may use a documented verified equivalent only where appropriate. This intentionally does not promise unattended external installer support.
+Current Taste compact distribution is automatically staged by Librarian; use its actual scripts and guides. Older Taste kit and WooCommerce pack their own resources. `providers.py check taste` and `check woocommerce` inspect upstream Git HEAD when reachable and return official setup instructions. They do not execute external build scripts. Use the exact reviewed release archive/checksum for Taste and exact reviewed repository commit for WooCommerce; prepare and inspect the complete pack including relative resources. Do not copy only SKILL.md when upstream uses shared resources. Record version and verification in run evidence. If user declines or host cannot load a required Picasso distribution, block Picasso. Other Directors may use a documented verified equivalent only where appropriate. For a missing required Impeccable, prepare automatically stages the pinned npm package. Review it in the consolidated setup batch, perform the specifically authorized native activation and save verified native evidence. Reuse verified current installations; recheck actual host runtime on every project. Never enable unreviewed hooks.
 
 ## Upstream references
 

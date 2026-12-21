@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BrainWhisk's approval-gated, project-scoped skill resolver. Python 3.10+ and Git."""
+"""BrainWhisk's approval-gated public skill resolver. Python 3.10+ and Git."""
 import argparse
 import contextlib
 import hashlib
@@ -13,11 +13,13 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 STACKS = ("undecided", "wordpress", "woocommerce", "payload", "react", "custom")
 FEATURES = ("components", "blocks", "api", "bug", "security-scan", "motion", "variants", "live")
+FRESH_SECONDS = 24 * 60 * 60
 MAX_BYTES = 64 * 1024 * 1024
 ID = re.compile(r"[a-z0-9][a-z0-9-]*\Z")
 SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
@@ -40,6 +42,10 @@ def validate(m):
             p = PurePosixPath(s["path"])
             demand(not p.is_absolute() and p.parts and ".." not in p.parts and not p.parts[0].startswith("-"), f"Unsafe path: {key}")
             demand(ID.fullmatch(s["name"]), f"Invalid skill name: {key}")
+            demand(type(s.get("max_bytes",MAX_BYTES)) is int and 0<s.get("max_bytes",MAX_BYTES)<=192*1024*1024,"Invalid bounded archive size")
+            for required in s.get("required_files", []):
+                r = PurePosixPath(required)
+                demand(r.parts and not r.is_absolute() and ".." not in r.parts, "Unsafe required resource")
         for dep in s["depends_on"]:
             demand(dep in skills, f"Unknown dependency: {dep}")
     resolve(skills, list(skills))  # checks cycles even off the selected route
@@ -174,6 +180,27 @@ def locked(state):
         yield
 
 
+def error_code(error):
+    # Never print raw subprocess stderr: it can contain credentials or local paths.
+    raw = getattr(error, "stderr", b"") or str(error)
+    message = (raw.decode(errors="replace") if isinstance(raw, bytes) else str(raw)).lower()
+    if any(x in message for x in ("could not resolve", "enotfound", "eai_again", "name resolution", "nodename nor servname")):
+        return "DNS_FAILURE"
+    if any(x in message for x in ("certificate", "ssl", "tls", "self signed")):
+        return "TLS_FAILURE"
+    if isinstance(error, subprocess.TimeoutExpired) or any(x in message for x in ("timed out", "etimedout", "timeout")):
+        return "NETWORK_TIMEOUT"
+    if any(x in message for x in ("failed to connect", "network", "connection refused", "econnrefused", "econnreset", "operation not permitted", "permission denied")):
+        return "NETWORK_UNAVAILABLE"
+    if any(x in message for x in ("authentication", "403", "401", "repository not found")):
+        return "ACCESS_OR_REPO_ERROR"
+    if isinstance(error, subprocess.CalledProcessError):
+        return "COMMAND_FAILED"
+    if isinstance(error, ValueError):
+        return str(error)
+    return type(error).__name__
+
+
 class GitSource:
     """Never check out or execute upstream code during retrieval."""
     def __init__(self):
@@ -186,6 +213,7 @@ class GitSource:
                     "GIT_TERMINAL_PROMPT":"0", "GIT_LFS_SKIP_SMUDGE":"1",
                     "LC_ALL":"C"}
         self.heads, self.repos = {}, {}
+        self.host_error = None
 
     def close(self):
         self.temp.cleanup()
@@ -200,6 +228,8 @@ class GitSource:
     def head(self, repo):
         demand(isinstance(repo,str) and REPO.fullmatch(repo) and all(c not in (".","..") for c in repo.split("/")),"Invalid upstream repository")
         if repo not in self.heads:
+            if self.host_error is not None:
+                raise self.host_error
             try:
                 result = self.git("ls-remote", "--exit-code", f"https://github.com/{repo}.git", "HEAD", timeout=30)
                 parts = result.decode().split()
@@ -207,6 +237,8 @@ class GitSource:
                 self.heads[repo] = parts[0]
             except (OSError, ValueError, subprocess.SubprocessError) as e:
                 self.heads[repo] = e
+                if error_code(e) in ("DNS_FAILURE", "TLS_FAILURE", "NETWORK_UNAVAILABLE", "NETWORK_TIMEOUT"):
+                    self.host_error = e
         if isinstance(self.heads[repo], Exception):
             raise self.heads[repo]
         return self.heads[repo]
@@ -216,8 +248,7 @@ class GitSource:
         demand(REPO.fullmatch(repo) and all(c not in (".","..") for c in repo.split("/")) and SHA.fullmatch(sha),"Invalid exact source revision")
         key = (repo, sha)
         if key not in self.repos:
-            tmp = self.base / str(len(self.repos))
-            tmp.mkdir()
+            tmp = Path(tempfile.mkdtemp(dir=self.base,prefix="repo-"))
             self.git("init", "--bare", cwd=tmp)
             self.git("fetch", "--no-tags", "--depth=1", f"https://github.com/{repo}.git", sha, cwd=tmp)
             demand(self.git("rev-parse", "FETCH_HEAD", cwd=tmp).decode().strip() == sha, "Fetched unexpected revision")
@@ -226,7 +257,8 @@ class GitSource:
         archive = self.base / "bundle.tar"
         with archive.open("wb") as f:
             self.git("archive", "--format=tar", sha, "--", spec["path"], cwd=src, output=f)
-        demand(archive.stat().st_size <= MAX_BYTES, "Skill archive too large")
+        limit=spec.get("max_bytes",MAX_BYTES)
+        demand(archive.stat().st_size <= limit, "Skill archive too large")
         prefix = PurePosixPath(spec["path"])
         files, total = set(), 0
         with tarfile.open(archive, "r:") as tar:
@@ -240,7 +272,7 @@ class GitSource:
                 demand(rel.parts and str(rel) not in files, "Duplicate/invalid member")
                 files.add(str(rel))
                 total += member.size
-                demand(total <= MAX_BYTES and len(files) <= 5000, "Skill bundle too large")
+                demand(total <= limit and len(files) <= 5000, "Skill bundle too large")
                 out = dest.joinpath(*rel.parts)
                 out.parent.mkdir(parents=True, exist_ok=True)
                 with tar.extractfile(member) as rf, out.open("xb") as wf:
@@ -258,6 +290,8 @@ class GitSource:
 
 def valid_bundle(spec, bundle):
     fingerprint=digest(bundle)
+    for required in spec.get("required_files", []):
+        demand((bundle/required).is_file(), "Missing required skill resource: "+required)
     entry=bundle/"SKILL.md"
     demand(entry.is_file() and not entry.is_symlink() and entry.stat().st_size<=MAX_BYTES,"Invalid skill entrypoint")
     raw=entry.read_text(encoding="utf-8")
@@ -289,18 +323,38 @@ def approved(state, key, spec, lock):
     return dict(rec, entrypoint=str(path / "SKILL.md"))
 
 
-def prepare(m, plan, state, source, offline=False):
+def head_with_freshness(source, repo, heads, fresh, refresh):
+    prior = heads.get(repo, {})
+    age = time.time() - prior.get("checked_at", 0)
+    recent = isinstance(prior.get("commit"), str) and SHA.fullmatch(prior["commit"]) and 0 <= age < FRESH_SECONDS
+    if fresh and recent and not refresh:
+        return prior["commit"], {"head_check":"recent", "checked_at":prior["checked_at"]}
+    try:
+        sha = source.head(repo)
+    except (ValueError, OSError, subprocess.SubprocessError) as e:
+        if fresh and recent:
+            return prior["commit"], {"head_check":"recent", "checked_at":prior["checked_at"], "network_error":error_code(e)}
+        raise
+    demand(SHA.fullmatch(sha), "Invalid upstream ref")
+    checked = time.time()
+    heads[repo] = {"commit":sha,"checked_at":checked}
+    return sha, {"head_check":"online", "checked_at":checked}
+
+
+def prepare(m, plan, state, source, offline=False, *, fresh=False, refresh=False):
     lock = read_json(state / "skills.lock.json", {"active":{}, "reviewed":{}})
     results = {}
+    heads = read_json(state/"heads.json",{}) if fresh else {}
     for key in plan["skills"]:
         spec = m["skills"][key]
         if spec["kind"] == "external":
             results[key] = {"status":"external-setup", "repo":spec["repo"], "setup":spec["setup"], "url":spec["url"], "name":spec.get("name")}
             if not offline:
                 try:
-                    results[key]["upstream_commit"] = source.head(spec["repo"])
+                    sha, proof = head_with_freshness(source,spec["repo"],heads,fresh,refresh)
+                    results[key].update(proof,upstream_commit=sha)
                 except (ValueError, OSError, subprocess.SubprocessError) as e:
-                    results[key]["check_error"] = str(e)
+                    results[key]["check_error"] = error_code(e)
             continue
         old = approved(state, key, spec, lock)
         result = {"status":"approved-offline" if old else "unavailable-offline"}
@@ -308,11 +362,11 @@ def prepare(m, plan, state, source, offline=False):
             result["approved"] = old
         if not offline:
             try:
-                sha = source.head(spec["repo"])
-                result["upstream_commit"] = sha
+                sha, proof = head_with_freshness(source,spec["repo"],heads,fresh,refresh)
+                result.update(proof,upstream_commit=sha)
                 path = bundle_path(state, key, sha)
                 if old and old["commit"] == sha:
-                    result["status"] = "approved-current"
+                    result["status"] = "approved-recent" if proof["head_check"] == "recent" else "approved-current"
                 else:
                     if not path.exists():
                         path.parent.mkdir(parents=True, exist_ok=True)
@@ -339,8 +393,10 @@ def prepare(m, plan, state, source, offline=False):
                         result.update(status="update-pending-review" if old else "pending-review",
                                       candidate={"commit":sha,"sha256":fingerprint,"path":str(path)})
             except (OSError, ValueError, subprocess.SubprocessError, tarfile.TarError) as e:
-                result.update(status="approved-stale" if old else "unavailable", error=str(e))
+                result.update(status="approved-stale" if old else "unavailable", error=error_code(e))
         results[key] = result
+    if fresh and not offline:
+        atomic_json(state/"heads.json",heads)
     run_path = state / "runs" / (uuid.uuid4().hex + ".json")
     report = {"plan":plan,"dependencies":results,"run_lock":str(run_path),"offline":offline}
     atomic_json(run_path, report)
@@ -392,13 +448,19 @@ def approve_batch(m,state,entries):
     return records
 
 
+def shared_state():
+    # Only public dependency bytes and exact review decisions; never project artifacts.
+    return Path.home()/".cache"/"brainwhisk"/"public-dependencies-v1"
+
+
 def project_state(project):
     return Path.home() / ".cache" / "brainwhisk" / hashlib.sha256(str(Path(project).resolve()).encode()).hexdigest()[:24]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project", type=Path, default=Path.cwd(), help="Target project; state is isolated per resolved path")
+    parser.add_argument("--project", type=Path, default=Path.cwd(), help="Target project; private execution state is isolated per resolved path")
+    parser.add_argument("--project-only", action="store_true", help="Use legacy isolated dependency cache instead of the shared public cache")
     sub = parser.add_subparsers(dest="command", required=True)
     m = read_json(ROOT / "skills.json")
     validate(m)
@@ -410,6 +472,7 @@ def main():
         p.add_argument("--feature", choices=FEATURES, action="append", default=[])
         if command == "prepare":
             p.add_argument("--offline", action="store_true")
+            p.add_argument("--refresh", action="store_true", help="Check upstream now even within the 24-hour freshness window")
     for command in ("approve","rollback"):
         p = sub.add_parser(command)
         p.add_argument("id", choices=m["skills"])
@@ -422,7 +485,7 @@ def main():
     p.add_argument("--reviewed",action="store_true",required=True)
     sub.add_parser("status")
     args = parser.parse_args()
-    state = project_state(args.project)
+    state = project_state(args.project) if args.project_only else shared_state()
     try:
         if args.command == "plan":
             output = make_plan(m,args.mode,args.stack,args.depth,args.feature)
@@ -434,7 +497,10 @@ def main():
                 if args.command == "prepare":
                     source = GitSource()
                     try:
-                        output = prepare(m, make_plan(m,args.mode,args.stack,args.depth,args.feature),state,source,args.offline)
+                        output = prepare(m, make_plan(m,args.mode,args.stack,args.depth,args.feature),state,source,args.offline,fresh=not args.project_only,refresh=args.refresh)
+                        if not args.offline:
+                            import bootstrap
+                            bootstrap.stage_native(output,state,args.project)
                     finally:
                         source.close()
                 elif args.command == "approve-batch":

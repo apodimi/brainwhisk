@@ -104,7 +104,7 @@ def report(r):
         status="blocked"
     return {"id":r["id"],"status":status,"mode":r["mode"],"stack":r["stack"],"phases":states,
             "ready":[sid for sid in states if ready(r,sid)],"deferred":r["plan"]["deferred"],
-            "active_seconds":round(elapsed(r),2),"limits":r["limits"],"preflight":r["preflight"],"tasks":r["tasks"]}
+            "active_seconds":round(elapsed(r),2),"limits":r["limits"],"preflight":r["preflight"],"tasks":r["tasks"],"setup":r.get("setup")}
 
 
 def external_evidence(rec, path):
@@ -128,12 +128,19 @@ def external_evidence(rec, path):
 
 def require_picasso_dependencies(r):
     pre=r["preflight"].get("picasso",{})
-    demand(pre and pre.get("offline") is False,"Picasso requires an online dependency preflight; offline fallback is forbidden")
+    demand(pre and pre.get("offline") is False,"Picasso requires a connected or recently verified dependency preflight; explicit offline fallback is forbidden")
     missing=[]
     for key,rec in pre["dependencies"].items():
-        if rec.get("status") in ("approved-current","approved-identical-update","external-verified") and rec.get("approved"):
+        if rec.get("status") in ("approved-current","approved-identical-update","approved-recent","external-verified") and rec.get("approved"):
             a=rec["approved"]
             entry=Path(a["entrypoint"])
+            if rec.get("head_check")=="recent":
+                checked=rec.get("checked_at",0)
+                actual=a.get("upstream_commit",a.get("commit"))
+                started=any(s["attempts"] for s in r["stages"].values() if s["spec"]["director"]=="picasso")
+                if actual!=rec.get("upstream_commit") or (not started and not 0<=now()-checked<lib.FRESH_SECONDS):
+                    missing.append(f"{key} (recent upstream verification expired/mismatched)")
+                    continue
             try:
                 if entry.is_file() and lib.digest(Path(a.get("distribution_path",entry.parent)))==a["sha256"]:
                     continue
@@ -160,7 +167,7 @@ def set_preflight(r, director, data):
     needed={k for s in phase for k in s["spec"]["skills"]}
     demand(needed<=set(data["dependencies"]),"Preflight did not cover all applicable phase dependencies")
     if director=="picasso":
-        demand(data.get("offline") is False,"Picasso requires online preflight; do not use --offline")
+        demand(data.get("offline") is False,"Picasso requires current or recently verified preflight; do not use --offline")
     r["preflight"][director]=data
     event(r,"preflight",director=director,run_lock=data.get("run_lock"))
 
@@ -385,7 +392,7 @@ def main():
     def command(name):
         p=subs.add_parser(name);p.add_argument("run");return p
     command("status");command("ledger")
-    p=command("prepare");p.add_argument("director",choices=manifest["workflows"]);p.add_argument("--offline",action="store_true");p.add_argument("--external-evidence",action="append",default=[],metavar="SKILL=JSON")
+    p=command("prepare");p.add_argument("director",choices=manifest["workflows"]);p.add_argument("--offline",action="store_true");p.add_argument("--refresh",action="store_true");p.add_argument("--external-evidence",action="append",default=[],metavar="SKILL=JSON")
     p=command("claim");p.add_argument("stage");p.add_argument("--owner",default="main");p.add_argument("--fallback",action="append",default=[],metavar="SKILL=REASON")
     p=command("finish");p.add_argument("stage");p.add_argument("lease");p.add_argument("--outcome",choices=["verified","limited","failed","blocked"],required=True);p.add_argument("--artifact",type=Path);p.add_argument("--details",required=True);p.add_argument("--confirm-fallback",help="Operator authorization for non-Picasso reduced coverage");p.add_argument("--usage",type=Path,help="Exact skill usage evidence JSON (required for Picasso verified stages)")
     p=command("approve-design");p.add_argument("--confirm",required=True,help="Record actual operator approval")
@@ -402,7 +409,21 @@ def main():
         with lib.locked(state):
             if args.cmd=="start":
                 r=new_run(manifest,args.mode,args.stack,args.depth,args.feature,args.parallel,args.retries,args.active_seconds)
-                lib.atomic_json(base/r["id"]/"ledger.json",r);out=report(r)
+                file=base/r["id"]/"ledger.json"
+                lib.atomic_json(file,r)  # Preserve run ID even if the network is unavailable.
+                import bootstrap
+                shared=lib.shared_state()
+                try:
+                    with lib.locked(shared):
+                        source=lib.GitSource()
+                        try:
+                            r["setup"]=lib.prepare(manifest,r["plan"],shared,source,fresh=True)
+                        finally:
+                            source.close()
+                        bootstrap.stage_native(r["setup"],shared,args.project)
+                except (OSError,ValueError,KeyError) as e:
+                    r["setup"]={"status":"setup-blocked","error":lib.error_code(e)}
+                lib.atomic_json(file,r);out=report(r)
             elif args.cmd=="list":
                 out=[report(lib.read_json(p)) for p in sorted(base.glob("*/ledger.json"))]
             else:
@@ -420,14 +441,22 @@ def main():
                     demand(not any(s["spec"]["director"]==args.director and s["attempts"] and s["status"]!="pending" for s in r["stages"].values()),"Keep this Director's pinned preflight; do not refresh mid-phase")
                     plan=lib.make_plan(manifest,args.director,r["stack"],r["depth"],r["features"])
                     demand(args.director!="picasso" or not args.offline,"Picasso requires online dependency preparation; stop and resolve network access")
-                    source=lib.GitSource()
-                    try:data=lib.prepare(manifest,plan,state,source,args.offline)
-                    finally:source.close()
-                    for supplied in args.external_evidence:
-                        key,path=supplied.split("=",1)
-                        rec=data["dependencies"][key]
-                        a=external_evidence(rec,path)
-                        rec.update(status="external-verified",approved=a)
+                    import bootstrap
+                    shared=lib.shared_state()
+                    with lib.locked(shared):
+                        source=lib.GitSource()
+                        try:data=lib.prepare(manifest,plan,shared,source,args.offline,fresh=True,refresh=args.refresh)
+                        finally:source.close()
+                        for supplied in args.external_evidence:
+                            key,path=supplied.split("=",1)
+                            rec=data["dependencies"][key]
+                            a=external_evidence(rec,path)
+                            bootstrap.remember_native(args.project,key,a)
+                            rec.update(status="external-verified",approved=a)
+                        if not args.offline:
+                            bootstrap.stage_native(data,shared,args.project)
+                        else:
+                            bootstrap.reuse_native(data,args.project)
                     set_preflight(r,args.director,data);out=data
                 elif args.cmd=="claim":
                     fallbacks=dict(x.split("=",1) for x in args.fallback);out=claim(r,args.stage,args.owner,fallbacks)

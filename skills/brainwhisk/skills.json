@@ -3,9 +3,9 @@
   "policy": {
     "track": "upstream HEAD commit",
     "default": "check and stage; execute only approved immutable revision",
-    "scope": "project-local approval and shared run cache per project",
+    "scope": "shared per-user public dependency cache and exact reusable approval; private project run ledger",
     "on_unavailable": "Picasso blocks on missing selected skill; other Directors disclose verified substitutes or block required gates.",
-    "picasso_required": "All selected specialist dependencies mandatory: current reviewed versions, actual native external installations, online preflight, no substitutes, skill usage evidence for every stage."
+    "picasso_required": "All selected specialist dependencies mandatory: current reviewed versions, actual native external installations, upstream checks within 24 hours, no substitutes, skill usage evidence for every stage."
   },
   "skills": {
     "frontend-design": {
@@ -70,10 +70,15 @@
       "repo": "Leonxlnx/taste-skill",
       "path": "skills/taste-skill",
       "name": "design-taste-frontend",
-      "kind": "external",
+      "kind": "git-skill",
       "depends_on": [],
-      "setup": "Official distribution includes resources outside the SKILL.md tree; use the documented versioned bundle after review. Do not copy just SKILL.md.",
-      "url": "https://github.com/Leonxlnx/taste-skill"
+      "url": "https://github.com/Leonxlnx/taste-skill",
+      "required_files": [
+        "scripts/style.mjs",
+        "scripts/look.mjs",
+        "references/writing.md"
+      ],
+      "max_bytes": 201326592
     },
     "components": {
       "repo": "21st-dev/skill",

@@ -128,6 +128,65 @@ class LibrarianTests(unittest.TestCase):
         self.assertEqual(self.prep()["status"],"approved-identical-update")
         self.assertEqual(self.prep()["approved"]["commit"],B)
 
+    def test_shared_preflight_reuses_exact_approval_without_network(self):
+        def prepare(refresh=False):
+            return lib.prepare(M,self.plan,self.state,self.source,fresh=True,refresh=refresh)["dependencies"]["frontend-design"]
+        first=prepare();self.approve(first["candidate"])
+        self.source.fail=True
+        recent=prepare(refresh=True)
+        self.assertEqual(recent["status"],"approved-recent")
+        self.assertEqual(recent["network_error"],"NETWORK_UNAVAILABLE")
+        self.assertEqual(recent["approved"]["commit"],A)
+        self.assertEqual(self.source.calls,1)
+
+    def test_expired_cache_does_not_pass_when_network_unavailable(self):
+        data=lib.prepare(M,self.plan,self.state,self.source,fresh=True)["dependencies"]["frontend-design"]
+        self.approve(data["candidate"])
+        heads=lib.read_json(self.state/"heads.json")
+        for record in heads.values():record["checked_at"]=0
+        lib.atomic_json(self.state/"heads.json",heads)
+        self.source.fail=True
+        data=lib.prepare(M,self.plan,self.state,self.source,fresh=True)["dependencies"]["frontend-design"]
+        self.assertEqual(data["status"],"approved-stale")
+
+    def test_known_unreviewed_update_blocks_even_during_outage(self):
+        def prepare(refresh=False):
+            return lib.prepare(M,self.plan,self.state,self.source,fresh=True,refresh=refresh)["dependencies"]["frontend-design"]
+        self.approve(prepare()["candidate"])
+        self.source.revision=B
+        self.assertEqual(prepare(True)["status"],"update-pending-review")
+        self.source.fail=True
+        self.assertEqual(prepare(True)["status"],"update-pending-review")
+
+    def test_freshness_cannot_supply_first_missing_skill(self):
+        self.source.fail=True
+        data=lib.prepare(M,self.plan,self.state,self.source,fresh=True)["dependencies"]["frontend-design"]
+        self.assertEqual(data["status"],"unavailable")
+        self.assertNotIn("approved",data)
+
+    def test_taste_requires_actual_resources(self):
+        taste=M["skills"]["taste"]
+        self.assertEqual(taste["kind"],"git-skill")
+        self.assertGreater(taste["max_bytes"],117243499)
+        bundle=self.state/"taste";bundle.mkdir()
+        (bundle/"SKILL.md").write_text("---\nname: design-taste-frontend\n---\n")
+        with self.assertRaisesRegex(ValueError,"Missing required skill resource"):lib.valid_bundle(taste,bundle)
+        for f in taste["required_files"]:
+            target=bundle/f;target.parent.mkdir(parents=True,exist_ok=True);target.write_text("fixture")
+        self.assertTrue(lib.valid_bundle(taste,bundle))
+
+    def test_dns_failure_report_does_not_expose_raw_stderr(self):
+        from unittest.mock import patch
+        error=subprocess.CalledProcessError(128,["git"],stderr=b"fatal: Could not resolve host: github.com; private-secret")
+        self.assertEqual(lib.error_code(error),"DNS_FAILURE")
+        src=lib.GitSource()
+        try:
+            with patch.object(src,"git",side_effect=error) as call:
+                for repo in ("owner/one","owner/two"):
+                    with self.assertRaises(subprocess.CalledProcessError):src.head(repo)
+                self.assertEqual(call.call_count,1)
+        finally:src.close()
+
     def test_external_not_executed(self):
         result=lib.prepare(M,{"skills":["impeccable"]},self.state,self.source)["dependencies"]["impeccable"]
         self.assertEqual(result["status"],"external-setup")

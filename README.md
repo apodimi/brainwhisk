@@ -115,7 +115,7 @@ The orchestrator can adapt this sequence to small tasks. A typo fix should not t
 
 ## Design without the generic AI look
 
-Deep design now requires [structured visual research, genuinely distinct concept evidence, verified native Impeccable Live, reachable previews and visual quality gates](skills/brainwhisk/DESIGN_GATES.md). Quick work can select Live explicitly. All selected Picasso specialists are mandatory: online preflight, current reviewed bundles, verified native providers and per-stage skill usage evidence. No manual substitutes, offline preflight or limited outcomes; a missing dependency blocks design before coding. A simple HTML export is not Live. These validators check evidence structure and stage order, not aesthetic quality itself.
+Deep design now requires [structured visual research, genuinely distinct concept evidence, verified native Impeccable Live, reachable previews and visual quality gates](skills/brainwhisk/DESIGN_GATES.md). Quick work can select Live explicitly. All selected Picasso specialists are mandatory: upstream checks within 24 hours, intact shared reviewed bundles, verified native providers and per-stage skill usage evidence. No manual substitutes, offline preflight or limited outcomes; a missing dependency blocks design before coding. A simple HTML export is not Live. These validators check evidence structure and stage order, not aesthetic quality itself.
 
 Picasso is intended to act as a creative collaborator, not a component catalog. For a substantial design project, the workflow should:
 
@@ -160,6 +160,26 @@ The following are research candidates, not bundled dependencies or verified inte
 | Browser inspection | Host-provided browser or screenshot tooling |
 
 Librarian should verify availability, compatibility, terms and licensing before use. Other routes may handle reduced capability honestly; Picasso blocks when any required specialist or evidence is unavailable.
+
+### Automatic setup and shared dependencies
+
+The runner now **prepares the entire selected route automatically** at start. Missing public skills are downloaded as immutable exact bundles; the Impeccable npm package is staged automatically when its native installation needs setup. The current Taste compact bundle includes the actual scripts and references. No generic replacements are allowed for Picasso.
+
+- One shared per-user cache at `~/.cache/brainwhisk/public-dependencies-v1/` reuses exact reviewed public skill and provider bytes across projects.
+- Upstream checks renew every 24 hours; `--refresh` checks immediately. A recent intact exact approved revision can run during a temporary DNS outage, but a missing, tampered, expired or known changed dependency cannot bypass Picasso.
+- First-time content or changed bytes are reviewed together; authorize the exact hashes once for reuse. Native installation/configuration still needs specific scope approval; the agent performs the authorized installation and saves verification so it is not repeated unnecessarily.
+- Project ledgers, client data and design artifacts remain isolated. Previously verified native evidence is reused within the project; explicitly authorized user-wide installations can be reused across projects with a fresh runtime check.
+- If the runner cannot reach GitHub or npm for the first download, grant narrow network access in the host or prewarm from a network-enabled terminal under the same OS user. Retry preparation without deleting work. No insecure TLS or permission bypass.
+
+Optional prewarm (from the actual project, after installing the eight BrainWhisk entries):
+
+```sh
+BW="$HOME/.agents/skills/brainwhisk"  # adjust to the actual installed core
+python3 "$BW/tools/librarian.py" --project "$PWD" prepare --mode studio
+```
+
+The agent inspects the report and carries out the consolidated review and authorized setup. It normally runs these steps itself; this command is for connectivity recovery or deliberate prewarming.
+
 
 ## Getting started
 

@@ -38,7 +38,7 @@ Add a regression case for every reproducible failure. No results are claimed unt
 
 ### Mandatory Picasso specialist regression
 
-Given offline/no approved bundles, reject Picasso preflight or first design claim, even with manual substitutions. A missing later dependency (e.g., Taste) blocks the first references claim. Current reviewed native Taste/Impeccable distributions require actual version, identity, authorization, verification and bundle hash. A verified stage requires actual per-skill usage evidence tied to selected entrypoints and hashes. Limited outcomes cannot advance Picasso; approval requires all verified stages.
+Given offline/no approved bundles, reject Picasso preflight or first design claim, even with manual substitutions. A missing later dependency (e.g., Taste) blocks the first references claim. Taste requires its reviewed complete compact bundle including scripts/resources; native Impeccable requires actual version, identity, authorization, verification and bundle hash. An intact approved revision verified upstream within 24 hours is reusable across projects; missing, expired, changed or tampered mandatory dependencies must block. A verified stage requires actual per-skill usage evidence tied to selected entrypoints and hashes. Limited outcomes cannot advance Picasso; approval requires all verified stages.
 
 ### Short brief, adaptive design (no hard-coded aesthetic)
 

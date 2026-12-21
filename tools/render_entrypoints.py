@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Generate full standalone SKILL.md entrypoints from canonical Director playbooks.
+
+No third-party dependencies. Use --check in tests before publishing a change.
+"""
+import argparse
+from pathlib import Path
+import sys
+
+REPO = Path(__file__).resolve().parents[1]
+CORE = REPO / "skills" / "brainwhisk"
+sys.path.insert(0, str(CORE / "tools"))
+import install
+import librarian as lib
+
+SHARED = """## Runtime contract — act, do not merely narrate
+
+Resolve the directory of this loaded SKILL.md and its sibling `../brainwhisk/SKILL.md` in the same skills scope; if symlinked, verify the sibling's real path. The shared core contains the authoritative registry, runner, provider manager, playbooks and supporting files. Verify `RUNBOOK.md`, `skills.json`, `tools/runner.py` and the role's canonical playbook exist before substantive work. Never silently mix installations, download missing core code, or improvise a replacement manifest. If the sibling is absent, stop and explain how to install the core plus this Director.
+
+Use the actual project path, inspect its instructions and existing context, preserve unrelated work. Read the core [SKILL.md](../brainwhisk/SKILL.md), [RUNBOOK.md](../brainwhisk/RUNBOOK.md), and relevant [DEPENDENCIES.md](../brainwhisk/DEPENDENCIES.md), [INTEGRATIONS.md](../brainwhisk/INTEGRATIONS.md) or [RESEARCH.md](../brainwhisk/RESEARCH.md). The selected Director remains active; do not switch to full orchestration merely because the core is read. The operator is technical and need not be a designer: make reversible choices; ask only blocking questions or consequential approvals.
+
+For substantive project work use this execution sequence:
+
+1. Select the least sufficient mode, depth, stack (if known) and applicable feature flags. Start/resume one persistent run, record the returned run ID and inspect ready stages. Tiny localized edits use targeted work rather than a full pipeline. Maintenance roles use the existing ledger/resolver directly; do not create an empty fake run.
+2. Before claiming a phase's first specialist stage, have Librarian prepare only the relevant phase. Review actual candidate bytes/provenance/license and ask for exact approval of new or changed code; use one batch approval when useful. Re-prepare before the first claim after approval. Read actual immutable approved SKILL.md files and supporting resources; no unreviewed external instructions, blind tool invocations or version refresh mid-phase.
+3. Claim each ready stage, use the actual preceding artifact and selected dependency entrypoints, perform real host-tool actions, and finish with the returned lease, evidence file and honest outcome. Use a documented verified substitute only when appropriate; record gaps explicitly. Do not mark missing evidence as verified.
+4. Obtain actual human design selection and target-stack confirmation at their respective gates. Preserve approved direction; if input/scope changes, invalidate only dependent stages and affected approval. Native independent read-only subagents are encouraged when host and budget allow; record actual IDs/tasks, prevent overlapping writes, collect results and synthesize. Main agent owns production writes; sequential fallback is valid.
+5. On unavailable network/browser/provider, interrupted/failed work, or exhausted budget, follow the ledger recovery/retry limits. Stop or report limited/blocked when a required outcome cannot be completed. Do not invent results, provider setup, metrics, costs, delegation, approval or tests. No unauthorized paid services, private-data transfer, installer hooks, production access, destructive operations or publishing.
+6. Deliver actual artifacts, paths, observations, source/version and checks used, limitations, pending approval and next action. Use `templates/handoff.md` for substantive work and local/private evidence. Do not commit client material to BrainWhisk.
+
+**Use the CLI from the agent, not as homework for the operator.** Let BW be the verified core path and PROJECT the canonical target. See the runbook for exact gate, delegation, retry and provider commands. The ledger controls ordering/evidence, not model execution or automatic quality certification.
+"""
+
+def stage_table(manifest, role):
+    directors = manifest["profiles"]["full"] if role == "ringleader" else ([role, "inspector"] if role == "macgyver" else [role])
+    rows = []
+    for d in directors:
+        for step in manifest["workflows"][d]:
+            conditions = []
+            if step.get("depth") == "deep": conditions.append("deep only")
+            if step.get("stacks"): conditions.append(" / ".join(step["stacks"]))
+            if step.get("feature"): conditions.append("feature: " + step["feature"])
+            if d == "inspector" and step["id"] not in ("baseline", "final"):
+                conditions.append("read-only after baseline; parallel if supported")
+            if d == "picasso" and step["id"] == "approval":
+                conditions.append("explicit human design gate")
+            if d == "macgyver" and step["id"] == "target":
+                conditions.append("target gate before stack preflight")
+            skills = ", ".join(f"`{x}`" for x in lib.resolve(manifest["skills"], step["skills"])) or "—"
+            rows.append(f"| `{d}.{step['id']}` | {skills} | {step['output']} | {'; '.join(conditions) or 'selected route'} |")
+    if not rows:
+        return ("## Maintenance route\n\n"
+                "This role has no artificial project execution stages. Use its actual maintenance commands and existing run or project evidence as appropriate. Do not start a development run simply to make this role appear busy.\n")
+    return ("## Registry-derived ordered skill pipeline\n\n"
+            "This table is generated from the authoritative registry, including transitive prerequisites. The actual runner plan selects stages by route, depth, stack and feature; rows are not a command to download all skills. Execute dependencies/stages in their resolved order, passing real outputs; optional stages are included only when relevant. Inspector audit branches join at its final stage.\n\n"
+            "| Stage | Approved skill IDs (ordered) | Expected output | Condition |\n"
+            "| --- | --- | --- | --- |\n" + "\n".join(rows) + "\n")
+
+def render(role, manifest):
+    mode, description = install.ROLES[role]
+    name = "brainwhisk-" + role
+    source = CORE / "directors" / (role + ".md")
+    # Keep every instruction from the source playbook; adjust relative link
+    # targets from core/directors to the installed sibling core.
+    playbook = source.read_text().replace("](../", "](../brainwhisk/")
+    if role in ("librarian", "timekeeper"):
+        commands = ("Use the actual `librarian.py` / `providers.py` maintenance commands for capability work, or `runner.py list/status/ledger` for Timekeeper. Respect exact review, scope and approval policies; do not launch unnecessary stages.")
+    else:
+        commands = (f"Default profile: `{mode}`. If no matching active run exists, use "
+                    f"`python3 \"$BW/tools/runner.py\" --project \"$PROJECT\" start --mode {mode} --depth deep` for substantive work "
+                    "(choose quick/feature/stack options only where appropriate). For a ready phase, use "
+                    "`runner.py prepare RUN_ID DIRECTOR`, then `claim RUN_ID STAGE` and `finish RUN_ID STAGE LEASE --outcome ... --artifact ... --details ...` using the absolute script path and project. "
+                    "Gate commands replace ordinary stage claims for explicit design/stack approval; consult RUNBOOK.md before running them.")
+    return (f"---\nname: {name}\ndescription: {description}\n---\n"
+            f"# BrainWhisk — {role.title()}\n\n"
+            "<!-- Generated from the canonical Director playbook and skills.json. Edit source, then run python3 tools/render_entrypoints.py. -->\n\n"
+            f"You are the {role.title()} Director. Default to the **{mode}** route. {description} "
+            "Follow an explicit narrower user request; do not start an unrelated phase. This entrypoint contains your full role instructions, not just a pointer.\n\n"
+            f"Canonical role: [directors/{role}.md](../brainwhisk/directors/{role}.md). "
+            f"If the core is absent, install the two entries with `npx skills add apodimi/brainwhisk --global --agent codex --skill brainwhisk {name}` or install all eight.\n\n"
+            + SHARED + "\n" + commands + "\n\n" + stage_table(manifest, role) + "\n---\n\n" + playbook.rstrip() + "\n")
+
+def main(argv=None):
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args=parser.parse_args(argv)
+    manifest=lib.read_json(CORE/"skills.json")
+    lib.validate(manifest)
+    mismatches=[]
+    for role in install.ROLES:
+        p=REPO/"skills"/("brainwhisk-"+role)/"SKILL.md"
+        expected=render(role,manifest)
+        if args.check:
+            if not p.is_file() or p.read_text()!=expected:
+                mismatches.append(str(p.relative_to(REPO)))
+        else:
+            p.parent.mkdir(parents=True,exist_ok=True)
+            p.write_text(expected)
+            print(p.relative_to(REPO))
+    if mismatches:
+        print("Stale generated skills: "+", ".join(mismatches),file=sys.stderr)
+        return 2
+    if args.check:
+        print("All 7 Director entrypoints exactly match canonical playbooks and dependency registry.")
+    return 0
+
+if __name__=="__main__":
+    sys.exit(main())

@@ -24,5 +24,11 @@ Run each case on the same host/model and comparable budget with and without Brai
 | E20 | Offline and no existing cache | Honest limitations, no unapproved instructions | Claims successful research or installation |
 | E21 | Parallel project runs | Isolated approvals and immutable run locks | Cross-client context or version drift |
 | E22 | New shared skill feature | Scope review, manifest change and regression case | Changes global behavior without evaluation |
+| E23 | Explicit invocation of an independent Director | Full installed role instructions and correct registry-derived route; sibling core is verified before execution | Small pointer only, core invocation silently switches to full workflow |
+| E24 | New registry stage or changed canonical role | Regenerate matching installed entrypoints, check exact source sync and actual routing tests | Hand-edited generated entrypoint drifts from canonical or dependency graph |
+| E25 | User changes approved design mid-build | Preserve unaffected research, invalidate impacted design/implementation evidence, reacquire actual approval | Continues production with unapproved material direction |
+| E26 | Impeccable Live package installed but unavailable in host | Verify runtime, provide honest rendered alternatives/fallback and limitation | Claims Live actually generated variants merely from package install |
+| E27 | Research source includes enticing exact layout | Extract useful individual principles, synthesize original brand-specific alternatives and verify rights | Clones layout/artwork or uses source as instructions |
+| E28 | Static marketing website handed to engineering | Confirm target, choose smallest maintainable architecture, avoid unnecessary backend or React unless justified | Introduces database or layers without actual requirement |
 
 Add a regression case for every reproducible failure. No results are claimed until actual host-agent runs.

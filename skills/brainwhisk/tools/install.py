@@ -41,37 +41,50 @@ def install(target, root=ROOT, roles=None, remove=False, dry=False):
     if not remove and (not (root/"SKILL.md").is_file() or not (root/"RUNBOOK.md").is_file()):
         raise ValueError("BrainWhisk checkout is incomplete")
     main=target/"brainwhisk"
-    expected = {target/f"brainwhisk-{role}":wrapper(root,role) for role in roles}
-    # Validate all destinations before any writes. Never replace an unrelated skill.
+    # New checkout installs link the catalog's actual full entrypoints. Legacy
+    # minimal wrappers are recognized by exact contents for safe migration.
+    sources={target/f"brainwhisk-{role}":root.parent/f"brainwhisk-{role}" for role in roles}
+    source_catalog=(root.parent.name=="skills" and root.name=="brainwhisk" and
+                    all((p/"SKILL.md").is_file() for p in sources.values()))
+    expected={target/f"brainwhisk-{role}":wrapper(root,role) for role in roles}
+    if not remove and not source_catalog:
+        raise ValueError("Full catalog checkout required; install the catalog with the Skills CLI instead")
+    # Validate all destinations before any writes. Never replace unrelated or
+    # user-modified files. Recognize old exact managed wrappers only.
     if main.exists() or main.is_symlink():
         if not main.is_symlink() or main.resolve()!=root:
             raise ValueError(f"Existing unmanaged BrainWhisk entry: {main}")
     for path, content in expected.items():
         if path.exists() or path.is_symlink():
-            safe=(path.is_dir() and not path.is_symlink() and list(path.iterdir())==[path/"SKILL.md"]
+            safe_link=(source_catalog and path.is_symlink() and path.resolve()==sources[path].resolve()
+                       and path.absolute()!=sources[path].absolute())
+            safe_legacy=(path.is_dir() and not path.is_symlink() and list(path.iterdir())==[path/"SKILL.md"]
                   and (path/"SKILL.md").is_file() and not (path/"SKILL.md").is_symlink()
                   and (path/"SKILL.md").read_text()==content)
-            if not safe:
+            if not (safe_link or safe_legacy):
                 raise ValueError(f"Existing unmanaged/modified skill: {path}")
-    if remove:
-        # Keep the shared root if any unselected wrapper exists.
-        if not dry:
+    if not dry:
+        if remove:
             for path in expected:
+                if path.is_symlink():
+                    path.unlink()
+                elif path.exists():
+                    (path/"SKILL.md").unlink()
+                    path.rmdir()
+            if main.is_symlink() and not any((target/f"brainwhisk-{r}").exists() or (target/f"brainwhisk-{r}").is_symlink() for r in ROLES):
+                main.unlink()
+        else:
+            target.mkdir(parents=True,exist_ok=True)
+            if not main.is_symlink():
+                main.symlink_to(root,target_is_directory=True)
+            for path in expected:
+                if path.is_symlink():
+                    continue
                 if path.exists():
                     (path/"SKILL.md").unlink()
                     path.rmdir()
-            if main.is_symlink() and not any((target/f"brainwhisk-{r}").exists() for r in ROLES):
-                main.unlink()
-        return [str(path) for path in expected]
-    if not dry:
-        target.mkdir(parents=True,exist_ok=True)
-        if not main.is_symlink():
-            main.symlink_to(root,target_is_directory=True)
-        for path, content in expected.items():
-            if not path.exists():
-                path.mkdir()
-                (path/"SKILL.md").write_text(content)
-    return [str(main),*[str(p) for p in expected]]
+                path.symlink_to(sources[path].resolve(),target_is_directory=True)
+    return [str(path) for path in expected] if remove else [str(main),*[str(p) for p in expected]]
 
 
 def main():

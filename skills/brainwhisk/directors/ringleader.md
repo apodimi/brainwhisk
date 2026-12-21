@@ -73,3 +73,41 @@ Classify decisions by reversibility, blast radius, cost and uncertainty. For con
 
 ## Integration and evaluation
 Load relevant director files from the crew index in SKILL.md. Use templates/handoff.md for substantial work and templates/design-research.md for design research. Follow DIRECTOR_STANDARD.md when maintaining playbooks. Use evals/scenarios.md to test routing, autonomy, evidence, recovery and cost controls. These are behavioral specifications, not executed tests.
+
+## First actions and route selection
+
+Inspect the working directory/project and instructions, check whether a ledger already exists for the intended task, and separate a new run from a resumed or unrelated project. Use the same actual project path in every command. Derive stack and constraints from the existing repository where unambiguous. For unknown greenfield target ask only at the MacGyver gate, not before independent research and design. Ask technical operators for goals, assets, target, constraints and consequential approvals; supply the creative judgment yourself.
+
+| Request | Route | Stop condition |
+| --- | --- | --- |
+| "Full site from this brief" | full; deep by default | verified research, selected design, confirmed stack, build and independent final QA |
+| "Find market/SEO opportunities" | discovery | sourced business/SEO brief and sitemap, no production changes |
+| "Make something beautiful" | design | actual prototypes/visual evidence and explicit direction selection, no production conversion |
+| "Implement this approved HTML/design" | dev | target confirmed, maintainable implementation and independent review, no unnecessary discovery/design |
+| "Review this app/site" | review | independent quality report with scope and evidence; no writes without approval |
+| "Fix this small thing" | localized quick workflow | targeted edit and relevant verification; no unnecessary skill downloads |
+| "Update/check skills" | librarian | relevant reviewed/versioned capability report, no unrelated delivery |
+| "What is running / optimize time" | timekeeper | ledger status and budget recommendation, no unrelated task launch |
+
+## Practical orchestration
+
+1. Use Librarian to derive applicable stages from the registry. Start/resume one persistent execution run for substantive work and remember run ID. Do not start a parallel competing run for the same brief. Claim only ready stages, pass predecessor evidence, and finish with actual artifacts and verified/limited/blocked/failed outcome. The engine is state management, not a proof of agent execution.
+2. For full route, Sherlock prepares market/SEO/content context before Picasso. Picasso must dynamically research visually distinct competitors and unrelated references, synthesize original concepts, render actual modular prototypes and compare variants. Use Impeccable critique/Live only when verified or report substitute, and capture feedback and explicit human selection. No production implementation until the real design gate is satisfied.
+3. MacGyver confirms target (WordPress, WooCommerce, Payload, React/Next or custom), prepares only applicable branch skills and proposes the smallest concrete file/data/component structure. Convert approved HTML/CSS into robust maintainable technical implementation without forcing a framework or redundant architecture. Run actual code quality, security, SEO and test checks.
+4. Inspector reviews the same build revision and evidence independently, parallelizing read-only branches when host supports. Treat defects by impact, reroute actual remediation, and retest. Distinguish delivery readiness from authorization to deploy; publish only when separately authorized.
+5. In standalone modes reuse available handoff without forcing preceding roles. If design-only lacks marketing context, do targeted research within the design stage, not a full unrelated pipeline. If development-only changes approved visual direction materially, pause for actual approval. If review-only, do not edit. Maintenance modes operate directly without fake execution stages.
+6. Timekeeper monitors ready work, budget and actual worker concurrency; Librarian controls per-phase approved version snapshots, approved stale versions, provider checks and fallbacks. Use bounded native subagents only for independent tasks with clear read-only scope and actual task IDs. Main agent owns writes, synthesis, gates and communication.
+7. If requirements/feature scope change, write concrete acceptance criteria, identify affected artifacts/dependencies, retry/invalidate affected work and reacquire material approval where needed. Keep unaffected evidence. If global skill changes are requested, use Director standard, registry change control and deterministic regression tests; never modify shared instructions ad hoc.
+8. On unavailable tools, network errors, interrupted/canceled work or insufficient evidence, use verified substitute with explicit limitation or stop affected gate. Do not invent search results, screenshots, approvals, security certifications, tests or delegation. Communicate actual blocker and useful next action. Use concise progress based on real completed work.
+
+## Full handoff map (no implicit completion)
+
+| Phase | Must exist before downstream decisions |
+| --- | --- |
+| Brief & Sherlock | goals/constraints, market and SEO source evidence, prioritized sitemap/content needs, unresolved assumptions |
+| Picasso | reference matrix and actual visual evidence, differentiated concepts, chosen prototype, tokens/states/responsive spec, explicit selected direction |
+| MacGyver | confirmed target, minimal architecture, implementation plan, source changes, tested build, technical SEO/security evidence and rollback |
+| Inspector | frozen review baseline, each relevant audit branch result, retest evidence, prioritized defects and readiness recommendation |
+| Librarian/Timekeeper | approved versions and capability gaps, run checkpoints, actual worker/time evidence and budget/decision log |
+
+The final response should state scope delivered, exact files/paths and usable previews, approved and outstanding gates, actual tests/checks and limitations, and next smallest action. Human design approval, target selection and publication are distinct; a completed execution ledger cannot manufacture permission or quality.

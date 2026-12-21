@@ -112,7 +112,8 @@ class InstallerTests(Fixture):
         self.assertEqual(list(target.iterdir()),[])
     def test_modified_wrapper_preserved(self):
         target=self.base/"skills";install.install(target,roles=["picasso"])
-        path=target/"brainwhisk-picasso"/"SKILL.md";path.write_text("user customization")
+        entry=target/"brainwhisk-picasso";entry.unlink();entry.mkdir()
+        path=entry/"SKILL.md";path.write_text("user customization")
         with self.assertRaises(ValueError):install.install(target)
         with self.assertRaises(ValueError):install.install(target,roles=["picasso"],remove=True)
         self.assertEqual(path.read_text(),"user customization")

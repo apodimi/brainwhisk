@@ -30,6 +30,29 @@ class CatalogTests(unittest.TestCase):
                     "tools/runner.py", "tools/librarian.py", "tools/providers.py", "tools/research.py"):
             self.assertTrue((CORE / rel).is_file(), rel)
 
+    def test_generated_entrypoints_match_canonical_sources(self):
+        proc=subprocess.run([sys.executable,str(REPO/"tools/render_entrypoints.py"),"--check"],capture_output=True,text=True)
+        self.assertEqual(proc.returncode,0,proc.stdout+proc.stderr)
+        for role in install.ROLES:
+            data=(REPO/"skills"/("brainwhisk-"+role)/"SKILL.md").read_text()
+            canonical=(CORE/"directors"/(role+".md")).read_text().replace("](../","](../brainwhisk/").rstrip()
+            self.assertIn(canonical,data)
+            self.assertGreater(len(data.splitlines()),60,role)
+
+    def test_checkout_links_full_entrypoints_and_preserves_old_migration(self):
+        with tempfile.TemporaryDirectory() as d:
+            target=Path(d)/"skills"
+            target.mkdir()
+            (target/"brainwhisk").symlink_to(CORE,target_is_directory=True)
+            role=target/"brainwhisk-picasso"
+            role.mkdir()
+            (role/"SKILL.md").write_text(install.wrapper(CORE,"picasso"))
+            install.install(target,roles=["picasso"])
+            self.assertTrue(role.is_symlink())
+            self.assertEqual((role/"SKILL.md").read_text(),(REPO/"skills/brainwhisk-picasso/SKILL.md").read_text())
+            install.install(target,roles=["picasso"],remove=True)
+            self.assertEqual(list(target.iterdir()),[])
+
     def test_readme_links_resolve(self):
         for target in re.findall(r"\]\(([^)]+)\)", (REPO / "README.md").read_text()):
             if target.startswith(("https://", "http://", "#")):

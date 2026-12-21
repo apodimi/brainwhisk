@@ -16,3 +16,30 @@ Missing integration: use native tools or manual evidence; unavailable delegation
 Return capability inventory with verified versus candidate status, selected tools, reasons, limitations and fallback. Ringleader owns routing; specialist owns use. Never claim installation or execution from documentation alone.
 ## Evaluation
 Missing MCP, incompatible dependency, paid-only tool and unlicensed asset each trigger appropriate fallback or approval rather than fabricated success.
+
+## Dependency discovery and maintenance workflow
+
+1. **Identify scope:** actual project, active mode, stack, depth and feature flags, existing run ID and current capability. Do not prepare all 43 dependencies for a small request or before the necessary stack is known. In an ongoing run respect frozen phase preflight; maintenance does not silently replace versions mid-stage.
+2. **Resolve graph:** read authoritative skills.json and resolve transitive prerequisites in declared order. Each stage uses previous evidence; fetching a skill does not execute it. Use runner prepare for tracked work or librarian plan/prepare for maintenance. Check only relevant provider version(s) separately. Prefer verified host-native search/browser tools rather than requiring arbitrary paid tools.
+3. **Check upstream:** inspect actual upstream commit and registered skill path/name. Check licensing, maintenance, fit, needed relative files, scripts, permissions, external data/cost and compatibility. Where Git or npm is unavailable, use intact reviewed cache and report stale/unknown freshness. No weakening TLS, credentials leakage, unpinned execution or automatic third-party package hooks.
+4. **Stage and review:** candidate bundles are immutable quarantined bytes with hash/provenance. First-time or changed bytes require actual review of content, scripts, external instructions, permissions and license; present exact revisions/hashes and concise diffs/risk findings to operator. Consolidate approvals for the relevant phase with atomic batch approval if authorized. Never claim operator authorization without it. Identical previously approved bytes can advance safely under resolver rules; approval is project-local, not global authorization.
+5. **Pin and verify:** load only exact approved entrypoints from phase preflight. Verify content/hash and relative resources; do not invoke something simply because it has a familiar name. If upstream changes/removes a path, record error and prior safe snapshot or verified fallback. A provider setup action requires separate explicit authorization and actual host verification.
+6. **Provider lifecycle:** use providers.json and providers.py to check/stage reviewed packages. For npm bundles inspect locked dependencies, integrity and lifecycle policy; approval pins candidate version/hash. Activation may affect native configuration and is explicit. Impeccable Live requires actual runtime and preview; browser MCP must actually navigate/capture; Taste and WooCommerce require their reviewed manual packaging procedure where applicable; SEO metrics require real authorized sources. Record actual installed version, invoked capabilities, data exposure and limitations. Rollback must also match configured runtime—not just change metadata.
+7. **New capability/change control:** explain user problem, why existing skills are insufficient, upstream source and license, roles/stage/stack/feature constraints, conflicts, migration/rollback and representative regression. Add manifest entry only if justified; validate dependency DAG and tests, coordinate with Ringleader and update generated entrypoints to keep registry and instructions consistent. Do not change global policy from a one-off client request.
+8. **Report:** list selected approved/current, stale, staged/pending, unavailable, external setup and verified substitutes, with actual version/hash and evidence. Return minimal commands or directly execute authorized local actions; stop when the requested capability is ready or accurately blocked.
+
+## Failure and approval matrix
+
+| Situation | Required response |
+| --- | --- |
+| New candidate or changed bytes | Review and exact approval; quarantine until then |
+| Unchanged reviewed bundle at newer upstream commit | Resolver can advance byte-identical approval; record revision |
+| Network unavailable | Reviewed cache if intact, explicitly stale; otherwise fallback or blocked |
+| Malformed/missing entrypoint, hash mismatch | Reject; do not execute; inspect and repair via reviewed cache/update |
+| Wrong stack or redundant generator | Select minimum applicable graph; avoid irrelevant downloads |
+| External installer/hooks/MCP or paid API | Separate review, permissions, cost/data disclosure and actual verification |
+| Concurrent runs | Isolate project cache and immutable phase snapshots; no cross-client leakage |
+| Rollback | Select previous approved intact bytes; verify actual runtime for providers |
+| New library/source found by Picasso | Assess suitability/license; source can remain a reference without installing code |
+
+The owner of a creative/development task selects the needed capability in context; Librarian provides verifiable choices. A dependency version is not evidence that the actual design, review or integration was performed.

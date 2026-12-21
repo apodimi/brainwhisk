@@ -8,6 +8,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tarfile
@@ -113,13 +114,28 @@ def make_plan(m, mode, stack, depth, features):
 
 
 def digest(bundle):
-    h = hashlib.sha256()
+    """Fingerprint ordinary files; do not follow links or read special files."""
+    bundle=Path(bundle)
+    demand(bundle.is_dir() and not bundle.is_symlink(),"Bundle must be a real directory")
+    h=hashlib.sha256()
     for path in sorted(bundle.rglob("*")):
-        demand(not path.is_symlink(), "Symlink in bundle")
-        if path.is_file():
-            rel = path.relative_to(bundle).as_posix().encode()
-            data = path.read_bytes()
-            h.update(len(rel).to_bytes(8, "big") + rel + len(data).to_bytes(8, "big") + data)
+        st=path.lstat()
+        demand(not stat.S_ISLNK(st.st_mode),"Symlink in bundle")
+        if stat.S_ISDIR(st.st_mode):
+            continue
+        demand(stat.S_ISREG(st.st_mode),"Nonregular file in bundle")
+        rel=path.relative_to(bundle).as_posix().encode()
+        h.update(len(rel).to_bytes(8,"big")+rel+st.st_size.to_bytes(8,"big"))
+        fd=os.open(path,os.O_RDONLY | getattr(os,"O_NOFOLLOW",0) | getattr(os,"O_NONBLOCK",0))
+        with os.fdopen(fd,"rb") as f:
+            current=os.fstat(f.fileno())
+            demand(stat.S_ISREG(current.st_mode) and (current.st_dev,current.st_ino,current.st_size)==(st.st_dev,st.st_ino,st.st_size),"Bundle file changed during review")
+            count=0
+            for chunk in iter(lambda:f.read(1024*1024),b""):
+                count+=len(chunk)
+                demand(count<=st.st_size,"Bundle file changed during review")
+                h.update(chunk)
+            demand(count==st.st_size,"Bundle file changed during review")
     return h.hexdigest()
 
 
@@ -147,7 +163,13 @@ def locked(state):
     # POSIX flock releases on process exit; never silently bypass concurrent writers.
     import fcntl
     state.mkdir(parents=True, exist_ok=True, mode=0o700)
-    with (state / ".lock").open("a") as f:
+    demand(not state.is_symlink() and state.is_dir(),"State directory must be a real directory")
+    st=state.stat()
+    demand(st.st_uid==os.geteuid() and not (st.st_mode & 0o022),"State directory must be owned by this user and not writable by others")
+    fd=os.open(state/".lock",os.O_RDWR|os.O_CREAT|getattr(os,"O_NOFOLLOW",0)|getattr(os,"O_NONBLOCK",0),0o600)
+    with os.fdopen(fd,"a") as f:
+        lock_stat=os.fstat(f.fileno())
+        demand(stat.S_ISREG(lock_stat.st_mode) and lock_stat.st_uid==os.geteuid() and not (lock_stat.st_mode & 0o022),"Unsafe state lock")
         fcntl.flock(f, fcntl.LOCK_EX)
         yield
 
@@ -169,13 +191,14 @@ class GitSource:
         self.temp.cleanup()
 
     def git(self, *args, cwd=None, timeout=90, output=None):
-        p = subprocess.run(["git", "-c", "protocol.file.allow=never", "-c", "protocol.ext.allow=never",
+        p = subprocess.run(["git", "-c", "protocol.allow=never", "-c", "protocol.https.allow=always", "-c", "protocol.file.allow=never", "-c", "protocol.ext.allow=never",
                             "-c", "core.hooksPath=" + os.devnull, "-c", "http.followRedirects=false", *args],
-                           cwd=cwd, env=self.env, stdout=output or subprocess.PIPE,
+                           cwd=cwd if cwd is not None else self.base, env=self.env, stdout=output or subprocess.PIPE,
                            stderr=subprocess.PIPE, timeout=timeout, check=True)
         return p.stdout
 
     def head(self, repo):
+        demand(isinstance(repo,str) and REPO.fullmatch(repo) and all(c not in (".","..") for c in repo.split("/")),"Invalid upstream repository")
         if repo not in self.heads:
             try:
                 result = self.git("ls-remote", "--exit-code", f"https://github.com/{repo}.git", "HEAD", timeout=30)
@@ -190,6 +213,7 @@ class GitSource:
 
     def snapshot(self, spec, sha, dest):
         repo = spec["repo"]
+        demand(REPO.fullmatch(repo) and all(c not in (".","..") for c in repo.split("/")) and SHA.fullmatch(sha),"Invalid exact source revision")
         key = (repo, sha)
         if key not in self.repos:
             tmp = self.base / str(len(self.repos))
@@ -233,17 +257,22 @@ class GitSource:
 
 
 def valid_bundle(spec, bundle):
-    raw = (bundle / "SKILL.md").read_text(encoding="utf-8")
+    fingerprint=digest(bundle)
+    entry=bundle/"SKILL.md"
+    demand(entry.is_file() and not entry.is_symlink() and entry.stat().st_size<=MAX_BYTES,"Invalid skill entrypoint")
+    raw=entry.read_text(encoding="utf-8")
     demand(raw.startswith("---\n") and "\n---\n" in raw, "Invalid SKILL.md front matter")
     header = raw.split("\n---\n", 1)[0]
     name = re.search(r"^name:\s*['\"]?([a-z0-9-]+)['\"]?\s*$", header, re.M)
     demand(name and name.group(1) == spec["name"], "Skill identity changed")
-    return digest(bundle)
+    return fingerprint
 
 
 def bundle_path(state, key, sha):
     demand(ID.fullmatch(key) and SHA.fullmatch(sha), "Invalid cache identifier")
-    return state / "cache" / key / sha
+    path=state/"cache"/key/sha
+    demand(not any(p.is_symlink() for p in (state,state/"cache",state/"cache"/key,path)),"Symlink in managed skill cache")
+    return path
 
 
 def approved(state, key, spec, lock):
@@ -252,8 +281,8 @@ def approved(state, key, spec, lock):
         return None
     if rec["repo"] != spec["repo"] or rec["path"] != spec["path"]:
         return None
-    path = bundle_path(state, key, rec["commit"])
     try:
+        path = bundle_path(state, key, rec["commit"])
         demand(valid_bundle(spec, path) == rec["sha256"], "Approved cache integrity mismatch")
     except (OSError, ValueError):
         return None

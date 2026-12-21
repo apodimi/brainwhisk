@@ -12,7 +12,7 @@ from pathlib import Path
 import re
 import sys
 import time
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qsl
 import uuid
 import librarian as lib
 
@@ -26,17 +26,30 @@ def demand(ok,msg):lib.demand(ok,msg)
 
 
 def public_url(url):
+    # Evidence validation only. The host browser must enforce destination/redirect
+    # restrictions at navigation time; this function deliberately never resolves DNS.
+    demand(isinstance(url,str) and url and not any(ord(c)<33 or ord(c)==127 or c=="\\" for c in url),"Invalid public URL")
     p=urlparse(url)
     demand(p.scheme in ("https","http") and p.hostname and not p.username and not p.password,"Use a public source URL")
+    try:
+        p.port
+    except ValueError:
+        raise ValueError("Invalid public URL port")
     hostname=p.hostname.lower().rstrip(".")
-    demand("." in hostname and not hostname.endswith((".local",".internal",".localhost")),"Not a public source")
     try:
         addr=ipaddress.ip_address(hostname)
     except ValueError:
-        pass
+        # Browsers may accept shortened/octal/hexadecimal numeric IPv4 forms.
+        demand(not re.fullmatch(r"(?:0x[0-9a-f]+|[0-9]+)(?:\.(?:0x[0-9a-f]+|[0-9]+))*",hostname),"Ambiguous numeric host is not an allowed public reference")
+        demand("." in hostname and not hostname.endswith((".local",".internal",".localhost",".test",".invalid",".onion",".home.arpa")),"Not a public source")
+        try:ascii_host=hostname.encode("idna").decode("ascii")
+        except UnicodeError:raise ValueError("Invalid public hostname")
+        demand(all(re.fullmatch(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?",label) for label in ascii_host.split(".")),"Invalid public hostname")
     else:
         demand(addr.is_global,"Private/local address is not a public reference")
-    demand(not any(c in url for c in ("\n","\r","\0")),"Invalid URL")
+    credential_fields={"token","access_token","auth_token","api_key","apikey","key","password","secret","client_secret","signature","sig","x-amz-signature","x-amz-credential"}
+    for key,value in parse_qsl(p.query,keep_blank_values=True):
+        demand(not value or key.lower() not in credential_fields,"Remove credential-bearing query fields from research reference")
     return hostname.removeprefix("www.")
 
 

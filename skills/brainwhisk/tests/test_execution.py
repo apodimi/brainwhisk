@@ -284,7 +284,7 @@ class ProviderTests(Fixture):
         fn.write_text("tampered")
         with self.assertRaises(ValueError):providers.activation(self.base,key,spec,self.base)
     def test_unsafe_registry_and_symlink(self):
-        lock={"lockfileVersion":3,"packages":{"node_modules/a":{"resolved":"https://registry.npmjs.org/a/-/a.tgz","integrity":"sha512-fixture"}}}
+        lock={"lockfileVersion":3,"packages":{"node_modules/a":{"resolved":"https://registry.npmjs.org/a/-/a.tgz","integrity":"sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}}}
         providers.validate_lock(lock)
         lock["packages"]["node_modules/a"]["resolved"]="https://example.com/a.tgz"
         with self.assertRaises(ValueError):providers.validate_lock(lock)

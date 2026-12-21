@@ -25,7 +25,7 @@ Confirm the target before installing stack specialists. If the project is existi
 
 | Target | Choose when / required checks |
 | --- | --- |
-| WordPress | Client needs CMS/editor workflow. Respect existing classic/block theme and templates. Use chosen theme architecture, proper hooks, enqueueing, template hierarchy, translations, escaping, nonces/capability checks as applicable, editable content, and plugin compatibility. |
+| WordPress | Client needs CMS/editor workflow. Respect existing classic/block theme and templates. Use chosen theme architecture, proper hooks, enqueueing, template hierarchy, translations, escaping, WordPress anti-CSRF request verification and independent capability-based authorization as applicable, editable content, and plugin compatibility. |
 | WooCommerce | Real e-commerce requirements. Apply WP conventions plus WooCommerce templates/hooks, product/category/variation, cart/checkout/account flows, payment and shipping integration boundaries, tax/configuration ownership, update-safe overrides. Use sandbox payments only with authorization; never place real orders. |
 | Payload CMS | Needed typed content collections, access, validation, relations, hooks, admin experience, drafts/media where appropriate. Preserve schema/data, migration and access controls; use official version-specific docs. Use React/Next guidance only as relevant to the installed stack. |
 | React/Next | Existing or deliberately chosen app/website. Follow project routing, server/client boundary, data fetching/cache, reusable component and accessibility conventions. Avoid hydration/JS overhead without need; preserve current data and auth contracts. |

@@ -1,0 +1,27 @@
+name: Security and regression checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security-and-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout reviewed source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Local security checks
+        run: python3 tools/security_check.py
+      - name: Verify generated entrypoints
+        run: python3 tools/render_entrypoints.py --check
+      - name: Runtime regression tests
+        run: python3 -m unittest discover -s skills/brainwhisk/tests -v
+      - name: Catalog regression tests
+        run: python3 -m unittest discover -s tests -v

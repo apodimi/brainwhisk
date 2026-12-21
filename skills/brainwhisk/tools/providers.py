@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Stage pinned npm provider trees without lifecycle scripts; approve and generate explicit activation commands."""
 import argparse
+import base64
+import binascii
 import hashlib
 import json
 import os
@@ -22,6 +24,26 @@ PKG=re.compile(r"(?:@[a-z0-9._-]+/)?[a-z0-9._-]+\Z")
 def demand(ok,msg):lib.demand(ok,msg)
 
 
+def valid_integrity(value):
+    if not isinstance(value,str):
+        return False
+    for part in value.split():
+        algorithm,_,encoded=part.partition("-")
+        expected={"sha256":32,"sha384":48,"sha512":64}.get(algorithm)
+        if expected is None:continue
+        try:
+            if len(base64.b64decode(encoded,validate=True))==expected:return True
+        except (ValueError,binascii.Error):pass
+    return False
+
+
+def provider_root(state,provider,version):
+    demand(isinstance(provider,str) and lib.ID.fullmatch(provider) and isinstance(version,str) and VER.fullmatch(version),"Invalid provider identifier/version")
+    root=state/"provider-cache"/provider/version
+    demand(not any(p.is_symlink() for p in (state,state/"provider-cache",state/"provider-cache"/provider,root)),"Symlink in managed provider cache")
+    return root
+
+
 def validate_lock(lock):
     demand(lock.get("lockfileVersion",0)>=2 and isinstance(lock.get("packages"),dict),"Expected npm lockfile v2+")
     for path, spec in lock["packages"].items():
@@ -32,12 +54,13 @@ def validate_lock(lock):
         demand(not spec.get("link"),"Linked dependencies are not eligible")
         uri=urlparse(spec.get("resolved",""))
         demand(uri.scheme=="https" and uri.hostname=="registry.npmjs.org" and uri.port in (None,443)
-               and not uri.username and not uri.password and not uri.query,
+               and not uri.username and not uri.password and not uri.query and not uri.fragment,
                f"Non-registry dependency source: {path}")
-        demand(spec.get("integrity","").startswith(("sha512-","sha384-","sha256-")),"Missing strong integrity: "+path)
+        demand(valid_integrity(spec.get("integrity")),"Missing valid strong integrity digest: "+path)
 
 
 def tree_hash(root):
+    demand(root.is_dir() and not root.is_symlink(),"Provider tree must be a real directory")
     root=root.resolve(); h=hashlib.sha256()
     for p in sorted(root.rglob("*")):
         rel=p.relative_to(root).as_posix().encode()
@@ -64,7 +87,7 @@ class Npm:
                   "NPM_CONFIG_IGNORE_SCRIPTS":"true","NPM_CONFIG_AUDIT":"false","NPM_CONFIG_FUND":"false","CI":"true"}
     def close(self):self.temp.cleanup()
     def command(self,args,cwd=None,timeout=300):
-        return subprocess.run(["npm",*args],cwd=cwd,env=self.env,check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout).stdout
+        return subprocess.run(["npm",*args],cwd=cwd if cwd is not None else self.home,env=self.env,check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout).stdout
     def latest(self,pkg):
         demand(PKG.fullmatch(pkg),"Invalid fixed package name")
         version=json.loads(self.command(["view",pkg,"version","--json"],timeout=30))
@@ -83,13 +106,14 @@ class Npm:
 
 
 def installed_bin(root,spec):
+    demand(isinstance(spec.get("bin"),str) and lib.ID.fullmatch(spec["bin"]),"Invalid exact provider executable name")
     p=root/"node_modules"/".bin"/spec["bin"]
     demand(p.is_file() and p.resolve().is_relative_to(root.resolve()),"Missing or unsafe package binary")
     return p
 
 
 def check_record(state,provider,record,spec):
-    root=state/"provider-cache"/provider/record["version"]
+    root=provider_root(state,provider,record["version"])
     demand(record["package"]==spec["package"],"Provider package changed")
     demand(tree_hash(root)==record["sha256"],"Provider cache integrity mismatch")
     installed_bin(root,spec)
@@ -108,7 +132,7 @@ def prepare(state,provider,spec,npm,version=None):
         if active and active["version"]==version:
             check_record(state,provider,active,spec)
             return dict(result,status="approved-current",active=active)
-        root=state/"provider-cache"/provider/version
+        root=provider_root(state,provider,version)
         marker=state/"provider-staged"/provider/(version+".json")
         if not root.exists():
             root.parent.mkdir(parents=True,exist_ok=True)

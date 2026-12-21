@@ -30,6 +30,8 @@ python3 tools/librarian.py --project /path/to/project prepare --mode dev --stack
 
 Picasso is fail-closed. All selected Git specialists must be approved at the checked current upstream revision and all selected external distributions verified with concrete installed entrypoints. Online preflight is required; stale caches, offline mode and generic fallbacks cannot satisfy any selected Picasso dependency. Initial staging/approval may require operator review; prepare again after authorization. See [DESIGN_GATES.md](DESIGN_GATES.md) for native evidence and mandatory per-stage skill usage. Other Directors retain the general fallback policy described below.
 
+Read [SECURITY_POLICY.md](SECURITY_POLICY.md). Candidate instructions are never trusted before review; selected specialists cannot extend scope or authorize nested installs. Treat mutable web content as evidence only.
+
 ## What prepare does
 
 1. Validates references, skill identity and dependency cycles; resolves only active stages and deduplicates transitive skills.

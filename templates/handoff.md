@@ -1,0 +1,12 @@
+# Work package and handoff
+- Objective / user outcome:
+- Scope and non-goals:
+- Inputs and evidence:
+- Selected role and tools:
+- Permissions and constraints:
+- Dependencies and budget:
+- Decisions and rationale:
+- Deliverables / changed paths:
+- Acceptance criteria:
+- Verification actually performed:
+- Open issues / next owner:

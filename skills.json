@@ -1,0 +1,749 @@
+{
+  "schema_version": 1,
+  "policy": {
+    "track": "upstream HEAD commit",
+    "default": "check and stage; execute only approved immutable revision",
+    "scope": "project-local approval and shared run cache per project",
+    "on_unavailable": "fallback with explicit coverage gap; never silently pass a required gate"
+  },
+  "skills": {
+    "frontend-design": {
+      "repo": "anthropics/skills",
+      "path": "skills/frontend-design",
+      "name": "frontend-design",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "ui-ux-pro-max": {
+      "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "path": ".claude/skills/ui-ux-pro-max",
+      "name": "ui-ux-pro-max",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "react-best-practices": {
+      "repo": "vercel-labs/agent-skills",
+      "path": "skills/react-best-practices",
+      "name": "vercel-react-best-practices",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "web-design-guidelines": {
+      "repo": "vercel-labs/agent-skills",
+      "path": "skills/web-design-guidelines",
+      "name": "web-design-guidelines",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "seo-audit": {
+      "repo": "coreyhaines31/marketingskills",
+      "path": "skills/seo-audit",
+      "name": "seo-audit",
+      "kind": "git-skill",
+      "depends_on": [
+        "product-marketing"
+      ]
+    },
+    "playwright": {
+      "repo": "openai/skills",
+      "path": "skills/.curated/playwright",
+      "name": "playwright",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "wordpress": {
+      "repo": "WordPress/agent-skills",
+      "path": "skills/wp-project-triage",
+      "name": "wp-project-triage",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "payload": {
+      "repo": "payloadcms/skills",
+      "path": "skills/payload",
+      "name": "payload",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "taste": {
+      "repo": "Leonxlnx/taste-skill",
+      "path": "skills/taste-skill",
+      "name": "design-taste-frontend",
+      "kind": "external",
+      "depends_on": [],
+      "setup": "Official distribution includes resources outside the SKILL.md tree; use the documented versioned bundle after review. Do not copy just SKILL.md.",
+      "url": "https://github.com/Leonxlnx/taste-skill"
+    },
+    "components": {
+      "repo": "21st-dev/skill",
+      "path": "skills/21st",
+      "name": "21st",
+      "kind": "git-skill",
+      "depends_on": [],
+      "notes": "21st CLI/MCP and API key may be required. Use only if authorized; never publish or send client material by default."
+    },
+    "interview-me": {
+      "repo": "addyosmani/agent-skills",
+      "path": "skills/interview-me",
+      "name": "interview-me",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "idea-refine": {
+      "repo": "addyosmani/agent-skills",
+      "path": "skills/idea-refine",
+      "name": "idea-refine",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "spec-driven-development": {
+      "repo": "addyosmani/agent-skills",
+      "path": "skills/spec-driven-development",
+      "name": "spec-driven-development",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "source-driven-development": {
+      "repo": "addyosmani/agent-skills",
+      "path": "skills/source-driven-development",
+      "name": "source-driven-development",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "code-simplification": {
+      "repo": "addyosmani/agent-skills",
+      "path": "skills/code-simplification",
+      "name": "code-simplification",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "code-review-and-quality": {
+      "repo": "addyosmani/agent-skills",
+      "path": "skills/code-review-and-quality",
+      "name": "code-review-and-quality",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "security-and-hardening": {
+      "repo": "addyosmani/agent-skills",
+      "path": "skills/security-and-hardening",
+      "name": "security-and-hardening",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "accessibility-engineering": {
+      "repo": "addyosmani/agent-skills",
+      "path": "skills/accessibility-engineering",
+      "name": "accessibility-engineering",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "planning-and-task-breakdown": {
+      "repo": "addyosmani/agent-skills",
+      "path": "skills/planning-and-task-breakdown",
+      "name": "planning-and-task-breakdown",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "frontend-ui-engineering": {
+      "repo": "addyosmani/agent-skills",
+      "path": "skills/frontend-ui-engineering",
+      "name": "frontend-ui-engineering",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "api-and-interface-design": {
+      "repo": "addyosmani/agent-skills",
+      "path": "skills/api-and-interface-design",
+      "name": "api-and-interface-design",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "test-driven-development": {
+      "repo": "addyosmani/agent-skills",
+      "path": "skills/test-driven-development",
+      "name": "test-driven-development",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "debugging-and-error-recovery": {
+      "repo": "addyosmani/agent-skills",
+      "path": "skills/debugging-and-error-recovery",
+      "name": "debugging-and-error-recovery",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "wp-block-development": {
+      "repo": "WordPress/agent-skills",
+      "path": "skills/wp-block-development",
+      "name": "wp-block-development",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "wp-plugin-development": {
+      "repo": "WordPress/agent-skills",
+      "path": "skills/wp-plugin-development",
+      "name": "wp-plugin-development",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "content-strategy": {
+      "repo": "coreyhaines31/marketingskills",
+      "path": "skills/content-strategy",
+      "name": "content-strategy",
+      "kind": "git-skill",
+      "depends_on": [
+        "product-marketing"
+      ]
+    },
+    "ai-seo": {
+      "repo": "coreyhaines31/marketingskills",
+      "path": "skills/ai-seo",
+      "name": "ai-seo",
+      "kind": "git-skill",
+      "depends_on": [
+        "product-marketing"
+      ]
+    },
+    "web-quality-audit": {
+      "repo": "addyosmani/web-quality-skills",
+      "path": "skills/web-quality-audit",
+      "name": "web-quality-audit",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "seo": {
+      "repo": "addyosmani/web-quality-skills",
+      "path": "skills/seo",
+      "name": "seo",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "product-marketing": {
+      "repo": "coreyhaines31/marketingskills",
+      "path": "skills/product-marketing",
+      "name": "product-marketing",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "customer-research": {
+      "repo": "coreyhaines31/marketingskills",
+      "path": "skills/customer-research",
+      "name": "customer-research",
+      "kind": "git-skill",
+      "depends_on": [
+        "product-marketing"
+      ]
+    },
+    "competitor-profiling": {
+      "repo": "coreyhaines31/marketingskills",
+      "path": "skills/competitor-profiling",
+      "name": "competitor-profiling",
+      "kind": "git-skill",
+      "depends_on": [
+        "product-marketing"
+      ]
+    },
+    "schema": {
+      "repo": "coreyhaines31/marketingskills",
+      "path": "skills/schema",
+      "name": "schema",
+      "kind": "git-skill",
+      "depends_on": [
+        "product-marketing"
+      ]
+    },
+    "wp-block-themes": {
+      "repo": "WordPress/agent-skills",
+      "path": "skills/wp-block-themes",
+      "name": "wp-block-themes",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "impeccable": {
+      "repo": "pbakaus/impeccable",
+      "path": ".claude/skills/impeccable",
+      "name": "impeccable",
+      "kind": "external",
+      "depends_on": [],
+      "setup": "Official Impeccable installer; verify exact package/version, review scripts and hooks, then authorize installation. Live and detector need the actual installed runtime.",
+      "url": "https://impeccable.style/docs"
+    },
+    "woocommerce": {
+      "repo": "woocommerce/agent-skills",
+      "kind": "external",
+      "depends_on": [
+        "wordpress"
+      ],
+      "setup": "Select the WooCommerce extension skill(s) from upstream's documented build/install workflow. Review scripts and target host first.",
+      "url": "https://github.com/woocommerce/agent-skills"
+    },
+    "codex-security": {
+      "repo": "openai/codex-security",
+      "kind": "external",
+      "depends_on": [],
+      "setup": "Optional provider plugin or versioned CLI; requires authorization and may incur costs. Use local security checks as fallback.",
+      "url": "https://github.com/openai/codex-security"
+    },
+    "emil-ui-research": {
+      "repo": "emilkowalski/skills",
+      "path": "skills/ui-research",
+      "name": "ui-research",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "emil-prototype": {
+      "repo": "emilkowalski/skills",
+      "path": "skills/prototype",
+      "name": "prototype",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "emil-review-animations": {
+      "repo": "emilkowalski/skills",
+      "path": "skills/review-animations",
+      "name": "review-animations",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "emil-find-animation-opportunities": {
+      "repo": "emilkowalski/skills",
+      "path": "skills/find-animation-opportunities",
+      "name": "find-animation-opportunities",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "emil-break-ui": {
+      "repo": "emilkowalski/skills",
+      "path": "skills/break-ui",
+      "name": "break-ui",
+      "kind": "git-skill",
+      "depends_on": []
+    },
+    "emil-design-eng": {
+      "repo": "emilkowalski/skills",
+      "path": "skills/emil-design-eng",
+      "name": "emil-design-eng",
+      "kind": "git-skill",
+      "depends_on": []
+    }
+  },
+  "workflows": {
+    "sherlock": [
+      {
+        "id": "brief",
+        "description": "Resolve material requirements; scope Quick vs Deep.",
+        "skills": [
+          "interview-me"
+        ],
+        "output": "brief"
+      },
+      {
+        "id": "context",
+        "description": "Business and positioning",
+        "skills": [
+          "product-marketing"
+        ],
+        "output": "business-context"
+      },
+      {
+        "id": "market",
+        "description": "Research customers and actual competitors in parallel when supported",
+        "skills": [
+          "customer-research",
+          "competitor-profiling"
+        ],
+        "output": "market-evidence",
+        "depth": "deep"
+      },
+      {
+        "id": "search",
+        "description": "Research search intent, current SERPs and keyword opportunities using real data; audit existing site if present.",
+        "skills": [
+          "seo-audit"
+        ],
+        "output": "search-evidence"
+      },
+      {
+        "id": "ai-visibility",
+        "description": "AI search visibility using available evidence",
+        "skills": [
+          "ai-seo"
+        ],
+        "output": "ai-visibility",
+        "depth": "deep"
+      },
+      {
+        "id": "content",
+        "description": "Synthesize content needs and sitemap",
+        "skills": [
+          "content-strategy"
+        ],
+        "output": "discovery-brief.md"
+      }
+    ],
+    "picasso": [
+      {
+        "id": "references",
+        "description": "Real websites, direct competitors AND unrelated sectors; use visual inspection; dynamic source discovery, not one library.",
+        "skills": [
+          "emil-ui-research"
+        ],
+        "output": "design-research.md"
+      },
+      {
+        "id": "ux",
+        "description": "UX and design-system options",
+        "skills": [
+          "ui-ux-pro-max"
+        ],
+        "output": "ux-system"
+      },
+      {
+        "id": "creative",
+        "description": "Synthesize independent candidate concepts; take creative initiative instead of asking the technical operator to design.",
+        "skills": [
+          "idea-refine",
+          "taste"
+        ],
+        "output": "art-directions"
+      },
+      {
+        "id": "components",
+        "description": "Optional component search only after direction; compare other sources",
+        "skills": [
+          "components"
+        ],
+        "output": "component-inventory",
+        "feature": "components"
+      },
+      {
+        "id": "prototype",
+        "description": "Build distinct prototypes from the selected direction; use clean separated files.",
+        "skills": [
+          "frontend-design"
+        ],
+        "output": "prototypes"
+      },
+      {
+        "id": "alternative-prototypes",
+        "description": "Optional alternative interaction prototypes when variants need a switcher; avoid duplication with Impeccable Live.",
+        "skills": [
+          "emil-prototype"
+        ],
+        "output": "interaction-variants",
+        "feature": "variants"
+      },
+      {
+        "id": "motion",
+        "description": "Find useful motion and remove gratuitous animation; design and review interactions with reduced-motion fallback.",
+        "skills": [
+          "emil-find-animation-opportunities",
+          "emil-design-eng",
+          "emil-review-animations"
+        ],
+        "output": "motion-spec",
+        "feature": "motion"
+      },
+      {
+        "id": "critique",
+        "description": "Impeccable critique, Live comparison with the operator and targeted refinement; fallback to honest visual review if unavailable.",
+        "skills": [
+          "impeccable"
+        ],
+        "output": "refined-prototypes"
+      },
+      {
+        "id": "visual-qa",
+        "description": "Rendered desktop/mobile, accessibility and interaction checks",
+        "skills": [
+          "web-design-guidelines",
+          "playwright"
+        ],
+        "output": "visual-evidence"
+      },
+      {
+        "id": "approval",
+        "description": "Require explicit approval before development; design-only stops here.",
+        "skills": [],
+        "output": "design-spec.md"
+      }
+    ],
+    "macgyver": [
+      {
+        "id": "target",
+        "description": "Confirm target stack and inspect existing project",
+        "skills": [],
+        "output": "target-stack"
+      },
+      {
+        "id": "structure",
+        "description": "Smallest viable architecture: YAGNI, official conventions, module boundaries, content model, file tree; preserve working repo.",
+        "skills": [
+          "spec-driven-development",
+          "source-driven-development"
+        ],
+        "output": "architecture.md"
+      },
+      {
+        "id": "plan",
+        "description": "Order work packages and verify acceptance criteria",
+        "skills": [
+          "planning-and-task-breakdown"
+        ],
+        "output": "implementation-plan.md"
+      },
+      {
+        "id": "wp",
+        "description": "WordPress triage; choose classic or block theme based on project, never force Gutenberg.",
+        "skills": [
+          "wordpress"
+        ],
+        "output": "wp-plan",
+        "stacks": [
+          "wordpress",
+          "woocommerce"
+        ]
+      },
+      {
+        "id": "blocks",
+        "description": "WordPress block themes when explicitly selected",
+        "skills": [
+          "wp-block-themes",
+          "wp-block-development"
+        ],
+        "output": "block-theme-plan",
+        "stacks": [
+          "wordpress",
+          "woocommerce"
+        ],
+        "feature": "blocks"
+      },
+      {
+        "id": "woo",
+        "description": "WooCommerce extension/commerce conventions; verify cart/checkout and template overrides.",
+        "skills": [
+          "woocommerce"
+        ],
+        "output": "commerce-plan",
+        "stacks": [
+          "woocommerce"
+        ]
+      },
+      {
+        "id": "payload",
+        "description": "Payload collections, access, hooks, migrations",
+        "skills": [
+          "payload"
+        ],
+        "output": "payload-plan",
+        "stacks": [
+          "payload"
+        ]
+      },
+      {
+        "id": "react",
+        "description": "React/Next only where present or explicitly selected",
+        "skills": [
+          "react-best-practices",
+          "frontend-ui-engineering"
+        ],
+        "output": "react-plan",
+        "stacks": [
+          "payload",
+          "react"
+        ]
+      },
+      {
+        "id": "api",
+        "description": "Contract-first API design for nontrivial integration",
+        "skills": [
+          "api-and-interface-design"
+        ],
+        "output": "api-contract",
+        "feature": "api"
+      },
+      {
+        "id": "build",
+        "description": "Implement smallest changes; behavioural tests; preserve approved design.",
+        "skills": [
+          "test-driven-development"
+        ],
+        "output": "working-code"
+      },
+      {
+        "id": "debug",
+        "description": "Reproduce and isolate reported bugs",
+        "skills": [
+          "debugging-and-error-recovery"
+        ],
+        "output": "regression-test",
+        "feature": "bug"
+      },
+      {
+        "id": "simplify",
+        "description": "Remove unjustified complexity without changing behaviour",
+        "skills": [
+          "code-simplification"
+        ],
+        "output": "simplified-code"
+      },
+      {
+        "id": "technical-seo",
+        "description": "Metadata, robots, sitemap, canonicals, structured data as applicable",
+        "skills": [
+          "seo"
+        ],
+        "output": "technical-seo"
+      },
+      {
+        "id": "security",
+        "description": "Authorization, validation, secrets and dependency review",
+        "skills": [
+          "security-and-hardening"
+        ],
+        "output": "security-evidence"
+      },
+      {
+        "id": "review",
+        "description": "Review diff, build and test using real commands",
+        "skills": [
+          "code-review-and-quality"
+        ],
+        "output": "development-handoff.md"
+      }
+    ],
+    "inspector": [
+      {
+        "id": "baseline",
+        "description": "Review scope and build identity. Parallel checks on the same immutable build when supported.",
+        "skills": [],
+        "output": "qa-scope"
+      },
+      {
+        "id": "functional",
+        "description": "Browser critical paths and evidence",
+        "skills": [
+          "playwright",
+          "emil-break-ui"
+        ],
+        "output": "functional-evidence"
+      },
+      {
+        "id": "accessibility",
+        "description": "Manual and automated accessibility",
+        "skills": [
+          "accessibility-engineering",
+          "web-design-guidelines"
+        ],
+        "output": "accessibility-evidence"
+      },
+      {
+        "id": "performance",
+        "description": "Actual web-quality measurement, technical SEO and performance",
+        "skills": [
+          "web-quality-audit"
+        ],
+        "output": "web-quality-evidence"
+      },
+      {
+        "id": "security",
+        "description": "Independent security review; optionally use Codex Security if authorized",
+        "skills": [
+          "security-and-hardening"
+        ],
+        "output": "security-report"
+      },
+      {
+        "id": "deep-security",
+        "description": "Optional provider scan only if enabled",
+        "skills": [
+          "codex-security"
+        ],
+        "output": "provider-security-evidence",
+        "feature": "security-scan"
+      },
+      {
+        "id": "final",
+        "description": "Retest changes, report limitations and verify release gate",
+        "skills": [
+          "code-review-and-quality"
+        ],
+        "output": "quality-report.md"
+      }
+    ],
+    "ringleader": [],
+    "librarian": [],
+    "timekeeper": []
+  },
+  "profiles": {
+    "full": [
+      "sherlock",
+      "picasso",
+      "macgyver",
+      "inspector"
+    ],
+    "discovery": [
+      "sherlock"
+    ],
+    "design": [
+      "picasso"
+    ],
+    "dev": [
+      "macgyver",
+      "inspector"
+    ],
+    "review": [
+      "inspector"
+    ],
+    "sherlock": [
+      "sherlock"
+    ],
+    "picasso": [
+      "picasso"
+    ],
+    "macgyver": [
+      "macgyver"
+    ],
+    "inspector": [
+      "inspector"
+    ],
+    "ringleader": [
+      "ringleader"
+    ],
+    "librarian": [
+      "librarian"
+    ],
+    "timekeeper": [
+      "timekeeper"
+    ]
+  },
+  "sources": {
+    "visual": [
+      "https://www.awwwards.com",
+      "https://www.a1.gallery",
+      "https://godly.website",
+      "https://dribbble.com",
+      "https://www.pinterest.com",
+      "https://www.behance.net",
+      "https://mobbin.com",
+      "https://21st.dev"
+    ],
+    "components": [
+      "https://21st.dev",
+      "https://magicui.design",
+      "https://ui.aceternity.com",
+      "https://reactbits.dev",
+      "https://ui.shadcn.com"
+    ],
+    "research_tools": [
+      "host web search",
+      "host visual browser",
+      "Playwright",
+      "Search Console (authorized)",
+      "Google Trends",
+      "SEO API (authorized)"
+    ],
+    "rules": "Discover fresh sources per brief, record actual URLs and evidence; candidate sources are not installed MCPs. Verify permissions, pricing and terms before connecting. Never copy a site or use one library as the sole aesthetic source."
+  }
+}

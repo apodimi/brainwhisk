@@ -13,3 +13,6 @@ For each scenario define input, available capabilities, expected decisions, proh
 
 ## Definition of done
 A director is drafted when its playbook and scenario coverage exist; integrated when the orchestrator routes to it; validated only after real host-agent evaluations. Report these states separately. No claim of exhaustive coverage or guaranteed quality.
+
+## Dependency contract
+Declare all third-party dependencies centrally in skills.json (upstream, identity, provider, prerequisites and stage/stack/feature constraints). Route via the bundled Librarian before execution and use its immutable approved versions. New or changed dependency content requires review and approval; unchanged approved content may advance. Add regression tests for a dependency feature or changed selection rule. No provider-specific installer, hook or MCP may be implicitly trusted. See DEPENDENCIES.md.

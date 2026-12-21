@@ -1,0 +1,379 @@
+#!/usr/bin/env python3
+"""BrainWhisk's approval-gated, project-scoped skill resolver. Python 3.10+ and Git."""
+import argparse
+import contextlib
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+import uuid
+
+ROOT = Path(__file__).resolve().parents[1]
+STACKS = ("undecided", "wordpress", "woocommerce", "payload", "react", "custom")
+FEATURES = ("components", "blocks", "api", "bug", "security-scan", "motion", "variants")
+MAX_BYTES = 64 * 1024 * 1024
+ID = re.compile(r"[a-z0-9][a-z0-9-]*\Z")
+SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
+REPO = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
+
+
+def demand(ok, msg):
+    if not ok:
+        raise ValueError(msg)
+
+
+def validate(m):
+    demand(m["schema_version"] == 1, "Unsupported manifest schema")
+    skills = m["skills"]
+    for key, s in skills.items():
+        demand(ID.fullmatch(key) and REPO.fullmatch(s["repo"]), f"Invalid skill/repo: {key}")
+        demand(all(x not in (".", "..") for x in s["repo"].split("/")), "Invalid repo")
+        demand(s["kind"] in ("git-skill", "external"), f"Invalid provider: {key}")
+        if s["kind"] == "git-skill":
+            p = PurePosixPath(s["path"])
+            demand(not p.is_absolute() and p.parts and ".." not in p.parts and not p.parts[0].startswith("-"), f"Unsafe path: {key}")
+            demand(ID.fullmatch(s["name"]), f"Invalid skill name: {key}")
+        for dep in s["depends_on"]:
+            demand(dep in skills, f"Unknown dependency: {dep}")
+    resolve(skills, list(skills))  # checks cycles even off the selected route
+    for director, stages in m["workflows"].items():
+        seen = set()
+        for stage in stages:
+            demand(stage["id"] not in seen, f"Duplicate stage in {director}")
+            seen.add(stage["id"])
+            demand(all(i in skills for i in stage["skills"]), f"Unknown skill in {director}")
+            demand(set(stage.get("stacks", [])) <= set(STACKS), "Invalid stack condition")
+            demand(stage.get("feature", "") in ("", *FEATURES), "Invalid feature condition")
+            demand(stage.get("depth", "quick") in ("quick", "deep"), "Invalid depth condition")
+    for mode, directors in m["profiles"].items():
+        demand(all(d in m["workflows"] for d in directors), f"Invalid profile: {mode}")
+
+
+def resolve(skills, ids):
+    result, visiting, done = [], set(), set()
+    def visit(i):
+        demand(i not in visiting, f"Dependency cycle at {i}")
+        if i in done:
+            return
+        visiting.add(i)
+        for dep in skills[i]["depends_on"]:
+            visit(dep)
+        visiting.remove(i)
+        done.add(i)
+        result.append(i)
+    for i in ids:
+        visit(i)
+    return result
+
+
+def make_plan(m, mode, stack, depth, features):
+    stages, deferred, ids = [], [], []
+    for director in m["profiles"][mode]:
+        for step in m["workflows"][director]:
+            if step.get("depth") == "deep" and depth != "deep":
+                continue
+            if step.get("feature") and step["feature"] not in features:
+                continue
+            if director == "macgyver" and stack == "undecided" and step["id"] != "target":
+                deferred.append(f"{director}.{step['id']}")
+                continue
+            if step.get("stacks") and stack not in step["stacks"]:
+                continue
+            entry = dict(step, director=director, id=f"{director}.{step['id']}")
+            entry["after"] = [stages[-1]["id"]] if stages else []
+            # Only stage dependencies are ordered here. Within a stage, read resolved skills in order.
+            entry["skills"] = resolve(m["skills"], step["skills"])
+            stages.append(entry)
+            ids.extend(entry["skills"])
+        if director == "macgyver" and stack == "undecided":
+            # Inspector cannot certify a build until stack and implementation are known.
+            break
+    return {"mode":mode, "stack":stack, "depth":depth, "stages":stages,
+            "deferred":deferred, "skills":resolve(m["skills"], ids)}
+
+
+def digest(bundle):
+    h = hashlib.sha256()
+    for path in sorted(bundle.rglob("*")):
+        demand(not path.is_symlink(), "Symlink in bundle")
+        if path.is_file():
+            rel = path.relative_to(bundle).as_posix().encode()
+            data = path.read_bytes()
+            h.update(len(rel).to_bytes(8, "big") + rel + len(data).to_bytes(8, "big") + data)
+    return h.hexdigest()
+
+
+def read_json(p, default=None):
+    return json.loads(p.read_text()) if p.is_file() else default
+
+
+def atomic_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, name = tempfile.mkstemp(dir=path.parent, prefix=".tmp-")
+    try:
+        with os.fdopen(fd, "w") as f:
+            json.dump(data, f, indent=2, sort_keys=True)
+            f.write("\n")
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(name, path)
+    finally:
+        if os.path.exists(name):
+            os.unlink(name)
+
+
+@contextlib.contextmanager
+def locked(state):
+    # POSIX flock releases on process exit; never silently bypass concurrent writers.
+    import fcntl
+    state.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with (state / ".lock").open("a") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield
+
+
+class GitSource:
+    """Never check out or execute upstream code during retrieval."""
+    def __init__(self):
+        self.temp = tempfile.TemporaryDirectory(prefix="brainwhisk-fetch-")
+        self.base = Path(self.temp.name)
+        home = self.base / "home"
+        home.mkdir()
+        self.env = {"PATH":os.environ.get("PATH", "/usr/bin:/bin"), "HOME":str(home),
+                    "GIT_CONFIG_NOSYSTEM":"1", "GIT_CONFIG_GLOBAL":os.devnull,
+                    "GIT_TERMINAL_PROMPT":"0", "GIT_LFS_SKIP_SMUDGE":"1",
+                    "LC_ALL":"C"}
+        self.heads, self.repos = {}, {}
+
+    def close(self):
+        self.temp.cleanup()
+
+    def git(self, *args, cwd=None, timeout=90, output=None):
+        p = subprocess.run(["git", "-c", "protocol.file.allow=never", "-c", "protocol.ext.allow=never",
+                            "-c", "core.hooksPath=" + os.devnull, "-c", "http.followRedirects=false", *args],
+                           cwd=cwd, env=self.env, stdout=output or subprocess.PIPE,
+                           stderr=subprocess.PIPE, timeout=timeout, check=True)
+        return p.stdout
+
+    def head(self, repo):
+        if repo not in self.heads:
+            try:
+                result = self.git("ls-remote", "--exit-code", f"https://github.com/{repo}.git", "HEAD", timeout=30)
+                parts = result.decode().split()
+                demand(parts and SHA.fullmatch(parts[0]), "Invalid upstream ref")
+                self.heads[repo] = parts[0]
+            except (OSError, ValueError, subprocess.SubprocessError) as e:
+                self.heads[repo] = e
+        if isinstance(self.heads[repo], Exception):
+            raise self.heads[repo]
+        return self.heads[repo]
+
+    def snapshot(self, spec, sha, dest):
+        repo = spec["repo"]
+        key = (repo, sha)
+        if key not in self.repos:
+            tmp = self.base / str(len(self.repos))
+            tmp.mkdir()
+            self.git("init", "--bare", cwd=tmp)
+            self.git("fetch", "--no-tags", "--depth=1", f"https://github.com/{repo}.git", sha, cwd=tmp)
+            demand(self.git("rev-parse", "FETCH_HEAD", cwd=tmp).decode().strip() == sha, "Fetched unexpected revision")
+            self.repos[key] = tmp
+        src = self.repos[key]
+        archive = self.base / "bundle.tar"
+        with archive.open("wb") as f:
+            self.git("archive", "--format=tar", sha, "--", spec["path"], cwd=src, output=f)
+        demand(archive.stat().st_size <= MAX_BYTES, "Skill archive too large")
+        prefix = PurePosixPath(spec["path"])
+        files, total = set(), 0
+        with tarfile.open(archive, "r:") as tar:
+            for member in tar:
+                if member.isdir():
+                    continue
+                demand(member.isfile(), "Non-regular archive member")
+                p = PurePosixPath(member.name)
+                demand(not p.is_absolute() and ".." not in p.parts, "Unsafe archive path")
+                rel = p.relative_to(prefix)
+                demand(rel.parts and str(rel) not in files, "Duplicate/invalid member")
+                files.add(str(rel))
+                total += member.size
+                demand(total <= MAX_BYTES and len(files) <= 5000, "Skill bundle too large")
+                out = dest.joinpath(*rel.parts)
+                out.parent.mkdir(parents=True, exist_ok=True)
+                with tar.extractfile(member) as rf, out.open("xb") as wf:
+                    shutil.copyfileobj(rf, wf)
+        demand((dest / "SKILL.md").is_file(), "Missing SKILL.md")
+        # Capture common root license files for operator review as part of the fingerprint.
+        for license_name in ("LICENSE", "LICENSE.md", "LICENSE.txt", "COPYING"):
+            try:
+                license_data = self.git("show", f"{sha}:{license_name}", cwd=src)
+            except subprocess.CalledProcessError:
+                continue
+            demand(len(license_data) <= MAX_BYTES, "License too large")
+            (dest / f".upstream-{license_name}").write_bytes(license_data)
+
+
+def valid_bundle(spec, bundle):
+    raw = (bundle / "SKILL.md").read_text(encoding="utf-8")
+    demand(raw.startswith("---\n") and "\n---\n" in raw, "Invalid SKILL.md front matter")
+    header = raw.split("\n---\n", 1)[0]
+    name = re.search(r"^name:\s*['\"]?([a-z0-9-]+)['\"]?\s*$", header, re.M)
+    demand(name and name.group(1) == spec["name"], "Skill identity changed")
+    return digest(bundle)
+
+
+def bundle_path(state, key, sha):
+    demand(ID.fullmatch(key) and SHA.fullmatch(sha), "Invalid cache identifier")
+    return state / "cache" / key / sha
+
+
+def approved(state, key, spec, lock):
+    rec = lock.get("active", {}).get(key)
+    if not rec:
+        return None
+    if rec["repo"] != spec["repo"] or rec["path"] != spec["path"]:
+        return None
+    path = bundle_path(state, key, rec["commit"])
+    try:
+        demand(valid_bundle(spec, path) == rec["sha256"], "Approved cache integrity mismatch")
+    except (OSError, ValueError):
+        return None
+    return dict(rec, entrypoint=str(path / "SKILL.md"))
+
+
+def prepare(m, plan, state, source, offline=False):
+    lock = read_json(state / "skills.lock.json", {"active":{}, "reviewed":{}})
+    results = {}
+    for key in plan["skills"]:
+        spec = m["skills"][key]
+        if spec["kind"] == "external":
+            results[key] = {"status":"external-setup", "repo":spec["repo"], "setup":spec["setup"], "url":spec["url"]}
+            if not offline:
+                try:
+                    results[key]["upstream_commit"] = source.head(spec["repo"])
+                except (ValueError, OSError, subprocess.SubprocessError) as e:
+                    results[key]["check_error"] = str(e)
+            continue
+        old = approved(state, key, spec, lock)
+        result = {"status":"approved-offline" if old else "unavailable-offline"}
+        if old:
+            result["approved"] = old
+        if not offline:
+            try:
+                sha = source.head(spec["repo"])
+                result["upstream_commit"] = sha
+                path = bundle_path(state, key, sha)
+                if old and old["commit"] == sha:
+                    result["status"] = "approved-current"
+                else:
+                    if not path.exists():
+                        path.parent.mkdir(parents=True, exist_ok=True)
+                        with tempfile.TemporaryDirectory(dir=path.parent, prefix=".stage-") as temp:
+                            dest = Path(temp) / "bundle"
+                            dest.mkdir()
+                            source.snapshot(spec, sha, dest)
+                            fingerprint = valid_bundle(spec, dest)
+                            os.replace(dest, path)
+                            atomic_json(state / "staged" / key / (sha + ".json"),
+                                        {"repo":spec["repo"],"path":spec["path"],"sha256":fingerprint})
+                    fingerprint = valid_bundle(spec, path)
+                    staged = read_json(state / "staged" / key / (sha + ".json"), {})
+                    demand(staged == {"repo":spec["repo"],"path":spec["path"],"sha256":fingerprint},
+                           "Staged cache integrity/provenance mismatch; inspect and remove the corrupted cache manually")
+                    if old and old["sha256"] == fingerprint:
+                        # No bundle or captured license bytes changed; reuse its existing review.
+                        rec = {"repo":spec["repo"],"path":spec["path"],"commit":sha,"sha256":fingerprint}
+                        lock["active"][key] = rec
+                        lock["reviewed"].setdefault(key,{})[sha] = rec
+                        atomic_json(state / "skills.lock.json", lock)
+                        result.update(status="approved-identical-update",approved=dict(rec,entrypoint=str(path/"SKILL.md")))
+                    else:
+                        result.update(status="update-pending-review" if old else "pending-review",
+                                      candidate={"commit":sha,"sha256":fingerprint,"path":str(path)})
+            except (OSError, ValueError, subprocess.SubprocessError, tarfile.TarError) as e:
+                result.update(status="approved-stale" if old else "unavailable", error=str(e))
+        results[key] = result
+    run_path = state / "runs" / (uuid.uuid4().hex + ".json")
+    report = {"plan":plan,"dependencies":results,"run_lock":str(run_path)}
+    atomic_json(run_path, report)
+    atomic_json(state / "last-prepare.json", report)
+    return report
+
+
+def select_revision(m, state, key, sha, expected_digest=None, rollback=False):
+    spec = m["skills"][key]
+    demand(spec["kind"] == "git-skill", "External providers must use their own reviewed installer")
+    lock_path = state / "skills.lock.json"
+    lock = read_json(lock_path, {"active":{}, "reviewed":{}})
+    actual = valid_bundle(spec, bundle_path(state, key, sha))
+    record = {"repo":spec["repo"], "path":spec["path"], "commit":sha, "sha256":actual}
+    history = lock["reviewed"].setdefault(key, {})
+    if rollback:
+        demand(history.get(sha) == record, "Revision was never approved or has changed")
+    else:
+        demand(expected_digest == actual, "Reviewed hash is missing or changed")
+        staged = read_json(state/"staged"/key/(sha+".json"),{})
+        demand(staged == {"repo":spec["repo"],"path":spec["path"],"sha256":actual}, "Staged cache provenance mismatch")
+        report = read_json(state / "last-prepare.json", {})
+        candidate = report.get("dependencies", {}).get(key, {}).get("candidate", {})
+        demand(candidate.get("commit") == sha and candidate.get("sha256") == actual, "Prepare and review this exact candidate first")
+        history[sha] = record
+    lock["active"][key] = record
+    atomic_json(lock_path, lock)
+    return record
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--project", type=Path, default=Path.cwd(), help="Target project; state is isolated per resolved path")
+    sub = parser.add_subparsers(dest="command", required=True)
+    m = read_json(ROOT / "skills.json")
+    validate(m)
+    for command in ("plan", "prepare"):
+        p = sub.add_parser(command)
+        p.add_argument("--mode", choices=m["profiles"], default="full")
+        p.add_argument("--stack", choices=STACKS, default="undecided")
+        p.add_argument("--depth", choices=("quick","deep"), default="deep")
+        p.add_argument("--feature", choices=FEATURES, action="append", default=[])
+        if command == "prepare":
+            p.add_argument("--offline", action="store_true")
+    for command in ("approve","rollback"):
+        p = sub.add_parser(command)
+        p.add_argument("id", choices=m["skills"])
+        p.add_argument("commit")
+        if command == "approve":
+            p.add_argument("--sha256", required=True, help="Hash of the exact manually reviewed bundle")
+            p.add_argument("--reviewed", required=True, action="store_true", help="Assert license, contents, scripts and compatibility were actually reviewed")
+    sub.add_parser("status")
+    args = parser.parse_args()
+    state = Path.home() / ".cache" / "brainwhisk" / hashlib.sha256(str(args.project.resolve()).encode()).hexdigest()[:24]
+    try:
+        if args.command == "plan":
+            output = make_plan(m,args.mode,args.stack,args.depth,args.feature)
+        elif args.command == "status":
+            output = {"state":str(state),"lock":read_json(state/"skills.lock.json",{}),
+                      "last_prepare":read_json(state/"last-prepare.json",{})}
+        else:
+            with locked(state):
+                if args.command == "prepare":
+                    source = GitSource()
+                    try:
+                        output = prepare(m, make_plan(m,args.mode,args.stack,args.depth,args.feature),state,source,args.offline)
+                    finally:
+                        source.close()
+                else:
+                    output = select_revision(m,state,args.id,args.commit,getattr(args,"sha256",None),args.command=="rollback")
+        print(json.dumps(output,indent=2))
+    except (ValueError,OSError,subprocess.SubprocessError) as e:
+        print(f"brainwhisk: {e}",file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

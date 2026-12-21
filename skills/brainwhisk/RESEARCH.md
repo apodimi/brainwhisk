@@ -46,3 +46,7 @@ python3 tools/research.py --project /path/to/project feedback RESEARCH_ID --kind
 ```
 
 Default feedback is local to that customer. If the operator specifically approves a generalized non-confidential preference for reuse across all projects, add `--share --confirm-share`. This saves only the stated general principle/reason and optional public URL in a separate local shared preferences file. Never transfer customer IDs, private screenshots, briefs or credentials across clients. Read `shared-preferences` during relevant art direction, use preferences as guidance not rigid templates, and record new feedback rather than arbitrarily editing the global skill.
+
+## Deep visual evidence gate
+
+Follow [DESIGN_GATES.md](DESIGN_GATES.md). Deep design verified references use the actual research record exported by research.py show, including six distinct screenshot captures (not the same screenshot repeated), actual distinct domains and specific transferable observations. Go beyond a quota: investigate new design agencies, galleries leading to actual sites, product interaction and independent sectors, critique clichés and require concrete reference-to-decision mappings. If coverage is reduced, obtain actual operator approval before marking a strict design gate limited.

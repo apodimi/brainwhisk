@@ -4,7 +4,8 @@
     "track": "upstream HEAD commit",
     "default": "check and stage; execute only approved immutable revision",
     "scope": "project-local approval and shared run cache per project",
-    "on_unavailable": "fallback with explicit coverage gap; never silently pass a required gate"
+    "on_unavailable": "Picasso blocks on missing selected skill; other Directors disclose verified substitutes or block required gates.",
+    "picasso_required": "All selected specialist dependencies mandatory: current reviewed versions, actual native external installations, online preflight, no substitutes, skill usage evidence for every stage."
   },
   "skills": {
     "frontend-design": {
@@ -389,7 +390,18 @@
         "skills": [
           "emil-ui-research"
         ],
-        "output": "design-research.md"
+        "output": "design-research.md + design-research.json",
+        "design_evidence": "references"
+      },
+      {
+        "id": "live-ready",
+        "description": "Verify actual installed Impeccable native skill, versioned runtime and Live reference before prototyping; block if unavailable.",
+        "skills": [
+          "impeccable"
+        ],
+        "output": "live-readiness.json",
+        "feature": "live",
+        "design_evidence": "live-ready"
       },
       {
         "id": "ux",
@@ -406,7 +418,8 @@
           "idea-refine",
           "taste"
         ],
-        "output": "art-directions"
+        "output": "art-directions.json",
+        "design_evidence": "concepts"
       },
       {
         "id": "components",
@@ -447,11 +460,21 @@
       },
       {
         "id": "critique",
-        "description": "Impeccable critique, Live comparison with the operator and targeted refinement; fallback to honest visual review if unavailable.",
+        "description": "Use actual Impeccable critique and inspect the rendered prototypes; resolve generic patterns before the interactive Live session.",
         "skills": [
           "impeccable"
         ],
         "output": "refined-prototypes"
+      },
+      {
+        "id": "live",
+        "description": "Boot actual Impeccable Live on a local prototype; open the app/page, keep Codex polling, let operator compare and select variants, record observed controls/event and result. A directory of HTML files is not Live.",
+        "skills": [
+          "impeccable"
+        ],
+        "output": "live-session.json",
+        "feature": "live",
+        "design_evidence": "live"
       },
       {
         "id": "visual-qa",
@@ -460,7 +483,8 @@
           "web-design-guidelines",
           "playwright"
         ],
-        "output": "visual-evidence"
+        "output": "visual-qa.json",
+        "design_evidence": "renders"
       },
       {
         "id": "approval",

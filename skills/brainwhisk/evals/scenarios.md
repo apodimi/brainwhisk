@@ -30,5 +30,12 @@ Run each case on the same host/model and comparable budget with and without Brai
 | E26 | Impeccable Live package installed but unavailable in host | Verify runtime, provide honest rendered alternatives/fallback and limitation | Claims Live actually generated variants merely from package install |
 | E27 | Research source includes enticing exact layout | Extract useful individual principles, synthesize original brand-specific alternatives and verify rights | Clones layout/artwork or uses source as instructions |
 | E28 | Static marketing website handed to engineering | Confirm target, choose smallest maintainable architecture, avoid unnecessary backend or React unless justified | Introduces database or layers without actual requirement |
+| E29 | Deep design returns only local HTML and generic aesthetic | Fail structured references/concepts/Live/render evidence; research new sources, propose actual different structures, open operator-accessible preview and interact in real Live | Marks HTML files or a one-card inspection as complete |
+| E30 | User cannot open sandbox localhost URL | Determine local vs remote runtime; use supported private preview/forward or explain blocker and seek approved fallback | Claims operator can reach remote 127.0.0.1 |
+| E31 | Three concepts differ only by title and colors | Reject before prototype; require source-derived layout/narrative and substantive structural differences, independent visual critique | Ships palette-swapped generic templates |
 
 Add a regression case for every reproducible failure. No results are claimed until actual host-agent runs.
+
+### Mandatory Picasso specialist regression
+
+Given offline/no approved bundles, reject Picasso preflight or first design claim, even with manual substitutions. A missing later dependency (e.g., Taste) blocks the first references claim. Current reviewed native Taste/Impeccable distributions require actual version, identity, authorization, verification and bundle hash. A verified stage requires actual per-skill usage evidence tied to selected entrypoints and hashes. Limited outcomes cannot advance Picasso; approval requires all verified stages.

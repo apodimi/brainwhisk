@@ -29,14 +29,53 @@ class Fixture(unittest.TestCase):
 class RunnerTests(Fixture):
     def preflight(self,r,d):
         plan=lib.make_plan(M,d,r["stack"],r["depth"],r["features"])
-        # All are unavailable in this offline fixture. Explicit fallbacks are tested.
-        deps={k:{"status":"offline-missing"} for k in plan["skills"]}
-        runner.set_preflight(r,d,{"plan":plan,"dependencies":deps})
+        # Picasso uses synthetic locally created approved bundles; no third-party execution.
+        deps={}
+        for k in plan["skills"]:
+            if d=="picasso":
+                bundle=self.base/"bundles"/k;bundle.mkdir(parents=True,exist_ok=True)
+                entry=bundle/"SKILL.md";entry.write_text("---\nname: "+M["skills"][k]["name"]+"\n---\nFixture only")
+                deps[k]={"status":"external-verified" if M["skills"][k]["kind"]=="external" else "approved-current",
+                         "approved":{"entrypoint":str(entry),"sha256":lib.digest(bundle)}}
+            else:deps[k]={"status":"offline-missing"}
+        runner.set_preflight(r,d,{"plan":plan,"dependencies":deps,"offline":d!="picasso"})
     def take(self,r,sid):
-        return runner.claim(r,sid,"main",{k:"Test-only verified fixture equivalent" for k in runner.item(r,sid)["spec"]["skills"]})
+        spec=runner.item(r,sid)["spec"]
+        return runner.claim(r,sid,"main",{} if spec["director"]=="picasso" else {k:"Test-only verified fixture equivalent" for k in spec["skills"]})
+    def usage(self,r,sid):
+        dest=self.base/(sid+".usage.json")
+        dest.write_text(json.dumps({k:{"entrypoint":v["entrypoint"],"sha256":v["sha256"],
+           "instructions_applied":"Fixture instructions","contribution":"Fixture contribution","evidence":str(self.evidence)}
+           for k,v in runner.item(r,sid)["selected"].items()}))
+        return dest
+    def image(self,name):
+        p=self.base/(name+".png");p.write_bytes(b"\x89PNG\r\n\x1a\n"+name.encode());return str(p)
+    def design_evidence(self,r,sid):
+        # Synthetic evidence fixtures ONLY; these do not run any browser or provider.
+        rule=runner.design_contract.required(r["stages"][sid]["spec"],r["depth"])
+        if not rule:return self.evidence
+        if rule=="references":
+            doc=research.new_research("fixture")
+            for i in range(6):
+                research.add_source(doc,self.base,"https://"+str(i)+".example"+str(i)+".com","competitor" if i<3 else "cross-industry","visual","fixture observation","fixture principle","fixture fit",sector="architecture" if i%2 else "fashion",screenshot=self.image("source-"+str(i)))
+        elif rule=="concepts":
+            ref=runner.design_contract.previous(r,"picasso.references")
+            ids=[x["id"] for x in ref["sources"]]
+            doc={"recommendation":"a","recommendation_reason":"fixture reason","rejected_generic_patterns":"fixture critique","concepts":[]}
+            for c in ("a","b"):
+                doc["concepts"].append({"id":c,"name":c,"brand_specific_idea":c+" idea","business_fit":"fixture","tradeoffs":"fixture",**{k:c+" "+k for k in runner.design_contract.FIELDS},"reference_to_decisions":[{"source_id":rid,"principle":"fixture","decision":"fixture"} for rid in (ids[0],ids[3],ids[4])]})
+        elif rule=="live-ready":
+            sk=self.base/"SKILL.md";sk.write_text("fixture, never executed")
+            doc={"provider_version":"fixture","skill_path":str(sk),"runtime_path":str(self.evidence),"live_reference_path":str(self.evidence),"probe_command":"fixture","probe_result":"synthetic","runtime_verified":True}
+        elif rule=="live":
+            doc={"page_url":"http://127.0.0.1:8000","provider_version":"fixture","boot_command":"fixture","boot_result":"fixture","poll_event":"synthetic","operator_action":"accepted","selection":"fixture","operator_preview_access":"fixture","overlay_observed":True,"poll_observed":True,"overlay_screenshot":self.image("overlay")}
+        elif rule=="renders":
+            doc={"critique_method":"fixture","brand_specific_strength":"fixture","generic_patterns_rejected":"fixture","critical_flow_check":"fixture","preview_url":"http://127.0.0.1:8000","preview_access_evidence":"fixture","preview_reachable":True,"unresolved_material_visual_defects":[],"renders":[{"concept_id":c,"desktop_screenshot":self.image(c+"desktop"),"mobile_screenshot":self.image(c+"mobile"),"visual_observation":"fixture"} for c in ("a","b")]}
+        dest=self.base/(sid+".json");dest.write_text(json.dumps(doc));return dest
     def finish(self,r,sid,outcome="verified"):
         st=runner.item(r,sid)
-        runner.finish(r,sid,st["lease"],outcome,self.evidence,"Fixture outcome",self.base)
+        artifact=self.design_evidence(r,sid) if outcome=="verified" else self.evidence
+        runner.finish(r,sid,st["lease"],outcome,artifact,"Fixture outcome",self.base,usage=self.usage(r,sid) if st["spec"]["director"]=="picasso" else None)
     def advance(self,r,d):
         while True:
             stages=[sid for sid in runner.report(r)["ready"] if runner.item(r,sid)["spec"]["director"]==d and not runner.item(r,sid)["spec"].get("gate")]
@@ -85,16 +124,94 @@ class RunnerTests(Fixture):
         self.take(r,sid)
         with self.assertRaises(ValueError):runner.finish(r,sid,"bad-lease","verified",self.evidence,"wrong owner",self.base)
         self.finish(r,sid)
-        self.assertEqual(runner.report(r)["ready"],["picasso.ux"])
+        self.assertEqual(runner.report(r)["ready"],["picasso.live-ready"])
     def test_fallback_required_and_corrupt_evidence(self):
         r=runner.new_run(M,"design","undecided","deep",[])
         with self.assertRaises(ValueError):self.take(r,"picasso.references")
         self.preflight(r,"picasso")
-        with self.assertRaises(ValueError):runner.claim(r,"picasso.references","main",{})
+        with self.assertRaises(ValueError):runner.claim(r,"picasso.references","main",{"emil-ui-research":"manual substitute"})
         self.take(r,"picasso.references");self.finish(r,"picasso.references")
+        self.take(r,"picasso.live-ready");self.finish(r,"picasso.live-ready")
         self.take(r,"picasso.ux");self.finish(r,"picasso.ux")
         Path(r["stages"]["picasso.references"]["artifact"]["path"]).write_text("tampered")
         self.assertFalse(runner.ready(r,"picasso.creative"))
+
+    def test_strict_design_rejects_plain_html_and_unapproved_fallback(self):
+        r=runner.new_run(M,"design","undecided","deep",[])
+        self.preflight(r,"picasso");s=self.take(r,"picasso.references")
+        with self.assertRaises(ValueError):runner.finish(r,"picasso.references",s["lease"],"verified",self.evidence,"plain report",self.base)
+        with self.assertRaises(ValueError):runner.finish(r,"picasso.references",s["lease"],"limited",self.evidence,"fallback",self.base)
+        with self.assertRaises(ValueError):
+            runner.finish(r,"picasso.references",s["lease"],"limited",self.evidence,"Missing browser",self.base,"Fixture operator approved reduced coverage")
+        with self.assertRaises(ValueError):
+            runner.finish(r,"picasso.references",s["lease"],"verified",self.design_evidence(r,"picasso.references"),"Missing usage",self.base)
+        self.finish(r,"picasso.references")
+        self.assertIn("picasso.live-ready",runner.report(r)["ready"])
+
+    def test_picasso_blocks_if_any_later_skill_missing_or_stale(self):
+        r=runner.new_run(M,"design","undecided","deep",[])
+        self.preflight(r,"picasso")
+        deps=r["preflight"]["picasso"]["dependencies"]
+        old=deps["taste"]
+        for status in ("unavailable","pending-review","approved-stale","update-pending-review","external-setup"):
+            deps["taste"]={"status":status}
+            with self.assertRaises(ValueError):self.take(r,"picasso.references")
+        deps["taste"]=old
+        r["preflight"]["picasso"]["offline"]=True
+        with self.assertRaises(ValueError):self.take(r,"picasso.references")
+        r["preflight"]["picasso"]["offline"]=False
+        self.take(r,"picasso.references")
+
+    def test_native_external_evidence(self):
+        b=self.base/"native";b.mkdir()
+        entry=b/"SKILL.md";entry.write_text("---\nname: impeccable\n---\nfixture")
+        rec={"status":"external-setup","upstream_commit":"fixture-commit","repo":"pbakaus/impeccable","name":"impeccable"}
+        path=self.base/"external.json"
+        doc={"repo":rec["repo"],"upstream_commit":rec["upstream_commit"],"reviewed":True,
+             "version":"fixture","verification":"synthetic fixture","authorization":"fixture",
+             "entrypoint":str(entry),"distribution_path":str(b)}
+        path.write_text(json.dumps(doc))
+        self.assertEqual(runner.external_evidence(rec,path)["sha256"],lib.digest(b))
+        doc["reviewed"]=False;path.write_text(json.dumps(doc))
+        with self.assertRaises(ValueError):runner.external_evidence(rec,path)
+
+
+    def test_live_requires_actual_overlay_and_operator_action(self):
+        r=runner.new_run(M,"design","undecided","deep",[])
+        example={"page_url":"https://example.com","provider_version":"fixture","boot_command":"fixture","boot_result":"fixture","poll_event":"fixture","operator_preview_access":"fixture","operator_action":"accepted","selection":"fixture","overlay_observed":True,"poll_observed":True,"overlay_screenshot":self.image("fixture")}
+        p=self.base/"live.json";p.write_text(json.dumps(example))
+        with self.assertRaises(ValueError):runner.design_contract.validate("live",p,r)
+        example["page_url"]="http://127.0.0.1:8000";example["overlay_observed"]=False;p.write_text(json.dumps(example))
+        with self.assertRaises(ValueError):runner.design_contract.validate("live",p,r)
+        example["overlay_observed"]=True;example["operator_action"]="waiting";p.write_text(json.dumps(example))
+        with self.assertRaises(ValueError):runner.design_contract.validate("live",p,r)
+
+    def test_generic_concepts_and_duplicated_screenshots_rejected(self):
+        r=runner.new_run(M,"design","undecided","deep",[])
+        self.preflight(r,"picasso")
+        p=self.design_evidence(r,"picasso.references")
+        doc=json.loads(p.read_text())
+        for s in doc["sources"]:s["screenshot"]=doc["sources"][0]["screenshot"]
+        p.write_text(json.dumps(doc))
+        with self.assertRaises(ValueError):runner.design_contract.validate("references",p,r)
+        self.take(r,"picasso.references");self.finish(r,"picasso.references")
+        p=self.design_evidence(r,"picasso.creative");doc=json.loads(p.read_text())
+        for k in runner.design_contract.FIELDS:doc["concepts"][1][k]=doc["concepts"][0][k]
+        p.write_text(json.dumps(doc))
+        with self.assertRaises(ValueError):runner.design_contract.validate("concepts",p,r)
+
+    def test_unreachable_preview_rejected(self):
+        r=runner.new_run(M,"design","undecided","deep",[])
+        p=self.design_evidence(r,"picasso.visual-qa");doc=json.loads(p.read_text())
+        doc["preview_reachable"]=False;p.write_text(json.dumps(doc))
+        with self.assertRaises(ValueError):runner.design_contract.validate("renders",p,r)
+
+    def test_design_routes_default_live_only_for_substantial_or_requested(self):
+        deep=lib.make_plan(M,"design","undecided","deep",[])
+        quick=lib.make_plan(M,"design","undecided","quick",[])
+        explicit=lib.make_plan(M,"design","undecided","quick",["live"])
+        def stage(plan):return {s["id"] for s in plan["stages"]}
+        self.assertIn("picasso.live",stage(deep));self.assertNotIn("picasso.live",stage(quick));self.assertIn("picasso.live",stage(explicit))
 
 class InstallerTests(Fixture):
     def test_install_remove_and_isolation(self):

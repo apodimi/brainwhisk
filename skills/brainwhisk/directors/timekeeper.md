@@ -35,7 +35,7 @@ Tiny edit avoids full pipeline; repeated critique stops after bounded rounds unl
 | New premium website | Preserve deep visual evidence and variants; parallelize independent research |
 | Repeated aesthetic objections | Record concrete taste signal, prioritize specific refinement, compare actual variants |
 | Backend feature/bug | Reuse existing architecture, reproduce, implement minimal slice, regressions |
-| Unavailable dependency | Independent tasks may continue; documented reviewed fallback or actual blocked gate |
+| Unavailable dependency | Picasso blocks before its first claim; other Directors may use documented reviewed equivalents or block |
 | Project resumes next day | Read ledger/check changes, preserve approvals unless affected, no duplicate work |
 | Context pressure | Compact handoffs with source IDs, run ID, exact artifact paths, version locks and unresolved decisions |
 | New paid service or budget excess | Stop that action, explain tradeoff, request actual approval |
@@ -43,3 +43,5 @@ Tiny edit avoids full pipeline; repeated critique stops after bounded rounds unl
 ## Efficiency handoff
 
 For requested maintenance, return a concise run status, active/idle distinction where available, worker/task count, completed and remaining evidence, cost/tokens if actually observable, duplicated or avoidable work, bottleneck, and recommendation to continue, narrow, extend (requires approval), pause or stop. No unnecessary workflow launches or direct code edits. For full workflow advise Ringleader; never override operator approvals or required gates.
+
+Do not sacrifice deep visual evidence, structurally different concepts, selected Live session or operator-accessible previews to save time. Follow [DESIGN_GATES.md](../DESIGN_GATES.md); prefer early runtime readiness, parallel visual investigations, reuse real prior artifacts and stop blocked with concrete cause rather than generating repeated generic HTML.

@@ -53,6 +53,11 @@ def query_plan(industry,region,audience):
         {"category":"cross-industry","query":"independent fashion hospitality product design websites immersive storytelling interaction"},
         {"category":"gallery","query":f"{industry} web design inspiration Awwwards Godly design studios"},
         {"category":"gallery","query":f"{industry} website art direction independent agency portfolio case study"},
+        {"category":"gallery","query":f"{region} independent web design studio portfolio award-winning editorial commerce case studies"},
+        {"category":"cross-industry","query":f"premium independent brand storytelling digital flagship product photography design distinct editorial layout {audience}".strip()},
+        {"category":"gallery","query":f"{industry} innovative product discovery editorial commerce navigation interaction design real websites"},
+        {"category":"gallery","query":"site:awwwards.com visual art direction ecommerce experimental product storytelling"},
+        {"category":"component","query":f"unique product discovery navigation interaction UI {industry} 21st.dev Dribbble"},
         {"category":"seo","query":f"{local} customer questions search intent keyword opportunities"}
     ]
 

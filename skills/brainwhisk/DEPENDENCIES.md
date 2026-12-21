@@ -26,6 +26,10 @@ python3 tools/librarian.py --project /path/to/project prepare --mode dev --stack
 
 `full` plans discovery → design → implementation → independent review. Without an explicit/confirmed stack it stops its dependency plan at the stack decision; run development preflight once the target is confirmed. Ringleader separately enforces design approval. Standalone modes: `discovery`, `design`, `dev`, `review`, or a named Director. `--depth quick` excludes deep-only stages; `deep` is default for substantial projects. Localized edits should bypass the full pipeline. Enable `--feature blocks`, `components`, `motion`, `variants`, `api`, `bug`, or `security-scan` only when justified. Runtime permissions and scope still apply.
 
+## Mandatory Picasso dependencies
+
+Picasso is fail-closed. All selected Git specialists must be approved at the checked current upstream revision and all selected external distributions verified with concrete installed entrypoints. Online preflight is required; stale caches, offline mode and generic fallbacks cannot satisfy any selected Picasso dependency. Initial staging/approval may require operator review; prepare again after authorization. See [DESIGN_GATES.md](DESIGN_GATES.md) for native evidence and mandatory per-stage skill usage. Other Directors retain the general fallback policy described below.
+
 ## What prepare does
 
 1. Validates references, skill identity and dependency cycles; resolves only active stages and deduplicates transitive skills.
@@ -74,7 +78,7 @@ python3 tools/librarian.py --project /path/to/project prepare --mode design --of
 
 ## External providers and real data
 
-Impeccable (including Live), Taste's complete distribution, WooCommerce's generated skill packs, and optional Codex Security use documented provider-specific setup paths. They are declared in the manifest but **not automatically executed** by the generic archive installer. Verify installed version and provider documentation, review the installer and hooks, check user authorization, and verify availability in the actual agent. The generic manager checks their upstream commit; it does not assert that a local npm/plugin version matches it. Never install an unpinned package or enable hooks automatically. Record the version and verification in the project run ledger. If unavailable, use built-in research, rendering, local quality checks or reviewed alternatives and disclose the limits.
+Impeccable (including Live), Taste's complete distribution, WooCommerce's generated skill packs, and optional Codex Security use documented provider-specific setup paths. They are declared in the manifest but **not automatically executed** by the generic archive installer. Verify installed version and provider documentation, review the installer and hooks, check user authorization, and verify availability in the actual agent. The generic manager checks their upstream commit; it does not assert that a local npm/plugin version matches it. Never install an unpinned package or enable hooks automatically. Record the version and verification in the project run ledger. If unavailable, Picasso must block. Other Directors may use built-in research, rendering, local quality checks or reviewed alternatives and disclose the limits.
 
 Research sources in the manifest are starting points, not a fixed whitelist or preconnected MCP endpoints. Discover new relevant sources on each brief. Approve access, cost and data transfer before using external services. Always record actual visited sites, screenshots where possible, observations, source dates and gaps; never infer visuals from a search snippet. In particular, keyword volume, difficulty, competitor metrics and AI visibility require real data sources. Do not invent numbers when paid APIs, Search Console or other evidence is unavailable.
 

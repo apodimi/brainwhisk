@@ -115,6 +115,8 @@ The orchestrator can adapt this sequence to small tasks. A typo fix should not t
 
 ## Design without the generic AI look
 
+Deep design now requires [structured visual research, genuinely distinct concept evidence, verified native Impeccable Live, reachable previews and visual quality gates](skills/brainwhisk/DESIGN_GATES.md). Quick work can select Live explicitly. All selected Picasso specialists are mandatory: online preflight, current reviewed bundles, verified native providers and per-stage skill usage evidence. No manual substitutes, offline preflight or limited outcomes; a missing dependency blocks design before coding. A simple HTML export is not Live. These validators check evidence structure and stage order, not aesthetic quality itself.
+
 Picasso is intended to act as a creative collaborator, not a component catalog. For a substantial design project, the workflow should:
 
 - Study direct competitors and excellent references outside the target industry.

@@ -20,7 +20,7 @@ For substantive project work use this execution sequence:
 
 1. Select the least sufficient mode, depth, stack (if known) and applicable feature flags. Start/resume one persistent run, record the returned run ID and inspect ready stages. Tiny localized edits use targeted work rather than a full pipeline. Maintenance roles use the existing ledger/resolver directly; do not create an empty fake run.
 2. Before claiming a phase's first specialist stage, have Librarian prepare only the relevant phase. Review actual candidate bytes/provenance/license and ask for exact approval of new or changed code; use one batch approval when useful. Re-prepare before the first claim after approval. Read actual immutable approved SKILL.md files and supporting resources; no unreviewed external instructions, blind tool invocations or version refresh mid-phase.
-3. Claim each ready stage, use the actual preceding artifact and selected dependency entrypoints, perform real host-tool actions, and finish with the returned lease, evidence file and honest outcome. Use a documented verified substitute only when appropriate; record gaps explicitly. Do not mark missing evidence as verified.
+3. Claim each ready stage, use the actual preceding artifact and selected dependency entrypoints, perform real host-tool actions, and finish with the returned lease, evidence file and honest outcome. Picasso is fail-closed: all selected specialists must be current, reviewed, actually applied and individually documented with --usage; no offline mode, substitute or limited outcome. Other Directors may use documented verified substitutes only when appropriate; record gaps explicitly. Do not mark missing evidence as verified.
 4. Obtain actual human design selection and target-stack confirmation at their respective gates. Preserve approved direction; if input/scope changes, invalidate only dependent stages and affected approval. Native independent read-only subagents are encouraged when host and budget allow; record actual IDs/tasks, prevent overlapping writes, collect results and synthesize. Main agent owns production writes; sequential fallback is valid.
 5. On unavailable network/browser/provider, interrupted/failed work, or exhausted budget, follow the ledger recovery/retry limits. Stop or report limited/blocked when a required outcome cannot be completed. Do not invent results, provider setup, metrics, costs, delegation, approval or tests. No unauthorized paid services, private-data transfer, installer hooks, production access, destructive operations or publishing.
 6. Deliver actual artifacts, paths, observations, source/version and checks used, limitations, pending approval and next action. Use `templates/handoff.md` for substantive work and local/private evidence. Do not commit client material to BrainWhisk.
@@ -41,15 +41,17 @@ This table is generated from the authoritative registry, including transitive pr
 | `sherlock.search` | `product-marketing`, `seo-audit` | search-evidence | selected route |
 | `sherlock.ai-visibility` | `product-marketing`, `ai-seo` | ai-visibility | deep only |
 | `sherlock.content` | `product-marketing`, `content-strategy` | discovery-brief.md | selected route |
-| `picasso.references` | `emil-ui-research` | design-research.md | selected route |
+| `picasso.references` | `emil-ui-research` | design-research.md + design-research.json | structured design evidence; see DESIGN_GATES.md |
+| `picasso.live-ready` | `impeccable` | live-readiness.json | feature: live (default in deep design); structured design evidence; see DESIGN_GATES.md |
 | `picasso.ux` | `ui-ux-pro-max` | ux-system | selected route |
-| `picasso.creative` | `idea-refine`, `taste` | art-directions | selected route |
+| `picasso.creative` | `idea-refine`, `taste` | art-directions.json | structured design evidence; see DESIGN_GATES.md |
 | `picasso.components` | `components` | component-inventory | feature: components |
 | `picasso.prototype` | `frontend-design` | prototypes | selected route |
 | `picasso.alternative-prototypes` | `emil-prototype` | interaction-variants | feature: variants |
 | `picasso.motion` | `emil-find-animation-opportunities`, `emil-design-eng`, `emil-review-animations` | motion-spec | feature: motion |
 | `picasso.critique` | `impeccable` | refined-prototypes | selected route |
-| `picasso.visual-qa` | `web-design-guidelines`, `playwright` | visual-evidence | selected route |
+| `picasso.live` | `impeccable` | live-session.json | feature: live (default in deep design); structured design evidence; see DESIGN_GATES.md |
+| `picasso.visual-qa` | `web-design-guidelines`, `playwright` | visual-qa.json | structured design evidence; see DESIGN_GATES.md |
 | `picasso.approval` | — | design-spec.md | explicit human design gate |
 | `macgyver.target` | — | target-stack | target gate before stack preflight |
 | `macgyver.structure` | `spec-driven-development`, `source-driven-development` | architecture.md | selected route |
@@ -170,7 +172,7 @@ Inspect the working directory/project and instructions, check whether a ledger a
 ## Practical orchestration
 
 1. Use Librarian to derive applicable stages from the registry. Start/resume one persistent execution run for substantive work and remember run ID. Do not start a parallel competing run for the same brief. Claim only ready stages, pass predecessor evidence, and finish with actual artifacts and verified/limited/blocked/failed outcome. The engine is state management, not a proof of agent execution.
-2. For full route, Sherlock prepares market/SEO/content context before Picasso. Picasso must dynamically research visually distinct competitors and unrelated references, synthesize original concepts, render actual modular prototypes and compare variants. Use Impeccable critique/Live only when verified or report substitute, and capture feedback and explicit human selection. No production implementation until the real design gate is satisfied.
+2. For full route, Sherlock prepares market/SEO/content context before Picasso. Picasso must dynamically research visually distinct competitors and unrelated references, synthesize original concepts, render actual modular prototypes and compare variants. Use verified native Impeccable critique/Live according to DESIGN_GATES.md; selected Live is mandatory unless the operator expressly approves reduced coverage. Verify operator-accessible preview and interactive session, capture feedback and explicit human selection. No production implementation until the real design gate is satisfied.
 3. MacGyver confirms target (WordPress, WooCommerce, Payload, React/Next or custom), prepares only applicable branch skills and proposes the smallest concrete file/data/component structure. Convert approved HTML/CSS into robust maintainable technical implementation without forcing a framework or redundant architecture. Run actual code quality, security, SEO and test checks.
 4. Inspector reviews the same build revision and evidence independently, parallelizing read-only branches when host supports. Treat defects by impact, reroute actual remediation, and retest. Distinguish delivery readiness from authorization to deploy; publish only when separately authorized.
 5. In standalone modes reuse available handoff without forcing preceding roles. If design-only lacks marketing context, do targeted research within the design stage, not a full unrelated pipeline. If development-only changes approved visual direction materially, pause for actual approval. If review-only, do not edit. Maintenance modes operate directly without fake execution stages.
@@ -189,3 +191,7 @@ Inspect the working directory/project and instructions, check whether a ledger a
 | Librarian/Timekeeper | approved versions and capability gaps, run checkpoints, actual worker/time evidence and budget/decision log |
 
 The final response should state scope delivered, exact files/paths and usable previews, approved and outstanding gates, actual tests/checks and limitations, and next smallest action. Human design approval, target selection and publication are distinct; a completed execution ledger cannot manufacture permission or quality.
+
+### Design-specific hard stops
+
+For substantial design, [DESIGN_GATES.md](../brainwhisk/DESIGN_GATES.md) is authoritative: actual visual evidence, structural concept diversity, verified Live readiness/session, operator-accessible previews and independent critique. Never advance on generic variants, inaccessible previews, or a claim that one component was inspected in Live. All selected Picasso dependencies must be available, current, reviewed and actually applied; a missing dependency or inadequate evidence blocks progress without substitutes; preserve and reuse valid research on a revised run.

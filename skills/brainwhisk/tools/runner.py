@@ -13,6 +13,7 @@ import sys
 import time
 import uuid
 import librarian as lib
+import design_contract
 
 ROOT=Path(__file__).resolve().parents[1]
 RID=re.compile(r"[0-9a-f]{32}\Z")
@@ -67,7 +68,12 @@ def verified_artifact(stage):
     if not art:
         return False
     try:
-        return hashlib.sha256(Path(art["path"]).read_bytes()).hexdigest()==art["sha256"]
+        if hashlib.sha256(Path(art["path"]).read_bytes()).hexdigest()!=art["sha256"]:
+            return False
+        if stage["spec"]["director"]=="picasso" and stage.get("selected"):
+            usage=stage.get("usage")
+            return bool(usage and hashlib.sha256(Path(usage["path"]).read_bytes()).hexdigest()==usage["sha256"])
+        return True
     except OSError:
         return False
 
@@ -101,6 +107,44 @@ def report(r):
             "active_seconds":round(elapsed(r),2),"limits":r["limits"],"preflight":r["preflight"],"tasks":r["tasks"]}
 
 
+def external_evidence(rec, path):
+    """Record a reviewed, actual native distribution, not a substitute."""
+    doc=lib.read_json(Path(path))
+    demand(isinstance(doc,dict),"External evidence must be a JSON object")
+    demand(rec.get("status")=="external-setup" and rec.get("upstream_commit") and not rec.get("check_error"),
+           "External provider requires a successful online upstream check")
+    demand(doc.get("upstream_commit")==rec["upstream_commit"] and doc.get("repo")==rec["repo"],
+           "External evidence must identify the checked upstream")
+    demand(doc.get("reviewed") is True,"Review exact native distribution first")
+    for field in ("version","verification","authorization","distribution_path","entrypoint"):
+        demand(isinstance(doc.get(field),str) and doc[field].strip(),f"Missing native provider {field}")
+    root=Path(doc["distribution_path"]).expanduser().resolve()
+    entry=Path(doc["entrypoint"]).expanduser().resolve()
+    demand(root.is_dir() and entry.is_file() and entry.name=="SKILL.md" and root in entry.parents,
+           "Native skill entrypoint must exist inside the reviewed distribution")
+    lib.valid_bundle({"name":rec["name"]},entry.parent)
+    return dict(doc,entrypoint=str(entry),distribution_path=str(root),sha256=lib.digest(root))
+
+
+def require_picasso_dependencies(r):
+    pre=r["preflight"].get("picasso",{})
+    demand(pre and pre.get("offline") is False,"Picasso requires an online dependency preflight; offline fallback is forbidden")
+    missing=[]
+    for key,rec in pre["dependencies"].items():
+        if rec.get("status") in ("approved-current","approved-identical-update","external-verified") and rec.get("approved"):
+            a=rec["approved"]
+            entry=Path(a["entrypoint"])
+            try:
+                if entry.is_file() and lib.digest(Path(a.get("distribution_path",entry.parent)))==a["sha256"]:
+                    continue
+            except (OSError,ValueError):
+                pass
+            missing.append(f"{key} (integrity/entrypoint invalid)")
+            continue
+        missing.append(f"{key} ({rec.get('status')})")
+    demand(not missing,"Picasso is blocked: resolve and review ALL selected dependencies before starting design: "+", ".join(missing))
+
+
 def set_preflight(r, director, data):
     demand(not r["cancelled"],"Run cancelled")
     demand(any(s["spec"]["director"]==director and ready(r,sid) for sid,s in r["stages"].items()),
@@ -115,6 +159,8 @@ def set_preflight(r, director, data):
            "Director already started; keep the run's pinned versions")
     needed={k for s in phase for k in s["spec"]["skills"]}
     demand(needed<=set(data["dependencies"]),"Preflight did not cover all applicable phase dependencies")
+    if director=="picasso":
+        demand(data.get("offline") is False,"Picasso requires online preflight; do not use --offline")
     r["preflight"][director]=data
     event(r,"preflight",director=director,run_lock=data.get("run_lock"))
 
@@ -125,13 +171,16 @@ def check_dependencies(r,sid,fallbacks):
         return {}
     demand(spec["director"] in r["preflight"],"Prepare this Director's dependencies first")
     records=r["preflight"][spec["director"]]["dependencies"]
+    if spec["director"]=="picasso":
+        demand(not fallbacks,"Picasso required skills cannot be replaced by fallbacks")
+        require_picasso_dependencies(r)
     selected={}
     for key in spec["skills"]:
         rec=records[key]
         if rec.get("approved"):
             a=rec["approved"]
             entry=Path(a["entrypoint"])
-            demand(entry.is_file() and lib.digest(entry.parent)==a["sha256"],
+            demand(entry.is_file() and lib.digest(Path(a.get("distribution_path",entry.parent)))==a["sha256"],
                    f"Approved cache changed: {key}; do not execute")
             selected[key]=a
         else:
@@ -175,15 +224,43 @@ def capture(path, destination):
     return {"path":str(destination), "sha256":hashlib.sha256(data).hexdigest(),"bytes":len(data)}
 
 
-def finish(r,sid,lease,outcome,artifact,details,run_dir):
+def record_usage(s,usage,run_dir,sid):
+    doc=lib.read_json(Path(usage)) if usage else None
+    demand(isinstance(doc,dict) and set(doc)==set(s["selected"]),
+           "Provide --usage JSON for every selected specialist, no omissions or substitutions")
+    for key,entry in s["selected"].items():
+        rec=doc[key]
+        demand(isinstance(rec,dict) and rec.get("entrypoint")==entry["entrypoint"] and rec.get("sha256")==entry["sha256"],
+               f"{key}: record the exact selected skill entrypoint and digest")
+        for field in ("instructions_applied","contribution","evidence"):
+            demand(isinstance(rec.get(field),str) and rec[field].strip(),f"{key}: missing {field}")
+        p=Path(rec["evidence"]).expanduser()
+        demand(p.is_file() and p.stat().st_size>0,f"{key}: missing actual evidence file")
+        demand(lib.digest(Path(entry.get("distribution_path",Path(entry["entrypoint"]).parent)))==entry["sha256"],
+               f"{key}: selected bundle changed during execution")
+    return capture(usage,run_dir/"artifacts"/f"{sid}-{s['attempts']}-{uuid.uuid4().hex}.usage.json")
+
+
+def finish(r,sid,lease,outcome,artifact,details,run_dir,confirm_fallback=None,usage=None):
     s=item(r,sid)
     demand(s["status"]=="running" and s["lease"]==lease,"Invalid/stale stage lease")
     demand(not any(t["stage"]==sid and t["status"]=="active" for t in r["tasks"].values()),
            "Wait for all delegated work to finish")
     demand(outcome in ("verified","limited","failed","blocked"),"Invalid outcome")
     demand(details.strip(),"Explain result, evidence and limitations")
+    strict=s["spec"]["director"]=="picasso"
+    if strict:
+        demand(outcome!="limited","Picasso cannot pass a stage with reduced coverage; rework or mark blocked/failed")
+    rule=design_contract.required(s["spec"],r["depth"])
+    if rule and outcome=="verified":
+        design_contract.validate(rule,artifact,r)
+    if rule and outcome=="limited":
+        demand(confirm_fallback and confirm_fallback.strip(),"Explicit operator-approved reduced design/Live coverage required; otherwise mark blocked")
+        s["fallback_confirmation"]=confirm_fallback
     if outcome in TERM:
         demand(artifact,"An evidence artifact is required")
+    if strict and outcome=="verified" and s["selected"]:
+        s["usage"]=record_usage(s,usage,run_dir,sid)
     if artifact:
         s["artifact"]=capture(artifact,run_dir/"artifacts"/f"{sid}-{s['attempts']}-{uuid.uuid4().hex}.evidence")
     close_attempt(s)
@@ -249,6 +326,8 @@ def retry(r,sid,reason):
         q["status"]="pending"
         q.pop("artifact",None)
         q.pop("details",None)
+        q.pop("fallback_confirmation",None)
+        q.pop("usage",None)
     event(r,"retry",stage=sid,invalidated=sorted(targets),reason=reason)
 
 
@@ -306,9 +385,9 @@ def main():
     def command(name):
         p=subs.add_parser(name);p.add_argument("run");return p
     command("status");command("ledger")
-    p=command("prepare");p.add_argument("director",choices=manifest["workflows"]);p.add_argument("--offline",action="store_true")
+    p=command("prepare");p.add_argument("director",choices=manifest["workflows"]);p.add_argument("--offline",action="store_true");p.add_argument("--external-evidence",action="append",default=[],metavar="SKILL=JSON")
     p=command("claim");p.add_argument("stage");p.add_argument("--owner",default="main");p.add_argument("--fallback",action="append",default=[],metavar="SKILL=REASON")
-    p=command("finish");p.add_argument("stage");p.add_argument("lease");p.add_argument("--outcome",choices=["verified","limited","failed","blocked"],required=True);p.add_argument("--artifact",type=Path);p.add_argument("--details",required=True)
+    p=command("finish");p.add_argument("stage");p.add_argument("lease");p.add_argument("--outcome",choices=["verified","limited","failed","blocked"],required=True);p.add_argument("--artifact",type=Path);p.add_argument("--details",required=True);p.add_argument("--confirm-fallback",help="Operator authorization for non-Picasso reduced coverage");p.add_argument("--usage",type=Path,help="Exact skill usage evidence JSON (required for Picasso verified stages)")
     p=command("approve-design");p.add_argument("--confirm",required=True,help="Record actual operator approval")
     p=command("confirm-stack");p.add_argument("stack",choices=lib.STACKS);p.add_argument("--confirm",required=True)
     for name in ("retry","recover"):
@@ -340,14 +419,20 @@ def main():
                     demand(any(s["spec"]["director"]==args.director and ready(r,sid) for sid,s in r["stages"].items()),"No ready stage for this Director")
                     demand(not any(s["spec"]["director"]==args.director and s["attempts"] and s["status"]!="pending" for s in r["stages"].values()),"Keep this Director's pinned preflight; do not refresh mid-phase")
                     plan=lib.make_plan(manifest,args.director,r["stack"],r["depth"],r["features"])
+                    demand(args.director!="picasso" or not args.offline,"Picasso requires online dependency preparation; stop and resolve network access")
                     source=lib.GitSource()
                     try:data=lib.prepare(manifest,plan,state,source,args.offline)
                     finally:source.close()
+                    for supplied in args.external_evidence:
+                        key,path=supplied.split("=",1)
+                        rec=data["dependencies"][key]
+                        a=external_evidence(rec,path)
+                        rec.update(status="external-verified",approved=a)
                     set_preflight(r,args.director,data);out=data
                 elif args.cmd=="claim":
                     fallbacks=dict(x.split("=",1) for x in args.fallback);out=claim(r,args.stage,args.owner,fallbacks)
                 elif args.cmd=="finish":
-                    finish(r,args.stage,args.lease,args.outcome,args.artifact,args.details,run_dir);out=report(r)
+                    finish(r,args.stage,args.lease,args.outcome,args.artifact,args.details,run_dir,args.confirm_fallback,args.usage);out=report(r)
                 elif args.cmd=="approve-design":approve_design(r,args.confirm);out=report(r)
                 elif args.cmd=="confirm-stack":confirm_stack(r,manifest,args.stack,args.confirm);out=report(r)
                 elif args.cmd=="retry":retry(r,args.stage,args.reason);out=report(r)

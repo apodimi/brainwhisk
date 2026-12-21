@@ -54,23 +54,24 @@ Store the returned run ID in the project conversation; use the same ID for all s
 python3 "$BW/tools/runner.py" --project "$PROJECT" prepare RUN_ID picasso
 ```
 
-Use the selected Director (sherlock, picasso, macgyver, inspector). This calls the existing dependency manager and freezes its report. Inspect resulting approved entrypoints. First review exact new/changed staged bundles and obtain revision-specific operator approval (one consolidated batch review is supported); see DEPENDENCIES.md. Re-prepare before the first stage claim after approvals. Never refresh mid-phase, load quarantined content, or assume a native skill was loaded merely because it was declared. For approved stale revisions, disclose freshness limitations. Where a declared dependency lacks approval or a provider is absent, use only a documented, verified substitute or block if no equivalent. Check relevant provider(s) with providers.py; prior operational setup is not proof of current runtime availability. If network is unavailable, use `prepare ... --offline` and available host tools.
+Use the selected Director (sherlock, picasso, macgyver, inspector). Deep design includes two additional Live stages (readiness before prototyping and actual interactive session after critique); quick design includes them when feature live is selected. Follow [DESIGN_GATES.md](DESIGN_GATES.md) for proof, mandatory specialist execution and accessible preview. This calls the existing dependency manager and freezes its report. Inspect resulting approved entrypoints. First review exact new/changed staged bundles and obtain revision-specific operator approval (one consolidated batch review is supported); see DEPENDENCIES.md. Re-prepare before the first stage claim after approvals. Never refresh mid-phase, load quarantined content, or assume a native skill was loaded merely because it was declared. For approved stale revisions, disclose freshness limitations. Where a declared dependency lacks approval or a provider is absent, use only a documented, verified substitute or block if no equivalent. Check relevant provider(s) with providers.py; prior operational setup is not proof of current runtime availability. For Picasso this general fallback policy is forbidden: every selected dependency must be current, approved and actually available before the first claim. Use online preflight and --external-evidence for native providers; resolve blockers before proceeding. Other Directors may use approved offline cache and documented equivalents when allowed.
 
 ### 2. Claim, execute, and verify
 
 ```bash
 python3 "$BW/tools/runner.py" --project "$PROJECT" claim RUN_ID picasso.references
 # For an unavailable dependency, explicitly record the verified equivalent:
-python3 "$BW/tools/runner.py" --project "$PROJECT" claim RUN_ID picasso.references --fallback 'emil-ui-research=Host web search and browser, actually available'
+# Picasso does not accept --fallback; see DESIGN_GATES.md for required skills.
 ```
 
-Read each approved entrypoint returned by claim and any required relative resources. Use only its permitted capabilities. Follow the stage's description and previous evidence; produce the required deliverable. A stage lease prevents a second worker from claiming the same stage. Claim only once; use the returned lease. A recorded fallback is not a successful check by itself. Do not use any command to falsely certify work.
+Read each approved entrypoint returned by claim and any required relative resources. Use only its permitted capabilities. Follow the stage's description and previous evidence; produce the required deliverable. A stage lease prevents a second worker from claiming the same stage. Claim only once; use the returned lease. For each verified Picasso stage, provide --usage STAGE_USAGE.json with the actual applied instructions, contribution and evidence for each selected specialist. A recorded fallback is not a successful check by itself. Do not use any command to falsely certify work.
 
 ```bash
-python3 "$BW/tools/runner.py" --project "$PROJECT" finish RUN_ID picasso.references LEASE --outcome verified --artifact "$PROJECT/design-research.md" --details "Opened actual pages, recorded source evidence and limitations"
+python3 "$BW/tools/research.py" --project "$PROJECT" show RESEARCH_ID > "$PROJECT/design-research.json"
+python3 "$BW/tools/runner.py" --project "$PROJECT" finish RUN_ID picasso.references LEASE --outcome verified --artifact "$PROJECT/design-research.json" --details "Opened actual pages, recorded source evidence and limitations"
 ```
 
-Set `--outcome limited` if coverage is incomplete but a documented deliverable exists; use blocked or failed when the required outcome cannot be completed. Never mark missing research, tests, security scans or screenshot inspections verified. The runner snapshots evidence and hashes it. Long projects should keep artifacts in the project or a private working area; never commit client screenshots, keys or confidential data to BrainWhisk itself.
+Set `--outcome limited` if coverage is incomplete but a documented deliverable exists; Picasso rejects limited outcomes (see [DESIGN_GATES.md](DESIGN_GATES.md)); use blocked or failed when the required outcome cannot be completed. Never mark missing research, tests, security scans or screenshot inspections verified. The runner snapshots evidence and hashes it. Long projects should keep artifacts in the project or a private working area; never commit client screenshots, keys or confidential data to BrainWhisk itself.
 
 ### 3. Human and architecture gates
 

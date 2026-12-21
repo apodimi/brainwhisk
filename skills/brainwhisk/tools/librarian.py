@@ -16,7 +16,7 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 STACKS = ("undecided", "wordpress", "woocommerce", "payload", "react", "custom")
-FEATURES = ("components", "blocks", "api", "bug", "security-scan", "motion", "variants")
+FEATURES = ("components", "blocks", "api", "bug", "security-scan", "motion", "variants", "live")
 MAX_BYTES = 64 * 1024 * 1024
 ID = re.compile(r"[a-z0-9][a-z0-9-]*\Z")
 SHA = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
@@ -74,6 +74,10 @@ def resolve(skills, ids):
 
 def make_plan(m, mode, stack, depth, features):
     stages, deferred, ids = [], [], []
+    # Substantial design defaults to a real interactive Live session. Explicit
+    # live also works on a quick design. Missing Live requires a recorded waiver.
+    features=set(features)
+    if depth=="deep" and "picasso" in m["profiles"][mode]:features.add("live")
     for director in m["profiles"][mode]:
         for step in m["workflows"][director]:
             if step.get("depth") == "deep" and depth != "deep":
@@ -262,7 +266,7 @@ def prepare(m, plan, state, source, offline=False):
     for key in plan["skills"]:
         spec = m["skills"][key]
         if spec["kind"] == "external":
-            results[key] = {"status":"external-setup", "repo":spec["repo"], "setup":spec["setup"], "url":spec["url"]}
+            results[key] = {"status":"external-setup", "repo":spec["repo"], "setup":spec["setup"], "url":spec["url"], "name":spec.get("name")}
             if not offline:
                 try:
                     results[key]["upstream_commit"] = source.head(spec["repo"])
@@ -309,7 +313,7 @@ def prepare(m, plan, state, source, offline=False):
                 result.update(status="approved-stale" if old else "unavailable", error=str(e))
         results[key] = result
     run_path = state / "runs" / (uuid.uuid4().hex + ".json")
-    report = {"plan":plan,"dependencies":results,"run_lock":str(run_path)}
+    report = {"plan":plan,"dependencies":results,"run_lock":str(run_path),"offline":offline}
     atomic_json(run_path, report)
     atomic_json(state / "last-prepare.json", report)
     return report

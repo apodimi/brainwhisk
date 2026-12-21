@@ -70,3 +70,7 @@ Taste and WooCommerce pack their own resources. `providers.py check taste` and `
 - https://github.com/Leonxlnx/taste-skill
 - https://github.com/woocommerce/agent-skills
 - https://developers.openai.com/codex/mcp
+
+## Selected interactive Live workflow
+
+[DESIGN_GATES.md](DESIGN_GATES.md) is the authoritative integration contract for Picasso. Deep design selects Live by default (or quick with feature live). Verify native skill and runtime before prototyping; Codex uses the actual `$impeccable live` or `$impeccable generate …` workflow on a real local page and services its polling loop. A file link or local-server HTTP check is not sufficient. Open the actual operator-accessible application URL; confirm controls and operator choice, handle recovery and cleanup. If the host cannot expose the local preview or Live is unavailable, report the exact blocker and stop until resolved. No fake live UI, unsafe tunnel, production injection or silent downgrade.

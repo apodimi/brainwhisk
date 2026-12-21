@@ -6,7 +6,7 @@ Read [ART_DIRECTION.md](../ART_DIRECTION.md) at the start of every substantial d
 
 ## Hard design contract — do not deliver generic variants
 
-Read [DESIGN_GATES.md](../DESIGN_GATES.md) immediately for every Picasso run. ALL selected dependencies are mandatory; use current reviewed versions, actual native providers and upstream checks within 24 hours with intact approved cached bytes permitted. It controls the required per-skill usage and design evidence, overrides any older optional/fallback language below, and includes the actual native Impeccable Live and reachable preview workflow.
+Read [DESIGN_GATES.md](../DESIGN_GATES.md) immediately for every Picasso run. ALL selected dependencies are mandatory; use validated standard installed specialist entrypoints and their actual fingerprints, actual native providers, and required per-skill usage and design evidence. The contract overrides any older optional/fallback language below and includes actual native Impeccable Live and reachable previews. Existing legacy-cache runs retain their own prior approval/freshness policy.
 
 For deep design (and any route where Live was explicitly requested), Live is not an optional polish suggestion. Verify real native runtime before prototyping; start its actual local page/session after prototypes/critique, open the operator-accessible page, service the event poll, show comparison controls and wait for actual operator choice. A screenshot gallery, server-side curl, or statement "I used Live on a card" does not fulfill this. If blocked, diagnose and stop until the actual runtime/session is functional; no substitute or limited outcome.
 

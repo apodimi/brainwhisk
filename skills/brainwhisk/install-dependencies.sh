@@ -36,4 +36,4 @@ npx skills add emilkowalski/skills "$scope" --agent codex --full-depth --audit -
 # codex-security: https://github.com/openai/codex-security
 printf '%s\n' 'Skills CLI installation commands completed.' 
 printf '%s\n' 'Check installed skills with: npx skills list --global (or --project).'
-printf '%s\n' 'Native providers and BrainWhisk exact-version review still follow DEPENDENCIES.md.'
+printf '%s\n' 'Native providers require actual runtime verification; see DEPENDENCIES.md.'

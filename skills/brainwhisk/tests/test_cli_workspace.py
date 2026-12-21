@@ -65,9 +65,9 @@ class WorkspaceTests(unittest.TestCase):
             self.assertTrue(path.is_relative_to(self.project))
             return normal_lock(path)
         with patch.object(lib,"locked",side_effect=project_locks),patch.object(lib,"GitSource",side_effect=AssertionError("runtime attempted network")):
-            r=bootstrap.runtime_preflight(M,self.plan,self.project,state,"global")
+            r=bootstrap.runtime_preflight(M,self.plan,self.project,state,"global",source="cache")
             self.assertEqual(r["dependencies"]["frontend-design"]["status"],"approved-recent")
-            with patch.object(sys,"argv",["runner.py","--project",str(self.project),"start","--mode","design","--depth","quick"]),contextlib.redirect_stdout(io.StringIO()) as out:
+            with patch.object(sys,"argv",["runner.py","--project",str(self.project),"--dependency-source","cache","start","--mode","design","--depth","quick"]),contextlib.redirect_stdout(io.StringIO()) as out:
                 self.assertEqual(runner.main(),0)
                 data=json.loads(out.getvalue());self.assertEqual(data["dependency_scope"],"global")
         self.assertEqual(before,self.snapshot(shared))
@@ -82,7 +82,7 @@ class WorkspaceTests(unittest.TestCase):
         try:
             for p in dirs:p.chmod(0o500)
             state=lib.open_project_state(self.project)
-            report=bootstrap.runtime_preflight(M,self.plan,self.project,state,"global")
+            report=bootstrap.runtime_preflight(M,self.plan,self.project,state,"global",source="cache")
             self.assertEqual(report["dependencies"]["frontend-design"]["status"],"approved-recent")
             self.assertTrue(Path(report["run_lock"]).is_file())
         finally:
@@ -90,7 +90,7 @@ class WorkspaceTests(unittest.TestCase):
 
     def test_runtime_missing_global_does_not_create_it(self):
         state=lib.open_project_state(self.project)
-        report=bootstrap.runtime_preflight(M,self.plan,self.project,state,"global")
+        report=bootstrap.runtime_preflight(M,self.plan,self.project,state,"global",source="cache")
         self.assertEqual(report["dependencies"]["frontend-design"]["status"],"setup-required")
         self.assertIn("recovery",report)
         self.assertFalse(lib.shared_state().exists())
@@ -99,7 +99,7 @@ class WorkspaceTests(unittest.TestCase):
         import shlex
         plan=lib.make_plan(M,"design","undecided","deep",["motion"])
         state=lib.open_project_state(self.project)
-        report=bootstrap.runtime_preflight(M,plan,self.project,state,"global")
+        report=bootstrap.runtime_preflight(M,plan,self.project,state,"global",source="cache")
         argv=shlex.split(report["recovery"]["prerequisite_command"])
         self.assertEqual(argv[0],"python3")
         self.assertTrue(argv[1].endswith("/tools/librarian.py"))
@@ -185,7 +185,7 @@ class WorkspaceTests(unittest.TestCase):
             self.assertEqual(cli.main(["--project",str(self.project),"register-native","impeccable","--file",str(evidence),"--user-wide"]),0)
         with patch.object(lib,"GitSource",return_value=self.source):
             with patch.object(bootstrap.providers,"Npm",side_effect=AssertionError("reinstalling native")),contextlib.redirect_stdout(io.StringIO()) as out:
-                self.assertEqual(cli.main(["--project",str(self.project),"studio"]),0)
+                self.assertEqual(cli.main(["--project",str(self.project),"studio","--legacy-cache"]),0)
                 data=json.loads(out.getvalue())
         self.assertIn(data["run"]["id"],data["prompt"])
         self.assertEqual(data["run"]["dependency_scope"],"global")

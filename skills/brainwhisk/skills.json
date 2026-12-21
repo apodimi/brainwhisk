@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "policy": {
-    "track": "upstream HEAD commit",
-    "default": "check and stage; execute only approved immutable revision",
-    "scope": "shared per-user public dependency cache and exact reusable approval; private project run ledger",
+    "track": "operator-installed Skills CLI revision; check/update through Skills CLI",
+    "default": "validate selected installed skills and pin actual entrypoints and bytes per run",
+    "scope": "standard user-global skills; explicitly authorized project scope; private project run ledger; legacy cache opt-in",
     "on_unavailable": "Picasso blocks on missing selected skill; other Directors disclose verified substitutes or block required gates.",
-    "picasso_required": "All selected specialist dependencies mandatory: current reviewed versions, actual native external installations, upstream checks within 24 hours, no substitutes, skill usage evidence for every stage."
+    "picasso_required": "All selected specialist dependencies mandatory: validated installed identities and integrity, actual native external installations, no substitutes, skill usage evidence for every stage. Upstream updates are managed by Skills CLI, not a mandatory network check."
   },
   "skills": {
     "frontend-design": {

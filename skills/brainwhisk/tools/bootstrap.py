@@ -2,6 +2,7 @@
 from pathlib import Path
 import librarian as lib
 import providers
+import installed
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -139,7 +140,7 @@ def prerequisite_command(project, plan, scope):
     return shlex.join(argv)
 
 
-def runtime_preflight(manifest,plan,project,project_state,scope,offline=False):
+def cached_runtime_preflight(manifest,plan,project,project_state,scope,offline=False):
     """Pin only installed approved dependencies; persist all reports in the project."""
     import uuid
     store,scope=lib.dependency_state(project,scope)
@@ -152,6 +153,60 @@ def runtime_preflight(manifest,plan,project,project_state,scope,offline=False):
         report["recovery"]={"dependencies":blocked,
             "prerequisite_command":prerequisite_command(project,plan,scope),
             "action":"No separate BrainWhisk CLI installation is required. If bytes are missing or freshness expired, use the displayed Librarian prerequisite command in the normal network-enabled terminal; if already staged, inspect the candidates and consolidate exact approval instead of downloading again. Verify native providers separately. Retry prepare on this existing run; never write the global store from the project agent."}
+    path=project_state/"preflights"/(uuid.uuid4().hex+".json")
+    report["run_lock"]=str(path)
+    lib.atomic_json(path,report)
+    return report
+
+
+def installed_native(report, project, state=None):
+    """Reuse actual reviewed native runtime evidence, independent of Git staging."""
+    records=native_records(project,state)
+    # Optional migration from the old explicitly authorized user-wide native record.
+    # Do not require the legacy store to exist or be accessible.
+    try:
+        global_records=lib.read_json(lib.shared_state()/"native-user.json",{}) if lib.readable_store(lib.shared_state()) else {}
+    except (OSError,ValueError):
+        global_records={}
+    for key,rec in report["dependencies"].items():
+        if rec["status"]!="external-setup":continue
+        for saved in (records.get(key),global_records.get(key)):
+            if not isinstance(saved,dict) or saved.get("reviewed") is not True or saved.get("repo")!=rec["repo"]:continue
+            try:
+                root=Path(saved["distribution_path"]).resolve(strict=True)
+                entry=Path(saved["entrypoint"]).resolve(strict=True)
+                lib.demand(root in entry.parents and entry.name=="SKILL.md", "Invalid native distribution")
+                lib.demand(any(installed.inside_skill_scope(root,project,s) for s in ("global","project")), "Native distribution outside installed scope")
+                lib.demand(all(isinstance(saved.get(k),str) and saved[k].strip() for k in ("version","authorization","verification")), "Missing native evidence")
+                lib.valid_bundle({"name":rec.get("name") or saved.get("skill_name")},entry.parent)
+                lib.demand(lib.digest(root)==saved["sha256"],"Native distribution changed")
+                rec.update(status="external-verified",approved=saved,reused_native=True)
+                break
+            except (OSError,ValueError,KeyError,RuntimeError):continue
+
+
+def installed_report(manifest,plan,project,scope="auto",state=None):
+    report=installed.inspect(manifest,plan,project,scope)
+    installed_native(report,project,state)
+    blocked={k:v["status"] for k,v in report["dependencies"].items() if v["status"] not in installed.READY}
+    if blocked:
+        report["recovery"]={"dependencies":blocked,"install_commands":report["install_commands"],
+            "action":"Use the exact standard Skills CLI commands only for missing or invalid installations in the operator terminal. Reload the agent if needed. Verify native providers separately from the actual installed runtime. Retry prepare on the existing run. No BrainWhisk download/cache/approval step is required."}
+    return report
+
+
+def runtime_preflight(manifest,plan,project,project_state,scope,offline=False,*,source="installed"):
+    if source=="cache":
+        report=cached_runtime_preflight(manifest,plan,project,project_state,scope,offline)
+        report["dependency_source"]="cache"
+        lib.atomic_json(Path(report["run_lock"]),report)
+        return report
+    lib.demand(source=="installed","Unknown dependency source")
+    import uuid
+    report=installed_report(manifest,plan,project,scope,project_state)
+    # No upstream check or network call is performed by this validator. Local
+    # validation is not a fallback or a claim that research can work offline.
+    report.update(offline=offline,network="not-used")
     path=project_state/"preflights"/(uuid.uuid4().hex+".json")
     report["run_lock"]=str(path)
     lib.atomic_json(path,report)

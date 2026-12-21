@@ -15,11 +15,20 @@ import time
 import uuid
 import librarian as lib
 import design_contract
+import installed
 
 ROOT=Path(__file__).resolve().parents[1]
 RID=re.compile(r"[0-9a-f]{32}\Z")
 TERM={"verified","limited","approved"}
 MAX_ARTIFACT=32*1024*1024
+# The installed-first policy changes only registry policy text, not the graph or
+# upstream identities. Permit the exact previous registry revision to resume.
+POLICY_MIGRATION={"fb594bd783ae74ba809b6705241671dd1d7ddaad973d9a47bc8d98e4e8196fb1":"f794e5a058cb29ff87816958fafa52bbe339078815c6049b9b1ce0393381bffc"}
+
+
+def compatible_manifest(saved,expected):
+    return saved==expected or POLICY_MIGRATION.get(expected)==saved
+
 
 
 def now():
@@ -51,7 +60,7 @@ def new_run(manifest,mode,stack,depth,features,parallel=3,retries=2,max_seconds=
     r={"id":uuid.uuid4().hex,"schema":1,"manifest_sha256":hashlib.sha256(json.dumps(manifest,sort_keys=True).encode()).hexdigest(),
        "mode":mode,"stack":stack,"depth":depth,"features":features,"created":now(),
        "limits":{"parallel":parallel,"retries":retries,"active_seconds":max_seconds},
-       "cancelled":False,"preflight":{},"events":[],"tasks":{},"plan":plan,
+       "cancelled":False,"dependency_source":"installed","preflight":{},"events":[],"tasks":{},"plan":plan,
        "stages":{s["id"]:{"spec":s,"status":"pending","attempts":0,"elapsed":0.0} for s in plan["stages"]}}
     event(r,"run-created")
     return r
@@ -105,17 +114,17 @@ def report(r):
         status="blocked"
     return {"id":r["id"],"status":status,"mode":r["mode"],"stack":r["stack"],"phases":states,
             "ready":[sid for sid in states if ready(r,sid)],"deferred":r["plan"]["deferred"],
-            "active_seconds":round(elapsed(r),2),"limits":r["limits"],"preflight":r["preflight"],"tasks":r["tasks"],"setup":r.get("setup"),"dependency_scope":r.get("dependency_scope"),"state_format":"workspace-v1"}
+            "active_seconds":round(elapsed(r),2),"limits":r["limits"],"preflight":r["preflight"],"tasks":r["tasks"],"setup":r.get("setup"),"dependency_scope":r.get("dependency_scope"),"dependency_source":r.get("dependency_source","cache"),"state_format":"workspace-v1"}
 
 
-def external_evidence(rec, path):
+def external_evidence(rec, path, project=None):
     """Record a reviewed, actual native distribution, not a substitute."""
     doc=lib.read_json(Path(path))
     demand(isinstance(doc,dict),"External evidence must be a JSON object")
-    demand(rec.get("status")=="external-setup" and rec.get("upstream_commit") and not rec.get("check_error"),
-           "External provider requires a successful online upstream check")
-    demand(doc.get("upstream_commit")==rec["upstream_commit"] and doc.get("repo")==rec["repo"],
-           "External evidence must identify the checked upstream")
+    demand(rec.get("status")=="external-setup" and doc.get("repo")==rec["repo"],"External evidence must identify the selected provider")
+    if rec.get("dependency_source")!="installed":
+        demand(rec.get("upstream_commit") and not rec.get("check_error"),"Legacy cache provider requires a successful online upstream check")
+        demand(doc.get("upstream_commit")==rec["upstream_commit"],"External evidence must identify the checked upstream")
     demand(doc.get("reviewed") is True,"Review exact native distribution first")
     if rec.get("required_native_version"):
         demand(str(doc.get("version","")).lstrip("v")==rec["required_native_version"],"Native version differs from the checked provider release")
@@ -125,6 +134,9 @@ def external_evidence(rec, path):
     entry=Path(doc["entrypoint"]).expanduser().resolve()
     demand(root.is_dir() and entry.is_file() and entry.name=="SKILL.md" and root in entry.parents,
            "Native skill entrypoint must exist inside the reviewed distribution")
+    if rec.get("dependency_source")=="installed":
+        demand(project is not None and any(installed.inside_skill_scope(root,project,scope) for scope in ("global","project")),
+               "Native distribution must be in the actual user or authorized project skill scope")
     name=rec.get("name") or doc.get("skill_name")
     demand(isinstance(name,str) and lib.ID.fullmatch(name),"Identify the actual reviewed native skill name")
     lib.valid_bundle({"name":name},entry.parent)
@@ -133,10 +145,12 @@ def external_evidence(rec, path):
 
 def require_picasso_dependencies(r):
     pre=r["preflight"].get("picasso",{})
-    demand(pre and pre.get("offline") is False,"Picasso requires a connected or recently verified dependency preflight; explicit offline fallback is forbidden")
+    demand(pre,"Picasso requires validation of all selected dependencies")
+    if pre.get("dependency_source")!="installed":
+        demand(pre.get("offline") is False,"Legacy Picasso cache requires a connected or recently verified dependency preflight")
     missing=[]
     for key,rec in pre["dependencies"].items():
-        if rec.get("status") in ("approved-current","approved-identical-update","approved-recent","external-verified") and rec.get("approved"):
+        if rec.get("status") in ("approved-current","approved-identical-update","approved-recent","external-verified","installed-verified") and rec.get("approved"):
             a=rec["approved"]
             entry=Path(a["entrypoint"])
             if rec.get("head_check")=="recent":
@@ -171,8 +185,8 @@ def set_preflight(r, director, data):
            "Director already started; keep the run's pinned versions")
     needed={k for s in phase for k in s["spec"]["skills"]}
     demand(needed<=set(data["dependencies"]),"Preflight did not cover all applicable phase dependencies")
-    if director=="picasso":
-        demand(data.get("offline") is False,"Picasso requires current or recently verified preflight; do not use --offline")
+    if director=="picasso" and data.get("dependency_source")!="installed":
+        demand(data.get("offline") is False,"Legacy Picasso cache requires current or recently verified preflight; do not use --offline")
     r["preflight"][director]=data
     event(r,"preflight",director=director,run_lock=data.get("run_lock"))
 
@@ -193,10 +207,10 @@ def check_dependencies(r,sid,fallbacks):
             a=rec["approved"]
             entry=Path(a["entrypoint"])
             demand(entry.is_file() and lib.digest(Path(a.get("distribution_path",entry.parent)))==a["sha256"],
-                   f"Approved cache changed: {key}; do not execute")
+                   f"Selected skill installation changed: {key}; do not execute")
             selected[key]=a
         else:
-            demand(key in fallbacks and fallbacks[key].strip(),f"{key} unavailable/unapproved; authorize/re-prepare or document a verified fallback")
+            demand(key in fallbacks and fallbacks[key].strip(),f"{key} unavailable/unverified; install/validate again or document a verified fallback")
             selected[key]={"fallback":fallbacks[key],"dependency_status":rec["status"]}
     demand(set(fallbacks)<=set(spec["skills"]),"Fallback for unrelated skill")
     return selected
@@ -386,6 +400,7 @@ def main():
     parser.add_argument("--project",type=Path,default=Path.cwd())
     parser.add_argument("--legacy-state",action="store_true",help="Continue a previous home-cache ledger without migration")
     parser.add_argument("--dependency-scope",choices=("auto","global","project","legacy"),default="auto")
+    parser.add_argument("--dependency-source",choices=("installed","cache"),default=None,help="Standard Skills CLI installations (default); cache only for explicit legacy compatibility")
     manifest=lib.read_json(ROOT/"skills.json");lib.validate(manifest)
     subs=parser.add_subparsers(dest="cmd",required=True)
     p=subs.add_parser("start")
@@ -420,11 +435,12 @@ def main():
                 lib.atomic_json(file,r)  # Preserve run ID even if the network is unavailable.
                 import bootstrap
                 try:
-                    _,scope=lib.dependency_state(args.project,args.dependency_scope)
-                    r["dependency_scope"]=scope
-                    r["setup"]=bootstrap.runtime_preflight(manifest,r["plan"],args.project,state,scope)
+                    source=args.dependency_source or ("cache" if args.dependency_scope=="legacy" or args.legacy_state else "installed")
+                    scope=lib.dependency_state(args.project,args.dependency_scope)[1] if source=="cache" else installed.scope_for(args.dependency_scope)
+                    r.update(dependency_scope=scope,dependency_source=source)
+                    r["setup"]=bootstrap.runtime_preflight(manifest,r["plan"],args.project,state,scope,source=source)
                 except (OSError,ValueError,KeyError) as e:
-                    r["setup"]={"status":"setup-blocked","error":str(e),"action":"See README Prerequisites and use the bundled Librarian preparation script in the normal terminal when necessary; no separate CLI or sandbox bypass."}
+                    r["setup"]={"status":"setup-blocked","error":str(e),"action":"See README Prerequisites; install or repair only missing selected skills in the normal terminal. Do not bypass sandbox controls."}
                 lib.atomic_json(file,r);out=report(r)
             elif args.cmd=="list":
                 out=[report(lib.read_json(p)) for p in sorted(base.glob("*/ledger.json"))]
@@ -434,7 +450,7 @@ def main():
                 # A manifest update must not silently change a run already in progress.
                 expected=hashlib.sha256(json.dumps(manifest,sort_keys=True).encode()).hexdigest()
                 if args.cmd not in ("status","ledger","cancel"):
-                    demand(r["manifest_sha256"]==expected,"Registry changed; keep old BrainWhisk revision for this run or start a new run")
+                    demand(compatible_manifest(r["manifest_sha256"],expected),"Registry changed; keep old BrainWhisk revision for this run or start a new run")
                     demand(not r["cancelled"],"Run cancelled")
                 if args.cmd=="status":out=report(r)
                 elif args.cmd=="ledger":out=r
@@ -442,17 +458,19 @@ def main():
                     demand(any(s["spec"]["director"]==args.director and ready(r,sid) for sid,s in r["stages"].items()),"No ready stage for this Director")
                     demand(not any(s["spec"]["director"]==args.director and s["attempts"] and s["status"]!="pending" for s in r["stages"].values()),"Keep this Director's pinned preflight; do not refresh mid-phase")
                     plan=lib.make_plan(manifest,args.director,r["stack"],r["depth"],r["features"])
-                    demand(args.director!="picasso" or not args.offline,"Picasso requires online dependency preparation; stop and resolve network access")
                     import bootstrap
+                    source=r.get("dependency_source","cache")
+                    demand(args.dependency_source is None or args.dependency_source==source,"Dependency source pinned for this run")
+                    demand(source=="installed" or args.director!="picasso" or not args.offline,"Legacy Picasso cache requires online dependency preparation")
                     scope=r.get("dependency_scope",args.dependency_scope)
-                    demand(args.dependency_scope=="auto" or scope==args.dependency_scope,"Dependency store pinned for this run")
-                    demand(not args.refresh,"Runtime is read-only. Run the route-specific librarian.py prepare --refresh prerequisite command in the normal terminal, then prepare again.")
-                    data=bootstrap.runtime_preflight(manifest,plan,args.project,state,scope,args.offline)
+                    demand(args.dependency_scope=="auto" or scope==args.dependency_scope,"Dependency scope pinned for this run")
+                    demand(not args.refresh,"Runtime is read-only. Update selected skills through Skills CLI in the normal terminal (legacy cache: host prepare --refresh), then validate again.")
+                    data=bootstrap.runtime_preflight(manifest,plan,args.project,state,scope,args.offline,source=source)
                     r["dependency_scope"]=data["scope"]
                     for supplied in args.external_evidence:
                         key,path=supplied.split("=",1)
                         rec=data["dependencies"][key]
-                        a=external_evidence(rec,path)
+                        a=external_evidence(rec,path,args.project)
                         bootstrap.remember_native(args.project,key,a,state=state)
                         rec.update(status="external-verified",approved=a)
                         data.get("recovery",{}).get("dependencies",{}).pop(key,None)

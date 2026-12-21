@@ -72,7 +72,17 @@ class CatalogTests(unittest.TestCase):
         start=readme.split("## Getting started",1)[1].split("## Principles",1)[0]
         self.assertIn("### 1. Prerequisites",start)
         self.assertIn("npx skills add apodimi/brainwhisk --global",start)
-        self.assertIn('python3 "$BW/tools/librarian.py" --project "$PWD" prepare --mode studio',start)
+        self.assertNotIn('prepare --mode studio',start)
+        self.assertLess(start.index("### 2. Install the 40 specialist skills globally"),start.index("### 3. Install BrainWhisk globally"))
+        command=start.split("<!-- BEGIN GENERATED INSTALL COMMAND -->",1)[1].split("<!-- END GENERATED INSTALL COMMAND -->",1)[0]
+        self.assertEqual(len(re.findall(r"^npx skills add ",command,re.M)),12)
+        import shlex
+        actual=set()
+        for line in command.splitlines():
+            if not line.startswith("npx skills add "):continue
+            args=shlex.split(line.removesuffix(" && "+chr(92)))
+            actual.update((args[3],name) for name in args[args.index("--skill")+1:] if name!="--yes")
+        self.assertEqual(actual,{(v["repo"],v["name"]) for v in json.loads((CORE/"skills.json").read_text())["skills"].values() if v["kind"]=="git-skill"})
         self.assertIn("$brainwhisk-picasso Design",start)
         self.assertNotIn("install-cli",start)
         self.assertNotIn("studio --launch",start)

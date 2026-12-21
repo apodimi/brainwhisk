@@ -576,7 +576,7 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     m = read_json(ROOT / "skills.json")
     validate(m)
-    for command in ("plan", "prepare"):
+    for command in ("plan", "check", "prepare"):
         p = sub.add_parser(command)
         p.add_argument("--mode", choices=m["profiles"], default="full")
         p.add_argument("--stack", choices=STACKS, default="undecided")
@@ -600,6 +600,9 @@ def main():
     try:
         if args.command == "plan":
             output = make_plan(m,args.mode,args.stack,args.depth,args.feature)
+        elif args.command == "check":
+            import bootstrap
+            output=bootstrap.installed_report(m,make_plan(m,args.mode,args.stack,args.depth,args.feature),args.project,args.scope)
         elif args.command == "status":
             state,scope=dependency_state(args.project,"legacy" if args.project_only else args.scope)
             readable_store(state)

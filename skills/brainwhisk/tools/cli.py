@@ -15,11 +15,12 @@ import librarian as lib
 import bootstrap
 import providers
 import runner
+import installed
 
 ROOT=Path(__file__).resolve().parents[1]
 MANIFEST=lib.read_json(ROOT/"skills.json")
 PROVIDERS=lib.read_json(ROOT/"providers.json")["providers"]
-READY={"approved-current","approved-recent","approved-identical-update","external-verified"}
+READY={"approved-current","approved-recent","approved-identical-update","external-verified","installed-verified"}
 
 
 def emit(value):
@@ -181,6 +182,8 @@ def main(argv=None):
         if cmd in ("setup","update","repair","studio"):p.add_argument("--refresh",action="store_true")
         if cmd=="update":p.add_argument("--catalog",action="store_true",help="Explicitly update this Skills CLI catalog before dependency refresh")
         if cmd=="repair":p.add_argument("--confirm-quarantine",action="store_true",help="Preserve and move corrupt selected Git/npm snapshots before restaging")
+        if cmd in ("studio","status"):
+            p.add_argument("--legacy-cache",action="store_true",help="Use previous reviewed snapshot workflow instead of standard installed skills")
         if cmd=="studio":
             p.add_argument("--launch",action="store_true",help="After successful setup, start the actual Codex CLI in this project")
             p.add_argument("--brief",default="",help="Optional project brief")
@@ -194,7 +197,9 @@ def main(argv=None):
             lib.demand(a.scope in ("auto","global","project"),"Choose global or project CLI scope")
             out=install_cli(project,"project" if a.scope=="project" else "global",a.remove)
         elif a.cmd=="doctor":out=doctor(project,a.scope,a.network)
-        elif a.cmd=="status":out=readiness(project,a.scope,make_plan(a))
+        elif a.cmd=="status":
+            out=readiness(project,a.scope,make_plan(a)) if a.legacy_cache or a.scope=="legacy" else bootstrap.installed_report(MANIFEST,make_plan(a),project,a.scope)
+            out["ready"]=all(d["status"] in READY for d in out["dependencies"].values())
         elif a.cmd=="approve":
             store,scope=lib.dependency_state(project,a.scope)
             lib.demand(lib.readable_store(store),"No staged dependency store")
@@ -203,22 +208,25 @@ def main(argv=None):
             lib.demand(a.args,"Specify provider subcommand, e.g. prepare impeccable")
             return subprocess.call([sys.executable,str(ROOT/"tools/providers.py"),"--project",str(project),"--dependency-scope",a.scope,*a.args])
         elif a.cmd=="register-native":
-            store,scope=lib.dependency_state(project,a.scope)
-            lib.demand(lib.readable_store(store),"Prepare and review the exact provider first")
             state=lib.open_project_state(project)
-            with lib.locked(state),lib.locked(store):
-                rec=lib.cached_prepare(MANIFEST,{"skills":[a.id]},store)["dependencies"][a.id]
-                verified=runner.external_evidence(rec,a.file)
+            scope=installed.scope_for(a.scope) if a.scope!="legacy" else "global"
+            rec=installed.inspect(MANIFEST,{"skills":[a.id]},project,scope)["dependencies"][a.id]
+            verified=runner.external_evidence(rec,a.file,project)
+            with lib.locked(state):
                 if a.user_wide:
-                    lib.demand(scope=="global","User-wide native evidence requires global store")
+                    lib.demand(scope=="global","User-wide native evidence requires global scope")
                     verified["scope"]="user"
-                else:verified["scope"]="project"
-                bootstrap.remember_native(project,a.id,verified,allow_shared=a.user_wide,state=state)
+                    # Only optional native metadata, not specialist downloads.
+                    with lib.locked(lib.shared_state()):
+                        bootstrap.remember_native(project,a.id,verified,allow_shared=True,state=state)
+                else:
+                    verified["scope"]="project"
+                    bootstrap.remember_native(project,a.id,verified,state=state)
             out={"registered":a.id,"version":verified["version"],"scope":verified["scope"]}
         else:
             if a.cmd=="update" and a.catalog:
-                installed=[(Path.home()/".agents/skills/brainwhisk","--global"),(project/".agents/skills/brainwhisk","--project")]
-                match=next((flag for path,flag in installed if not path.is_symlink() and path.resolve()==ROOT),None)
+                catalog_locations=[(Path.home()/".agents/skills/brainwhisk","--global"),(project/".agents/skills/brainwhisk","--project")]
+                match=next((flag for path,flag in catalog_locations if not path.is_symlink() and path.resolve()==ROOT),None)
                 lib.demand(match,"Catalog update is only supported for the current standard Skills CLI installation; use the documented checkout update otherwise")
                 subprocess.run(["npx","skills","update",match,"--source","apodimi/brainwhisk"],cwd=project,check=True)
                 # Re-enter the just-updated core, never mix the old manifest with new code.
@@ -229,8 +237,14 @@ def main(argv=None):
             plan=make_plan(a)
             if a.cmd=="studio":
                 lib.demand(a.mode=="studio","studio command uses Studio (discovery + design); choose setup --mode for other routes")
-            out=host_prepare(project,a.scope,plan,refresh=a.refresh or a.cmd in ("update","repair"),
-                             repair=a.cmd=="repair" and a.confirm_quarantine)
+            legacy=a.cmd!="studio" or a.legacy_cache or a.scope=="legacy"
+            if legacy:
+                out=host_prepare(project,a.scope,plan,refresh=a.refresh or a.cmd in ("update","repair"),
+                                 repair=a.cmd=="repair" and a.confirm_quarantine)
+            else:
+                lib.demand(not a.refresh,"Use standard Skills CLI check/update before Studio")
+                out=bootstrap.installed_report(MANIFEST,plan,project,a.scope)
+                out["ready"]=all(d["status"] in READY for d in out["dependencies"].values())
             if a.cmd=="studio":
                 if not out["ready"]:
                     emit(out)
@@ -238,8 +252,8 @@ def main(argv=None):
                 state=lib.open_project_state(project)
                 with lib.locked(state):
                     r=runner.new_run(MANIFEST,"studio",a.stack,a.depth,a.feature)
-                    r["dependency_scope"]=out["scope"]
-                    r["setup"]=bootstrap.runtime_preflight(MANIFEST,r["plan"],project,state,out["scope"])
+                    r.update(dependency_scope=out["scope"],dependency_source="cache" if legacy else "installed")
+                    r["setup"]=bootstrap.runtime_preflight(MANIFEST,r["plan"],project,state,out["scope"],source=r["dependency_source"])
                     lib.atomic_json(state/"executions"/r["id"]/"ledger.json",r)
                 prompt="Use $brainwhisk-ringleader Studio and RESUME run "+r["id"]+". Follow its mandatory dependency and design gates; preserve existing artifacts. Stop at design approval."
                 if a.brief:prompt+="\nProject brief: "+a.brief

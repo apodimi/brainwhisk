@@ -1,0 +1,116 @@
+# BrainWhisk execution runbook
+
+## Installation
+
+The repository is the shared source of truth; the supported local installer creates a Codex user- or repo-scoped skill plus separate entrypoints pointing to the same checkout. No third-party code, hooks, MCP configuration, or model calls are installed by this step.
+
+```bash
+git clone https://github.com/apodimi/brainwhisk.git
+cd brainwhisk
+python3 tools/install.py --scope user --dry-run
+python3 tools/install.py --scope user
+```
+
+Codex discovers skills under `~/.agents/skills` or `<project>/.agents/skills`. Invoke explicitly using the skill picker or `$brainwhisk`, `$brainwhisk-picasso`, `$brainwhisk-sherlock`, `$brainwhisk-macgyver`, `$brainwhisk-inspector`, `$brainwhisk-librarian`, `$brainwhisk-timekeeper`, or `$brainwhisk-ringleader`. Use `--scope project --project /absolute/project` for one project; `--director picasso` installs only the selected entrypoint plus the shared BrainWhisk package. Do not mix repo and user installs of the same name. The installer will not overwrite existing unmanaged skills or modified wrapper files. Update the reviewed checkout via Git, then rerun the installer when necessary. Use `--remove` to remove owned entries only. This local installer targets macOS/Linux Codex; other agent runtimes must verify their native installation mechanism.
+
+Official Codex documentation: https://developers.openai.com/codex/skills and https://developers.openai.com/codex/subagents.
+
+## Run control
+
+**Do not ask the operator to run every command. The active BrainWhisk agent runs the commands below when its permissions permit.** The operator supplies a brief, reviews only consequential choices/unsafe dependency changes, and confirms production direction. The executable manager is a deterministic state ledger, not replacement for the host's own tools or agent runtime. It does not spontaneously execute model calls in the background.
+
+Use absolute paths to the installed package's scripts and the actual project. In examples `BW` is the BrainWhisk checkout and `PROJECT` is the target repository. Use normal shell path quoting.
+
+```bash
+python3 "$BW/tools/runner.py" --project "$PROJECT" start --mode design --depth deep
+python3 "$BW/tools/runner.py" --project "$PROJECT" list
+python3 "$BW/tools/runner.py" --project "$PROJECT" status RUN_ID
+```
+
+Store the returned run ID in the project conversation; use the same ID for all subsequent actions. Never use another customer's run. The state/outputs are isolated in the local project cache rather than published in a public Git repository. The CLI reports ready stages. Short localized changes do not need a full run; proceed minimally. For full mode start with unknown stack, unless the target is already explicit; the stack gate still occurs before production implementation.
+
+### 1. Prepare each Director on demand
+
+```bash
+python3 "$BW/tools/runner.py" --project "$PROJECT" prepare RUN_ID picasso
+```
+
+Use the selected Director (sherlock, picasso, macgyver, inspector). This calls the existing dependency manager and freezes its report. Inspect resulting approved entrypoints. First review exact new/changed staged bundles and obtain revision-specific operator approval (one consolidated batch review is supported); see DEPENDENCIES.md. Re-prepare before the first stage claim after approvals. Never refresh mid-phase, load quarantined content, or assume a native skill was loaded merely because it was declared. For approved stale revisions, disclose freshness limitations. Where a declared dependency lacks approval or a provider is absent, use only a documented, verified substitute or block if no equivalent. Check relevant provider(s) with providers.py; prior operational setup is not proof of current runtime availability. If network is unavailable, use `prepare ... --offline` and available host tools.
+
+### 2. Claim, execute, and verify
+
+```bash
+python3 "$BW/tools/runner.py" --project "$PROJECT" claim RUN_ID picasso.references
+# For an unavailable dependency, explicitly record the verified equivalent:
+python3 "$BW/tools/runner.py" --project "$PROJECT" claim RUN_ID picasso.references --fallback 'emil-ui-research=Host web search and browser, actually available'
+```
+
+Read each approved entrypoint returned by claim and any required relative resources. Use only its permitted capabilities. Follow the stage's description and previous evidence; produce the required deliverable. A stage lease prevents a second worker from claiming the same stage. Claim only once; use the returned lease. A recorded fallback is not a successful check by itself. Do not use any command to falsely certify work.
+
+```bash
+python3 "$BW/tools/runner.py" --project "$PROJECT" finish RUN_ID picasso.references LEASE --outcome verified --artifact "$PROJECT/design-research.md" --details "Opened actual pages, recorded source evidence and limitations"
+```
+
+Set `--outcome limited` if coverage is incomplete but a documented deliverable exists; use blocked or failed when the required outcome cannot be completed. Never mark missing research, tests, security scans or screenshot inspections verified. The runner snapshots evidence and hashes it. Long projects should keep artifacts in the project or a private working area; never commit client screenshots, keys or confidential data to BrainWhisk itself.
+
+### 3. Human and architecture gates
+
+After Picasso's critique and visual QA, show the operator two or three actual meaningful alternatives, recommend one and obtain their explicit selection. Design-only may finish here. Do not start production development before approval.
+
+```bash
+python3 "$BW/tools/runner.py" --project "$PROJECT" approve-design RUN_ID --confirm "Operator selected direction B after reviewing mobile and desktop prototypes"
+```
+
+Only record confirmation if it actually occurred. When the MacGyver target stage is ready, confirm WordPress, WooCommerce, Payload, React/Next or other custom stack from the operator or unambiguous existing project evidence.
+
+```bash
+python3 "$BW/tools/runner.py" --project "$PROJECT" confirm-stack RUN_ID payload --confirm "Operator selected Payload CMS"
+```
+
+This expands the deferred development route with the selected stack, preserving completed research/design. Prepare MacGyver only after target confirmation. A development-only run may use the operator's approved design, an established UI or nonvisual requirements; do not force a new art direction.
+
+### 4. Native parallel execution
+
+When the host exposes subagents, **delegate** independent work on substantial tasks; do not emulate agents by blindly launching additional billable CLI sessions. In discovery run customer, competitor and unrelated-reference investigations concurrently when independent. In Picasso assign distinct research questions, not isolated full-site designs that will become a collage. In Inspector run the read-only functional/accessibility/performance/security audits against the same frozen build revision after the baseline; the final stage joins them all. The main agent synthesizes results and owns all production writes. Assign each subagent a narrow question, the minimum necessary context, explicit no-write scope and concrete output. Never send secrets or another client's artifacts. If host lacks delegation, follow the same stages sequentially.
+
+Use native subagent calls to create tasks and record actual agent ID/name if available. Track them inside the parent stage with `delegate`, then `collect` on the real result; no fabricated IDs.
+
+```bash
+python3 "$BW/tools/runner.py" --project "$PROJECT" delegate RUN_ID picasso.references cross-industry --owner ACTUAL_AGENT_ID --scope "Read-only visual research outside the industry; return source evidence"
+python3 "$BW/tools/runner.py" --project "$PROJECT" collect RUN_ID cross-industry --outcome verified --artifact /private/evidence.md --details "Reviewed actual source findings"
+```
+
+The manager limits active leases/subtasks and prohibits concurrent write stages. Do not let subagents modify the same files or the shared build. Close all delegated tasks before closing the stage. Subagents increase token usage; default maximum is three concurrent workers including parent stage leases. Respect lower host limits. A failed subtask does not excuse a required gate: rerun it once or use a documented substitute.
+
+### 5. Resume, retry, and stop
+
+- `status RUN_ID` identifies ready/blocked stages; `ledger RUN_ID` returns the full run including immutable evidence paths and dependency snapshots.
+- After actual work interruption, first confirm the old worker/subagent has stopped; collect/cancel active subtask records, then `recover RUN_ID STAGE --reason "confirmed stopped"`. This fails the stale lease rather than guessing it passed.
+- `retry RUN_ID STAGE --reason ...` invalidates that stage and dependent work/approvals. Verified unaffected branches remain. Respect retry cap; if a post-design change affects the selected direction, obtain renewed approval.
+- `extend RUN_ID --seconds 1800 --confirm ...` only with actual operator agreement. Default active worker budget is 7200 seconds, excluding idle gaps and approval wait; parallel worker time can accumulate faster than elapsed wall time. Tokens/cost require actual host telemetry; never fabricate them.
+- `cancel RUN_ID --reason ...` after closing or recovering active work. Never start new actions after cancellation.
+
+If the dependency manifest changes during a run, the current runner refuses new mutations except cancellation. Continue from the reviewed checkout revision or explicitly start a new run reusing verified artifacts, not by mixing incompatible versions.
+
+## Provider setup and continuous version checks
+
+See [INTEGRATIONS.md](INTEGRATIONS.md). Every relevant Director checks its provider versions rather than waiting for old installations to become stale. Approved package versions remain pinned locally. Changed contents stage for review and may be activated only after specific approval. Errors and missing providers do not get silently skipped. Native MCP availability and Impeccable Live must be verified inside the real host, regardless of package approval.
+
+## Research and creative feedback
+
+See [RESEARCH.md](RESEARCH.md). Sherlock and Picasso generate search queries from the brief each time, use real host search and rendered browser sources, evaluate direct competitors and unrelated sectors rather than one template library, collect observations and actual screenshots, then synthesize original brand-specific ideas. The research tool records evidence, source diversity, and operator feedback. Only explicit sanitized shared preferences may be reused across projects. The operator is technical: do enough creative work before presenting alternatives, not another questionnaire about fonts and colors.
+
+## Quality and evaluation
+
+Inspector must independently review actual builds. Use scope-appropriate checks, no fake score or test outcome. Record separate confirmed defects, design preferences and unknowns. Run deterministic tests after changes:
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 tools/benchmark.py --case hotel-design
+```
+
+The benchmark command defaults to a plan. Running `--execute --case hotel-design --confirm-usage` invokes two real Codex sessions in isolated fictional fixtures; this can count against usage. It is not automatically executed. Use comparable model, tools, budget and human visual scoring for both variants. An exit code is not an art-direction score. See evals/cases.json for cases and evals/scenarios.md for additional regression specifications.
+
+## Honest scope
+
+State machine, resolver, installers and evidence validators can be unit/integration tested deterministically. They cannot guarantee that a language model follows every instruction, that an external service is connected, or that a design is exceptional. Live benchmarks and runtime/provider setup are separate verification gates, not represented by fake passing results.

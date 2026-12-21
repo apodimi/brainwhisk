@@ -16,3 +16,7 @@ A director is drafted when its playbook and scenario coverage exist; integrated 
 
 ## Dependency contract
 Declare all third-party dependencies centrally in skills.json (upstream, identity, provider, prerequisites and stage/stack/feature constraints). Route via the bundled Librarian before execution and use its immutable approved versions. New or changed dependency content requires review and approval; unchanged approved content may advance. Add regression tests for a dependency feature or changed selection rule. No provider-specific installer, hook or MCP may be implicitly trusted. See DEPENDENCIES.md.
+
+## Change control and execution evidence
+
+For every new shared feature, describe the actual user problem, smallest viable change, affected stages, dependency and data/permission implications, acceptance criteria, regression case and rollback. Keep the registry and playbooks consistent. Do not introduce global abstractions for one client; preserve existing behavior and use the smallest applicable Director. For feature changes during an active run, invalidate only dependent stages and any affected approval; do not silently mix manifest versions. Each substantive stage uses the run ledger and captures verifiable evidence. Explicitly record limitations and never treat a command exit code or presence of a skill as proof of quality. Provider setup is separate from specialist approval. Feedback is project-local by default; only explicitly approved generalized signals may be shared.

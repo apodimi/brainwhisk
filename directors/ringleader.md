@@ -1,6 +1,8 @@
 # Ringleader — Orchestration Director
 
 ## Dependency-driven execution
+The [runbook](../RUNBOOK.md) is the authoritative execution contract. Start/resume a single runner ledger and use phase-specific preparation, leases, actual gate confirmations and evidence; the registry is the plan, not proof of completion.
+
 Before substantive work, run Librarian using the selected mode in [skills.json](../skills.json) and the [dependency guide](../DEPENDENCIES.md). Treat each stage as ready only when prerequisite output exists; use its approved run-lock entrypoints. Full mode is discovery → design → mandatory explicit design approval → confirmed target stack → development → Inspector. Explicit standalone modes stop at their named deliverable. A quick localized change skips unrelated stages. If a selected dependency is unavailable, use a documented substitute or declare the gate blocked; do not mark it passed. The same-version snapshot must be used throughout a stage. Record available tools, decisions and pending approvals. When scope changes, recompute only affected dependencies and invalidate affected outputs; preserve unaffected evidence. Do not activate production implementation while approval is pending. For new shared features use the change process in DEPENDENCIES.md, not an ad hoc global rule.
 
 ## Mission

@@ -45,6 +45,16 @@ class LibrarianTests(unittest.TestCase):
     def approve(self, c):
         return lib.select_revision(M,self.state,"frontend-design",c["commit"],c["sha256"])
 
+    def test_batch_is_atomic(self):
+        plan={"skills":["frontend-design","ui-ux-pro-max"]}
+        data=lib.prepare(M,plan,self.state,self.source)["dependencies"]
+        entries=[{"id":key,"commit":d["candidate"]["commit"],"sha256":d["candidate"]["sha256"]} for key,d in data.items()]
+        bad=copy.deepcopy(entries);bad[-1]["sha256"]="wrong"
+        with self.assertRaises(ValueError):lib.approve_batch(M,self.state,bad)
+        self.assertFalse((self.state/"skills.lock.json").exists())
+        self.assertEqual(len(lib.approve_batch(M,self.state,entries)),2)
+        self.assertEqual(len(lib.read_json(self.state/"skills.lock.json")["active"]),2)
+
     def test_validate_and_routing(self):
         lib.validate(M)
         design = lib.make_plan(M,"design","undecided","deep",[])

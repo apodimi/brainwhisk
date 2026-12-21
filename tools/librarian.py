@@ -87,7 +87,17 @@ def make_plan(m, mode, stack, depth, features):
                 continue
             entry = dict(step, director=director, id=f"{director}.{step['id']}")
             entry["after"] = [stages[-1]["id"]] if stages else []
-            # Only stage dependencies are ordered here. Within a stage, read resolved skills in order.
+            # Inspector audits read the same frozen build, and can run in parallel.
+            # The final gate joins every selected audit, including optional security.
+            if director == "inspector" and step["id"] not in ("baseline", "final"):
+                entry["after"] = ["inspector.baseline"]
+                entry["parallel_read"] = True
+            if director == "inspector" and step["id"] == "final":
+                entry["after"] = [s["id"] for s in stages if s["director"] == "inspector"]
+            if step["id"] == "approval" and director == "picasso":
+                entry["gate"] = "design"
+            if step["id"] == "target" and director == "macgyver":
+                entry["gate"] = "stack"
             entry["skills"] = resolve(m["skills"], step["skills"])
             stages.append(entry)
             ids.extend(entry["skills"])
@@ -305,11 +315,10 @@ def prepare(m, plan, state, source, offline=False):
     return report
 
 
-def select_revision(m, state, key, sha, expected_digest=None, rollback=False):
+def validate_selection(m, state, lock, key, sha, expected_digest=None, rollback=False):
+    demand(key in m["skills"], "Unknown skill")
     spec = m["skills"][key]
     demand(spec["kind"] == "git-skill", "External providers must use their own reviewed installer")
-    lock_path = state / "skills.lock.json"
-    lock = read_json(lock_path, {"active":{}, "reviewed":{}})
     actual = valid_bundle(spec, bundle_path(state, key, sha))
     record = {"repo":spec["repo"], "path":spec["path"], "commit":sha, "sha256":actual}
     history = lock["reviewed"].setdefault(key, {})
@@ -324,8 +333,34 @@ def select_revision(m, state, key, sha, expected_digest=None, rollback=False):
         demand(candidate.get("commit") == sha and candidate.get("sha256") == actual, "Prepare and review this exact candidate first")
         history[sha] = record
     lock["active"][key] = record
+    return record
+
+
+def select_revision(m, state, key, sha, expected_digest=None, rollback=False):
+    lock_path = state / "skills.lock.json"
+    lock = read_json(lock_path, {"active":{}, "reviewed":{}})
+    record = validate_selection(m,state,lock,key,sha,expected_digest,rollback)
     atomic_json(lock_path, lock)
     return record
+
+
+def approve_batch(m,state,entries):
+    """Approve an explicitly listed set of reviewed candidates atomically."""
+    demand(isinstance(entries,list) and 0<len(entries)<=len(m["skills"]), "Expected a nonempty JSON array of reviewed entries")
+    lock_path=state/"skills.lock.json"
+    lock=read_json(lock_path,{"active":{},"reviewed":{}})
+    records={}
+    for entry in entries:
+        demand(isinstance(entry,dict) and set(entry)=={"id","commit","sha256"} and all(isinstance(v,str) for v in entry.values()), "Each entry requires id, commit, sha256")
+        key=entry["id"]
+        demand(key not in records,"Duplicate reviewed entry")
+        records[key]=validate_selection(m,state,lock,key,entry["commit"],entry["sha256"])
+    atomic_json(lock_path,lock)
+    return records
+
+
+def project_state(project):
+    return Path.home() / ".cache" / "brainwhisk" / hashlib.sha256(str(Path(project).resolve()).encode()).hexdigest()[:24]
 
 
 def main():
@@ -349,9 +384,12 @@ def main():
         if command == "approve":
             p.add_argument("--sha256", required=True, help="Hash of the exact manually reviewed bundle")
             p.add_argument("--reviewed", required=True, action="store_true", help="Assert license, contents, scripts and compatibility were actually reviewed")
+    p = sub.add_parser("approve-batch")
+    p.add_argument("--file",type=Path,required=True,help="Explicitly authorized JSON array of id, commit, sha256")
+    p.add_argument("--reviewed",action="store_true",required=True)
     sub.add_parser("status")
     args = parser.parse_args()
-    state = Path.home() / ".cache" / "brainwhisk" / hashlib.sha256(str(args.project.resolve()).encode()).hexdigest()[:24]
+    state = project_state(args.project)
     try:
         if args.command == "plan":
             output = make_plan(m,args.mode,args.stack,args.depth,args.feature)
@@ -366,6 +404,8 @@ def main():
                         output = prepare(m, make_plan(m,args.mode,args.stack,args.depth,args.feature),state,source,args.offline)
                     finally:
                         source.close()
+                elif args.command == "approve-batch":
+                    output = approve_batch(m,state,read_json(args.file))
                 else:
                     output = select_revision(m,state,args.id,args.commit,getattr(args,"sha256",None),args.command=="rollback")
         print(json.dumps(output,indent=2))

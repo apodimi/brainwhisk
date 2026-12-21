@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "providers": {
+    "playwright-mcp": {"kind":"npm","package":"@playwright/mcp","bin":"playwright-mcp","role":"visual research, responsive browser evidence and functional flows","activation":"mcp","docs":"https://github.com/microsoft/playwright-mcp","conditions":["browser unavailable or insufficient"],"mcp_args":["--isolated"]},
+    "chrome-devtools": {"kind":"npm","package":"chrome-devtools-mcp","bin":"chrome-devtools-mcp","role":"browser evidence, performance traces and debugging","activation":"mcp","docs":"https://github.com/ChromeDevTools/chrome-devtools-mcp","conditions":["measured performance or browser debugging"],"mcp_args":["--isolated"]},
+    "impeccable": {"kind":"npm","package":"impeccable","bin":"impeccable","role":"design critique, detector, live design iterations","activation":"impeccable","docs":"https://impeccable.style/docs","conditions":["Picasso design or polish"]},
+    "21st": {"kind":"npm","package":"@21st-dev/cli","bin":"21st","role":"optional component discovery and preview; not the source of art direction","activation":"manual","docs":"https://github.com/21st-dev/skill","conditions":["component search selected; verify account and data transfer"]},
+    "codex-security": {"kind":"npm","package":"@openai/codex-security","bin":"cs","role":"optional independent security scan","activation":"manual","docs":"https://github.com/openai/codex-security","conditions":["explicit security-scan feature and approved costs/authentication"]},
+    "taste": {"kind":"manual","repo":"Leonxlnx/taste-skill","role":"art direction and design generation","docs":"https://github.com/Leonxlnx/taste-skill","setup":"Obtain the exact released design-taste-frontend bundle and upstream checksum; verify the checksum and review the full kit and licenses. Load its SKILL.md and resources. Use upstream packaging only after reviewing scripts at the chosen commit."},
+    "woocommerce": {"kind":"manual","repo":"woocommerce/agent-skills","role":"WooCommerce extension-specific architecture and testing","docs":"https://github.com/woocommerce/agent-skills","setup":"Review the selected upstream commit and shared scripts. Build the appropriate skill pack according to the README then install only the required WooCommerce skill. Verify the actual installed entrypoint."},
+    "seo-data": {"kind":"manual","role":"measured keyword volume, competition, Search Console, rankings and backlinks","docs":"https://developers.google.com/webmaster-tools","setup":"Use authorized Search Console, approved SEO APIs or connected provider tools. Record actual metrics and source dates. No credentials in BrainWhisk; unknown metrics stay unknown."}
+  }
+}

@@ -1,5 +1,7 @@
 # Dependencies and updates
 
+For normal project runs, [RUNBOOK.md](RUNBOOK.md) is authoritative: `runner.py prepare` calls this resolver and freezes the phase snapshot. The standalone Librarian commands below are also available for explicit maintenance, review, approval and rollback. See [INTEGRATIONS.md](INTEGRATIONS.md) for separate provider versions and activation.
+
 **Single source of truth:** [skills.json](skills.json). Do not duplicate provider URLs or dependency graphs inside playbooks. Every entry identifies the upstream repository, exact skill directory and frontmatter name (where applicable), provider kind, and prerequisites. The workflow map declares ordered stages, their inputs by predecessor, outputs and feature/stack conditions. The registry is a curated starting point, not a claim that every provider was tested in each host.
 
 ## Start a project or a standalone Director
@@ -52,6 +54,8 @@ python3 tools/librarian.py --project /path/to/project approve frontend-design CO
 # Restore a previously approved intact version:
 python3 tools/librarian.py --project /path/to/project rollback frontend-design PREVIOUS_COMMIT
 ```
+
+For many candidates in one phase, present one consolidated review with every exact commit and hash. On actual operator approval, write only the authorized entries as a JSON array with keys `id`, `commit`, `sha256`, and run `python3 tools/librarian.py --project /path/to/project approve-batch --file reviewed.json --reviewed`. The update is all-or-nothing; one invalid candidate prevents every approval. Never auto-generate authorization from an unreviewed prepare report.
 
 Then run prepare again and use its new run lock. Do not discard an old approved bundle while it may be in use. If a cache fails integrity validation, inspect and remove only the corrupted snapshot when safe, then prepare again. Never work around a TLS, permissions or authentication failure by weakening transport/security settings. In offline mode, only previously approved and unchanged-on-disk cache content may be used:
 

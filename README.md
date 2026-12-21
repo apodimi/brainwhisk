@@ -58,28 +58,47 @@ BrainWhisk aims to make research, creative synthesis and verification deliberate
 | 📚 **Librarian** | Skill and tool discovery | Capability inventory, compatibility and license notes |
 | ⏱️ **Timekeeper** | Cost, time and iteration control | Budget decisions and stopping criteria |
 
-These characters currently describe responsibilities inside a single skill. They are not seven installed autonomous agents. Where the host supports delegation, independent work may be delegated; otherwise the same responsibilities are performed sequentially.
+These characters are independently invocable Director skills sharing the BrainWhisk workflow. They are not seven permanently running autonomous agents. Where the host supports delegation, independent work may be delegated; otherwise the same responsibilities are performed sequentially.
 
 ## Architecture
 
+The full project workflow, from research to verified delivery. Each Director can also run independently.
+
 ```mermaid
 flowchart TD
-    U[Operator brief] --> R[Ringleader]
-    R --> L[Librarian: capability discovery]
-    R --> S[Sherlock: research]
-    L --> P[Picasso: creative direction]
-    S --> P
-    P --> A[Explicit design approval]
-    A --> M[MacGyver: implementation]
-    M --> I[Inspector: review]
-    I -->|Material defects| M
-    I -->|Direction needs revision| P
-    I -->|Acceptance criteria met| D[Delivery and evidence]
-    T[Timekeeper] -. budgets .-> R
-    T -. iteration limits .-> I
+    R["🧠 <b>Ringleader</b><br/>Master Orchestrator"]
+    S["🔎 <b>Sherlock — Research Director</b><br/>Market · Competitors · SEO · Strategy"]
+    P["🎨 <b>Picasso — Design Director</b><br/>Deep research · Art direction · Prototypes · Critique"]
+    A["✓ <b>Human design approval</b>"]
+    M["🛠️ <b>MacGyver — Engineering Director</b><br/>Architecture · Development · Clean code<br/><br/>WordPress · WooCommerce · Payload · React · Custom"]
+    I["🕵️ <b>Inspector — Quality Director</b><br/>Security · SEO · Accessibility · Testing · Performance"]
+
+    R --> S --> P --> A --> M --> I
+
+    subgraph SUPPORT["Shared Directors — available throughout the workflow"]
+        direction LR
+        L["📚 <b>Librarian</b><br/>Dependencies &amp; updates"]
+        T["⏱️ <b>Timekeeper</b><br/>Budgets &amp; checkpoints"]
+        L ~~~ T
+    end
+
+    I ~~~ SUPPORT
+
+    classDef orchestrator fill:#302851,stroke:#594A86,color:#FFFFFF,stroke-width:2px;
+    classDef director fill:#F7F5FC,stroke:#B8ACD4,color:#28223D,stroke-width:1px;
+    classDef approval fill:#E8F7ED,stroke:#64A77C,color:#185A32,stroke-width:1.5px;
+    classDef shared fill:#F0EDF7,stroke:#B8ACD4,color:#302851,stroke-width:1px;
+    class R orchestrator;
+    class S,P,M,I director;
+    class A approval;
+    class L,T shared;
+    style SUPPORT fill:none,stroke:#9D91B6,stroke-dasharray:4 4
+    linkStyle 0,1,2,3,4 stroke:#9185A8,stroke-width:1.5px;
 ```
 
-The diagram represents the intended logical workflow, not a running multi-agent service. The host agent supplies execution, filesystem access, tools and permissions.
+**Librarian** and **Timekeeper** support every stage, not just the end of the pipeline. MacGyver starts production implementation only after the required design approval and target-stack confirmation. Inspector can send material defects back to the appropriate Director for correction.
+
+This diagram represents the logical workflow, not a running multi-agent service. The host agent supplies execution, filesystem access, tools and permissions.
 
 ## How a project flows
 

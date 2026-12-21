@@ -2,7 +2,24 @@
 
 ## Installation
 
-The repository is the shared source of truth; the supported local installer creates a Codex user- or repo-scoped skill plus separate entrypoints pointing to the same checkout. No third-party code, hooks, MCP configuration, or model calls are installed by this step.
+The recommended installation uses the [Skills CLI](https://github.com/vercel-labs/skills) and its ordinary catalog discovery. From any directory, install all eight entrypoints globally:
+
+```bash
+npx skills add apodimi/brainwhisk --global --agent codex --skill '*'
+```
+
+For a project install, run from that project with `--project` instead of `--global`. To install just a Director, select the core plus the Director (for example `--skill brainwhisk brainwhisk-picasso`). Every Director wrapper resolves the sibling core from the same scope; the shared registries, tools and playbooks are not duplicated across eight skills. If the core is missing, stop and ask to install it, not to fetch untrusted code automatically.
+
+Codex discovers skills under `~/.agents/skills` or `<project>/.agents/skills`. Invoke explicitly using the skill picker or `$brainwhisk`, `$brainwhisk-picasso`, `$brainwhisk-sherlock`, `$brainwhisk-macgyver`, `$brainwhisk-inspector`, `$brainwhisk-librarian`, `$brainwhisk-timekeeper`, or `$brainwhisk-ringleader`.
+
+```bash
+npx skills update --global --source apodimi/brainwhisk
+npx skills remove apodimi/brainwhisk --global --agent codex
+```
+
+The CLI updates the catalog itself; Librarian checks and prepares third-party dependencies on demand. No provider, external installer, hooks, MCP configuration or model calls are activated merely by installing the catalog.
+
+The optional Git/Python installer is still available from a repository checkout:
 
 ```bash
 git clone https://github.com/apodimi/brainwhisk.git
@@ -11,7 +28,9 @@ python3 tools/install.py --scope user --dry-run
 python3 tools/install.py --scope user
 ```
 
-Codex discovers skills under `~/.agents/skills` or `<project>/.agents/skills`. Invoke explicitly using the skill picker or `$brainwhisk`, `$brainwhisk-picasso`, `$brainwhisk-sherlock`, `$brainwhisk-macgyver`, `$brainwhisk-inspector`, `$brainwhisk-librarian`, `$brainwhisk-timekeeper`, or `$brainwhisk-ringleader`. Use `--scope project --project /absolute/project` for one project; `--director picasso` installs only the selected entrypoint plus the shared BrainWhisk package. Do not mix repo and user installs of the same name. The installer will not overwrite existing unmanaged skills or modified wrapper files. Update the reviewed checkout via Git, then rerun the installer when necessary. Use `--remove` to remove owned entries only. This local installer targets macOS/Linux Codex; other agent runtimes must verify their native installation mechanism.
+Use `--scope project --project /absolute/project` for one project; `--director picasso` installs the selected entrypoint plus core. Do not mix repo and user installs of the same name or mix CLI and checkout installers. The checkout installer refuses unmanaged or modified skills. Earlier checkout-based installs can be removed with `python3 tools/install.py --scope user --remove` from the updated checkout before switching to the CLI. This only removes verified managed entries. No dependency cache is deleted.
+
+In commands below `BW` means the actual **core skill directory** (installed `brainwhisk/`, or the checkout's `skills/brainwhisk/`), not necessarily the Git repository root. Actual host support must be verified.
 
 Official Codex documentation: https://developers.openai.com/codex/skills and https://developers.openai.com/codex/subagents.
 
@@ -19,7 +38,7 @@ Official Codex documentation: https://developers.openai.com/codex/skills and htt
 
 **Do not ask the operator to run every command. The active BrainWhisk agent runs the commands below when its permissions permit.** The operator supplies a brief, reviews only consequential choices/unsafe dependency changes, and confirms production direction. The executable manager is a deterministic state ledger, not replacement for the host's own tools or agent runtime. It does not spontaneously execute model calls in the background.
 
-Use absolute paths to the installed package's scripts and the actual project. In examples `BW` is the BrainWhisk checkout and `PROJECT` is the target repository. Use normal shell path quoting.
+Use absolute paths to the installed core package's scripts and the actual project. In examples `BW` is the core skill directory and `PROJECT` is the target repository. Use normal shell path quoting.
 
 ```bash
 python3 "$BW/tools/runner.py" --project "$PROJECT" start --mode design --depth deep

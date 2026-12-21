@@ -45,7 +45,7 @@ BrainWhisk aims to make research, creative synthesis and verification deliberate
 | --- | --- |
 | Codex or a compatible coding agent with Agent Skills and shell access | Loads the skill instructions and executes selected workflows |
 | Git, Python 3.10+ on macOS/Linux | Retrieves reviewed skill bundles and runs the lightweight built-in checks |
-| Node.js/npm (Node 22+ for deep design) | Standard Skills CLI installation, Taste scripts and Impeccable native runtime |
+| Node.js/npm (Node 22.20+ for current Skills CLI) | Standard Skills CLI installation, Taste scripts and Impeccable native runtime |
 | Browser with real navigation/screenshots and an accessible local preview | Required for Picasso visual research, browser QA and native Live; not required for purely textual tasks |
 | Target-specific development toolchain, only for implementation | Actual PHP/WordPress/WooCommerce, Payload/React/Node or custom project runtime, build and test commands as applicable; design-only does not install every stack |
 | Authorized project filesystem access | Private project-local evidence and run state; no need to make the global dependency store writable to the agent |
@@ -53,7 +53,7 @@ BrainWhisk aims to make research, creative synthesis and verification deliberate
 
 #### Specialist skill prerequisites
 
-Install BrainWhisk itself first (step 2), then prepare the **selected route** (step 3). The registry determines the exact upstream identities, transitive order and feature/stack conditions. This table describes the default deep routes; entries are BrainWhisk registry IDs linked to their actual public upstream projects. They are not commands to manually install every skill through skills.sh, and they are not claims of installed dependencies.
+Install BrainWhisk itself first (step 2), then optionally install the standard specialist catalog (step 3) and verify the **selected route** (step 4). The registry determines the exact upstream identities, transitive order and feature/stack conditions. This table describes the default deep routes; entries are BrainWhisk registry IDs linked to their actual public upstream projects. They are not commands to manually install every skill through skills.sh, and they are not claims of installed dependencies.
 
 <details>
 <summary>View all specialist prerequisites by Director, stack and feature</summary>
@@ -114,7 +114,31 @@ npx skills add apodimi/brainwhisk --global --agent codex --skill brainwhisk brai
 
 For a project-only installation, run from the project directory and use `--project` instead of `--global`. Keep the core and chosen Director in the same scope. The optional Git checkout installer still works; see [maintenance and alternate installations](skills/brainwhisk/DEPENDENCIES.md#optional-maintenance-and-installation-methods).
 
-### 3. Prepare the specialist prerequisites
+### 3. Install specialist skills with the standard Skills CLI (optional global catalog)
+
+Want all the specialist skills available as normal Codex skills? The generated [install-dependencies.sh](skills/brainwhisk/install-dependencies.sh) is the complete, inspectable list of standard Skills CLI commands. It groups **40 Git-based skills across 12 curated repositories** and selects their exact upstream names — no search-result guessing, wildcard installs, bespoke package manager or launcher. Run from a normal terminal after installing BrainWhisk:
+
+```bash
+bash ~/.agents/skills/brainwhisk/install-dependencies.sh
+```
+
+Add `--yes` for non-interactive CLI confirmation, or `--project` for project-only installation. The script retains the Skills CLI security audit. It stops on a failed command; inspect the error before retrying. Use the actual installed core path if different. Check the installed catalog with `npx skills list --global` (or `--project`). The script is regenerated and checked against `skills.json` in CI.
+
+If you prefer the `find-skills` skill, invoke it in your coding agent and give it this instruction:
+
+```text
+$find-skills Install the BrainWhisk specialist skills using the exact repositories
+and skill names in ~/.agents/skills/brainwhisk/install-dependencies.sh.
+Use the standard Skills CLI globally for Codex. Do not substitute similarly
+named skills. Report missing skills and native provider requirements explicitly.
+```
+
+Find Skills is optional: install it from its [official source](https://skills.sh/vercel-labs/skills/find-skills) if you do not already have it. The script is the direct, deterministic equivalent of asking Find Skills to install the known catalog. Updating standard CLI installs is done with `npx skills update --global` (updates all globally installed skills; use `--source owner/repo` when targeting one repository).
+
+**Native exceptions:** Impeccable (including Live), WooCommerce generated packs and Codex Security have provider-specific setup, documented in [dependencies](skills/brainwhisk/DEPENDENCIES.md) and [integrations](skills/brainwhisk/INTEGRATIONS.md). A normal SKILL.md installation does not prove that these runtimes are installed or operational. Only set up native providers when selected and authorized.
+
+### 4. Verify prerequisites for BrainWhisk workflows
+
 
 If the selected dependencies are already reviewed and current, skip this step. Otherwise, from the **normal terminal** in the project directory:
 
@@ -131,13 +155,13 @@ For a local catalog installation, set `BW="$PWD/.agents/skills/brainwhisk"`. Thi
 python3 "$BW/tools/librarian.py" --project "$PWD" approve-batch --file reviewed.json --reviewed
 ```
 
-There is no need to reapprove identical, intact public skill bytes. Do not separately install every Git skill in the agent picker: BrainWhisk reads its approved immutable `SKILL.md` and relative resources. Other native skills already installed under the same name are not automatic proof of the approved revision.
+There is no need to reapprove identical, intact public skill bytes. The standard Skills CLI catalog in step 3 is optional for BrainWhisk itself and useful for independent use of each specialist. It does **not** replace the exact-version review and immutable run lock in this step: BrainWhisk still uses its reviewed snapshot rather than treating an installed skill name as proof of approval. Skip step 3 if you only want BrainWhisk-managed dependencies, to avoid duplicate downloads.
 
 **For Picasso:** Host preparation stages the exact Impeccable npm package. Follow the [native prerequisite installation and registration](skills/brainwhisk/DEPENDENCIES.md#native-impeccable-prerequisite) after reviewing and authorizing the package. Verify the actual installed version/skill and later the real Live session. Register an already verified current installation rather than reinstalling unnecessarily. Taste 2.6 is automatically staged with its required resources; no separate Taste installer is necessary for the compact workflow.
 
 Run preparation again only when a dependency is missing, a new route/feature is selected, or the upstream check expires (24 hours). Use `--refresh` on prepare for an immediate check. Missing or changed mandatory dependencies cannot be silently replaced or falsely approved.
 
-### 4. Use the skill directly
+### 5. Use the skill directly
 
 Open Codex in your project and simply invoke the skill. No custom command to start a BrainWhisk process:
 

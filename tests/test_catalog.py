@@ -86,6 +86,39 @@ class CatalogTests(unittest.TestCase):
         self.assertIn("## Native Impeccable prerequisite",docs)
         self.assertIn("## Optional maintenance and installation methods",docs)
 
+    def test_standard_dependency_installer_calls_exact_catalog(self):
+        import json
+        registry=json.loads((CORE/"skills.json").read_text())["skills"]
+        expected={(v["repo"],v["name"]) for v in registry.values() if v["kind"]=="git-skill"}
+        script=CORE/"install-dependencies.sh"
+        with tempfile.TemporaryDirectory() as d:
+            base=Path(d)
+            log=base/"calls"
+            mock=base/"npx"
+            mock.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "$MOCK_LOG"\nif [ "${FAIL_REPO:-}" = "$3" ]; then exit 7; fi\n')
+            mock.chmod(0o755)
+            env=dict(os.environ,PATH=str(base)+os.pathsep+os.environ.get("PATH",""),MOCK_LOG=str(log))
+            for opts,scope,yes in [([],"--global",False),(["--project","--yes"],"--project",True)]:
+                log.write_text("")
+                result=subprocess.run(["bash",str(script),*opts],env=env,capture_output=True,text=True)
+                self.assertEqual(result.returncode,0,result.stderr)
+                calls=[line.split() for line in log.read_text().splitlines()]
+                self.assertEqual(len(calls),len({r for r,n in expected}))
+                actual=set()
+                for argv in calls:
+                    self.assertEqual(argv[:2],["skills","add"])
+                    self.assertIn(scope,argv)
+                    self.assertIn("--audit",argv)
+                    self.assertNotIn("--bypass-audit",argv)
+                    self.assertEqual("--yes" in argv,yes)
+                    names=argv[argv.index("--skill")+1:]
+                    actual.update((argv[2],name) for name in names if name!="--yes")
+                self.assertEqual(actual,expected)
+            log.write_text("")
+            result=subprocess.run(["bash",str(script)],env=dict(env,FAIL_REPO="anthropics/skills"),capture_output=True,text=True)
+            self.assertEqual(result.returncode,7)
+            self.assertEqual(len(log.read_text().splitlines()),1)
+
     def test_legacy_checkout_removal_preserves_other_skills(self):
         with tempfile.TemporaryDirectory() as d:
             base = Path(d)

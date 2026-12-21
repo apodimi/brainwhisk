@@ -4,6 +4,10 @@ For normal project runs, [RUNBOOK.md](RUNBOOK.md) is authoritative: `runner.py p
 
 **Single source of truth:** [skills.json](skills.json). Do not duplicate provider URLs or dependency graphs inside playbooks. Every entry identifies the upstream repository, exact skill directory and frontmatter name (where applicable), provider kind, and prerequisites. The workflow map declares ordered stages, their inputs by predecessor, outputs and feature/stack conditions. The registry is a curated starting point, not a claim that every provider was tested in each host.
 
+## Standard specialist skill installation
+
+For users who want the whole catalog available as ordinary agent skills, [install-dependencies.sh](install-dependencies.sh) is generated directly from the registry. Run it explicitly in the normal terminal from the installed core directory, or ask the optional Find Skills skill to use its exact repository/name groups. It installs the 40 Git skills to the standard global Codex scope by default; `--project` and `--yes` are opt-in. The three external providers are documented separately: do not equate installing a Markdown entrypoint with native runtime verification. This optional catalog is useful outside BrainWhisk; it does not bypass the existing hash/provenance checks, replace approved snapshots, or automatically confer trust. If you only need selected dependencies inside BrainWhisk, skip the full catalog install and use the selected-route preparation below. The runner never invokes the installation script.
+
 ## Start a project or a standalone Director
 
 Run these commands from the BrainWhisk skill directory, or use its absolute path to the script. Set `--project` to the actual client's project directory, not the skill directory. Python 3.10+ and Git on macOS/Linux are sufficient for the resolver; actual specialist skills may require other tools.

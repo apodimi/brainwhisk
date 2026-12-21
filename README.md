@@ -139,7 +139,7 @@ git clone https://github.com/apodimi/brainwhisk.git
 cd brainwhisk
 ```
 
-The entry point is [skills/brainwhisk/SKILL.md](skills/brainwhisk/SKILL.md).
+The entry point is [SKILL.md](SKILL.md).
 
 Load that file through your agent's supported skill mechanism, or explicitly ask the agent to read and follow it. No package installation, standalone CLI or API key is required by the Markdown skill itself. External tools may have their own requirements.
 
@@ -170,24 +170,20 @@ Current tracked project files:
 ```text
 brainwhisk/
 ├── README.md
-└── skills/
-    └── brainwhisk/
-        └── SKILL.md
+├── SKILL.md
+└── directors/
+    └── ringleader.md
 ```
 
 Proposed evolution, not yet implemented:
 
 ```text
-skills/brainwhisk/
+brainwhisk/
 ├── SKILL.md
-├── references/
-│   ├── directors/
-│   ├── workflows/
-│   └── quality-gates/
-└── assets/
-    └── templates/
-evals/
-docs/
+├── directors/
+├── workflows/
+├── templates/
+└── evals/
 ```
 
 Keep the entry skill concise. Load detailed role instructions and templates only when needed, reducing context consumption and duplicated rules.

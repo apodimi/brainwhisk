@@ -449,18 +449,130 @@ def approve_batch(m,state,entries):
 
 
 def shared_state():
-    # Only public dependency bytes and exact review decisions; never project artifacts.
+    # Keep the existing location to retain all previously reviewed bundles.
     return Path.home()/".cache"/"brainwhisk"/"public-dependencies-v1"
 
 
+def legacy_project_state(project):
+    return Path.home()/".cache"/"brainwhisk"/hashlib.sha256(str(Path(project).resolve()).encode()).hexdigest()[:24]
+
+
+def workspace_root(project):
+    return Path(project).resolve()/".brainwhisk-runtime"
+
+
 def project_state(project):
-    return Path.home() / ".cache" / "brainwhisk" / hashlib.sha256(str(Path(project).resolve()).encode()).hexdigest()[:24]
+    return workspace_root(project)/"state"
+
+
+def local_dependency_state(project):
+    return workspace_root(project)/"dependencies"
+
+
+def private_dir(path, *, create=False):
+    """Reject symlinks, tracked-looking/public directories and unsafe permissions."""
+    path=Path(path)
+    if create:
+        path.mkdir(mode=0o700,exist_ok=True)
+    demand(path.is_dir() and not path.is_symlink(),"Expected a real private state directory: "+str(path))
+    st=path.stat()
+    demand(st.st_uid==os.geteuid() and not (st.st_mode & 0o077),
+           "Unsafe workspace state directory (must be owned by user, mode 0700): "+str(path))
+    return path
+
+
+def ensure_workspace(project):
+    project=Path(project).resolve()
+    demand(project.is_dir(),"Project directory does not exist")
+    root=private_dir(workspace_root(project),create=True)
+    ignore=root/".gitignore"
+    if not ignore.exists() and not ignore.is_symlink():
+        with ignore.open("x") as f:f.write("*\n")
+    demand(not ignore.is_symlink() and ignore.is_file() and ignore.read_text()=="*\n",
+           "Unexpected .brainwhisk-runtime/.gitignore; inspect workspace state before use")
+    return root
+
+
+def open_project_state(project, *, legacy=False):
+    if legacy:return legacy_project_state(project)
+    ensure_workspace(project)
+    return private_dir(project_state(project),create=True)
+
+
+def dependency_state(project, scope="auto", *, create=False):
+    demand(scope in ("auto","global","project","legacy"),"Invalid dependency scope")
+    local=local_dependency_state(project)
+    if scope=="auto":
+        # Explicit project setup is sticky. Do not select an arbitrary directory from a repo.
+        scope="project" if local.exists() or local.is_symlink() else "global"
+    if scope=="global":return shared_state(),scope
+    if scope=="legacy":return legacy_project_state(project),scope
+    if create:ensure_workspace(project)
+    else:private_dir(workspace_root(project))
+    return private_dir(local,create=create),scope
+
+
+def readable_store(state):
+    if not state.exists():
+        demand(not state.is_symlink(),"Symlink in dependency store")
+        return False
+    demand(state.is_dir() and not state.is_symlink(),"Invalid dependency store")
+    st=state.stat()
+    demand(st.st_uid==os.geteuid() and not(st.st_mode&0o022),"Unsafe dependency store ownership or permissions")
+    for marker in ("skills.lock.json","heads.json","native-user.json","providers.lock.json","provider-versions.json"):
+        demand(not (state/marker).is_symlink(),"Symlink in dependency metadata")
+    return True
+
+
+def cached_prepare(m,plan,state,offline=False):
+    """Read-only runtime resolution. No network, locks, staging, or global writes."""
+    exists=readable_store(state)
+    lock=read_json(state/"skills.lock.json",{"active":{},"reviewed":{}}) if exists else {"active":{},"reviewed":{}}
+    heads=read_json(state/"heads.json",{}) if exists else {}
+    versions=read_json(state/"provider-versions.json",{}) if exists else {}
+    results={}
+    for key in plan["skills"]:
+        spec=m["skills"][key]
+        current=heads.get(spec["repo"],{})
+        checked=current.get("checked_at",0)
+        sha=current.get("commit","")
+        recent=isinstance(checked,(float,int)) and 0<=time.time()-checked<FRESH_SECONDS and isinstance(sha,str) and SHA.fullmatch(sha)
+        proof={"upstream_commit":sha,"checked_at":checked,"head_check":"recent"} if recent and not offline else {}
+        if spec["kind"]=="external":
+            rec={"status":"external-setup","repo":spec["repo"],"setup":spec["setup"],
+                 "url":spec["url"],"name":spec.get("name"),**proof}
+            if not proof:rec["check_error"]="UPSTREAM_CHECK_REQUIRED"
+            package={"impeccable":"impeccable","codex-security":"@openai/codex-security"}.get(key)
+            latest=versions.get(package,{}).get("version")
+            if isinstance(latest,str) and latest:rec["required_native_version"]=latest
+        else:
+            old=approved(state,key,spec,lock) if exists else None
+            rec={"status":"unavailable-offline" if offline else "setup-required",**proof}
+            if old:
+                rec["approved"]=old
+                rec["status"]="approved-offline" if offline else "approved-stale"
+                if proof and old["commit"]==sha:rec["status"]="approved-recent"
+            if proof and (not old or old["commit"]!=sha):
+                try:
+                    path=bundle_path(state,key,sha)
+                    if path.exists():
+                        fingerprint=valid_bundle(spec,path)
+                        staged=read_json(state/"staged"/key/(sha+".json"),{})
+                        demand(staged=={"repo":spec["repo"],"path":spec["path"],"sha256":fingerprint},"Staged cache integrity/provenance mismatch")
+                        rec.update(status="update-pending-review" if old else "pending-review",
+                                   candidate={"commit":sha,"sha256":fingerprint,"path":str(path)})
+                except (OSError,ValueError) as e:
+                    rec["error"]=error_code(e)
+            if not proof and not offline:rec["check_error"]="UPSTREAM_CHECK_REQUIRED"
+        results[key]=rec
+    return {"plan":plan,"dependencies":results,"offline":offline,"store":str(state),"read_only":True}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, default=Path.cwd(), help="Target project; private execution state is isolated per resolved path")
-    parser.add_argument("--project-only", action="store_true", help="Use legacy isolated dependency cache instead of the shared public cache")
+    parser.add_argument("--project-only", action="store_true", help="Use legacy isolated home cache")
+    parser.add_argument("--scope",choices=("auto","global","project","legacy"),default="auto",help="Dependency store (host-side maintenance)")
     sub = parser.add_subparsers(dest="command", required=True)
     m = read_json(ROOT / "skills.json")
     validate(m)
@@ -485,22 +597,25 @@ def main():
     p.add_argument("--reviewed",action="store_true",required=True)
     sub.add_parser("status")
     args = parser.parse_args()
-    state = project_state(args.project) if args.project_only else shared_state()
     try:
         if args.command == "plan":
             output = make_plan(m,args.mode,args.stack,args.depth,args.feature)
         elif args.command == "status":
-            output = {"state":str(state),"lock":read_json(state/"skills.lock.json",{}),
+            state,scope=dependency_state(args.project,"legacy" if args.project_only else args.scope)
+            readable_store(state)
+            output = {"state":str(state),"scope":scope,"lock":read_json(state/"skills.lock.json",{}),
                       "last_prepare":read_json(state/"last-prepare.json",{})}
         else:
+            state,scope=dependency_state(args.project,"legacy" if args.project_only else args.scope,create=True)
             with locked(state):
                 if args.command == "prepare":
                     source = GitSource()
                     try:
-                        output = prepare(m, make_plan(m,args.mode,args.stack,args.depth,args.feature),state,source,args.offline,fresh=not args.project_only,refresh=args.refresh)
+                        output = prepare(m, make_plan(m,args.mode,args.stack,args.depth,args.feature),state,source,args.offline,fresh=scope!="legacy",refresh=args.refresh)
                         if not args.offline:
                             import bootstrap
-                            bootstrap.stage_native(output,state,args.project)
+                            bootstrap.stage_native(output,state,args.project,refresh=args.refresh)
+                        output["store"]=str(state);output["scope"]=scope
                     finally:
                         source.close()
                 elif args.command == "approve-batch":

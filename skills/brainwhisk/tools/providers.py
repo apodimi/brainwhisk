@@ -148,10 +148,16 @@ def prepare(state,provider,spec,npm,version=None,*,fresh=False,refresh=False):
                     result.update(version_check="recent",network_error=lib.error_code(e))
         demand(VER.fullmatch(version),"Use an exact semantic version")
         result["available_version"]=version
-        if active and active["version"]==version:
-            check_record(state,provider,active,spec)
-            return dict(result,status="approved-current",active=active)
         root=provider_root(state,provider,version)
+        if active and active["version"]==version and root.exists():
+            # A damaged active package is never used. Explicit repair quarantines
+            # it; a missing package can then be safely restaged, not executed.
+            try:
+                check_record(state,provider,active,spec)
+                return dict(result,status="approved-current",active=active)
+            except ValueError:
+                # A freshly restaged, materially changed candidate awaits review.
+                pass
         marker=state/"provider-staged"/provider/(version+".json")
         if not root.exists():
             root.parent.mkdir(parents=True,exist_ok=True)
@@ -162,6 +168,9 @@ def prepare(state,provider,spec,npm,version=None,*,fresh=False,refresh=False):
                 os.replace(dest,root);lib.atomic_json(marker,rec)
         rec=lib.read_json(marker)
         demand(rec and rec["sha256"]==tree_hash(root) and rec["package"]==spec["package"],"Untrusted or corrupt staged package")
+        if active==rec:
+            check_record(state,provider,active,spec)
+            return dict(result,status="approved-current",active=active)
         result.update(status="update-pending-review" if active else "pending-review",candidate=dict(rec,path=str(root)))
     except (OSError,ValueError,TypeError,subprocess.SubprocessError) as e:
         result.update(status="check-failed",error=lib.error_code(e))
@@ -203,6 +212,7 @@ def activation(state,provider,spec,project,scope="project"):
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("--project",type=Path,default=Path.cwd())
     parser.add_argument("--project-only",action="store_true",help="Use legacy isolated provider cache")
+    parser.add_argument("--dependency-scope",choices=("auto","global","project","legacy"),default="auto")
     providers=lib.read_json(ROOT/"providers.json")["providers"]
     sub=parser.add_subparsers(dest="cmd",required=True)
     sub.add_parser("list")
@@ -213,8 +223,9 @@ def main():
         if name=="approve":p.add_argument("--sha256",required=True);p.add_argument("--reviewed",action="store_true",required=True)
         if name in ("activation","activate"):p.add_argument("--scope",choices=("project","global"),default="project")
         if name=="activate":p.add_argument("--confirm",action="store_true",required=True)
-    a=parser.parse_args();project=a.project.resolve();state=lib.project_state(project) if a.project_only else lib.shared_state()
+    a=parser.parse_args();project=a.project.resolve()
     try:
+        state,scope=lib.dependency_state(project,"legacy" if a.project_only else a.dependency_scope,create=a.cmd!="list")
         if a.cmd=="list":out={"providers":providers,"approved":lib.read_json(state/"providers.lock.json",{})}
         else:
             spec=providers[a.provider]
@@ -230,7 +241,7 @@ def main():
                     else:
                         npm=Npm()
                         try:
-                            if a.cmd=="prepare":out=prepare(state,a.provider,spec,npm,a.version,fresh=not a.project_only,refresh=a.refresh)
+                            if a.cmd=="prepare":out=prepare(state,a.provider,spec,npm,a.version,fresh=scope!="legacy",refresh=a.refresh)
                             else:
                                 active=lib.read_json(state/"providers.lock.json",{}).get(a.provider)
                                 try:

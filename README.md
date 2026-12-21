@@ -161,24 +161,28 @@ The following are research candidates, not bundled dependencies or verified inte
 
 Librarian should verify availability, compatibility, terms and licensing before use. Other routes may handle reduced capability honestly; Picasso blocks when any required specialist or evidence is unavailable.
 
-### Automatic setup and shared dependencies
+### Host-managed setup and sandbox-safe execution
 
-The runner now **prepares the entire selected route automatically** at start. Missing public skills are downloaded as immutable exact bundles; the Impeccable npm package is staged automatically when its native installation needs setup. The current Taste compact bundle includes the actual scripts and references. No generic replacements are allowed for Picasso.
+BrainWhisk separates dependency management from project execution. The operator's host CLI downloads and reviews public specialist bundles; project agents read exact approved versions without writing to the global store. The runner creates private local ledgers, research and evidence in `.brainwhisk-runtime/state/` inside the project.
 
-- One shared per-user cache at `~/.cache/brainwhisk/public-dependencies-v1/` reuses exact reviewed public skill and provider bytes across projects.
-- Upstream checks renew every 24 hours; `--refresh` checks immediately. A recent intact exact approved revision can run during a temporary DNS outage, but a missing, tampered, expired or known changed dependency cannot bypass Picasso.
-- First-time content or changed bytes are reviewed together; authorize the exact hashes once for reuse. Native installation/configuration still needs specific scope approval; the agent performs the authorized installation and saves verification so it is not repeated unnecessarily.
-- Project ledgers, client data and design artifacts remain isolated. Previously verified native evidence is reused within the project; explicitly authorized user-wide installations can be reused across projects with a fresh runtime check.
-- If the runner cannot reach GitHub or npm for the first download, grant narrow network access in the host or prewarm from a network-enabled terminal under the same OS user. Retry preparation without deleting work. No insecure TLS or permission bypass.
-
-Optional prewarm (from the actual project, after installing the eight BrainWhisk entries):
-
-```sh
-BW="$HOME/.agents/skills/brainwhisk"  # adjust to the actual installed core
-python3 "$BW/tools/librarian.py" --project "$PWD" prepare --mode studio
+```mermaid
+flowchart TD
+    A["BrainWhisk CLI — host terminal"] --> B["Setup · Update · Doctor · Repair"]
+    B --> C["Global reviewed dependency store"]
+    C -->|Read only| D["Ringleader / selected Director"]
+    D --> E["Project-local ledger and research"]
+    D --> F["Mandatory specialist and native runtime gates"]
+    B -->|Explicit project scope| G["Project dependency store"]
+    G -->|Read only| D
 ```
 
-The agent inspects the report and carries out the consolidated review and authorized setup. It normally runs these steps itself; this command is for connectivity recovery or deliberate prewarming.
+- Existing public approvals at `~/.cache/brainwhisk/public-dependencies-v1/` remain valid if intact and recently checked. No global migration or deletion is necessary.
+- Run `brainwhisk setup` once for a selected route, or `brainwhisk setup --all` to stage the declared catalog dependency graph. This stages exact public Git bundles and selected npm providers (Impeccable, optional Codex Security), never blindly runs upstream scripts, enables hooks or purchases services. Native/manual packs still require their own reviewed setup.
+- `brainwhisk update` checks upstream now; regular `setup` or `studio` reuse checks for up to 24 hours. An exact unchanged reviewed bundle does not require another approval.
+- A project agent never needs global write access. Missing, expired, changed, or tampered mandatory dependencies remain genuine blockers.
+- Global catalog installation, native installation, approvals, and updates are explicit host-side actions. Project mode supports cloud workspaces with permitted network and filesystem access. No sandbox or TLS bypass is used.
+- Both stores are scope-pinned. Project-local runtime state is created privately (0700), with an internal ignore file; never commit it or populate it from an untrusted repository.
+- Older private home-cache ledgers are untouched. Use the existing runner/research CLI with `--legacy-state` before the command to continue a compatible older run. Existing prototypes and project artifacts are never removed.
 
 
 ## Getting started
@@ -219,6 +223,96 @@ Open Codex in your target project and select the skill or invoke it explicitly:
 | `$brainwhisk-librarian` | Dependency/provider maintenance |
 | `$brainwhisk-timekeeper` | Budget and checkpoints |
 
+### Install the BrainWhisk host CLI
+
+After installing/updating the eight entries above, run these once in your **normal host terminal**, not inside Codex's restricted project shell:
+
+```bash
+BW="$HOME/.agents/skills/brainwhisk"  # adjust if your installation uses a different path
+python3 "$BW/tools/cli.py" install-cli
+export PATH="$HOME/.local/bin:$PATH"
+brainwhisk --help
+```
+
+The managed executable lives at `~/.local/bin/brainwhisk`. The installer does not change shell startup files, system settings or Codex permissions. If you prefer no launcher, use `python3 "$BW/tools/cli.py"` in place of `brainwhisk`.
+
+### One-time preparation and day-to-day usage
+
+From your actual project directory:
+
+```bash
+# Diagnose filesystem, runtime and actual network connectivity
+brainwhisk doctor --network
+
+# Stage the selected Studio Deep dependencies, no execution of quarantined code
+brainwhisk setup
+
+# Or stage all registered public bundles across all Directors
+brainwhisk setup --all
+
+# Review the current selected route and exact candidate/approval state
+brainwhisk status
+```
+
+When a candidate is new or changed, inspect the exact files and provenance. Consolidate review into one JSON file with entries `{"id":"...","commit":"...","sha256":"..."}` using real values from the setup report. Only after explicit authorization:
+
+```bash
+brainwhisk approve --file /path/to/reviewed.json --reviewed
+```
+
+Impeccable is a native provider. Setup stages its pinned npm package. Review it and authorize the exact version and SHA-256 from the report; use the commands below with your actual values:
+
+```bash
+brainwhisk provider approve impeccable VERSION --sha256 HASH --reviewed
+brainwhisk provider activation impeccable --scope global
+# After specifically authorizing this version, command, scope and effects:
+brainwhisk provider activate impeccable --scope global --confirm
+# Reload Codex and verify the actual installed skill/runtime.
+brainwhisk register-native impeccable --file /path/to/verified-impeccable.json --user-wide
+```
+
+The verification JSON must identify actual observed installation, release, checked upstream commit, approved scope, and concrete installed entrypoint; see [DESIGN_GATES.md](skills/brainwhisk/DESIGN_GATES.md). For project-native installations omit `--user-wide` and use provider activation scope `project`. No version, hash, runtime or consent is invented. Do not trust unreviewed hooks. An installed native skill still has to pass Impeccable Live readiness in each project.
+
+Once ready:
+
+```bash
+brainwhisk studio
+# Optional: start real Codex CLI with the returned run ID and brief
+brainwhisk studio --launch --brief "Design an original premium e-shop"
+```
+
+Studio refreshes dependency checks when necessary and creates a project-local run only when all selected dependencies are ready. Without `--launch`, it prints the run ID and prompt for the Codex app. The runner itself never launches model calls or downloads dependencies. If you prefer using the Codex app directly, run setup once and invoke BrainWhisk Studio there; the agent normally handles all project-local work.
+
+| Command | Purpose |
+| --- | --- |
+| `brainwhisk setup` | Stage selected dependencies with automatic freshness checks |
+| `brainwhisk setup --all` | Stage all declared public specialist bundles and selected npm packages |
+| `brainwhisk update` | Force upstream checks and stage changes |
+| `brainwhisk update --catalog` | Explicitly update the current standard Skills CLI catalog, then refresh dependencies |
+| `brainwhisk doctor --network` | Check scope, paths, permissions, Git, Node, npm, Codex and network |
+| `brainwhisk status` | Read-only dependency and native evidence report |
+| `brainwhisk repair` | Recheck and restage missing snapshots; retain suspect bytes for inspection |
+| `brainwhisk repair --confirm-quarantine` | Move corrupt selected Git/npm snapshots into quarantine, then restage for review; does not delete data |
+| `brainwhisk studio [--launch]` | Prepare Studio and create a pinned discovery/design run |
+| `brainwhisk provider ...` | Existing provider manager: prepare, review, approve, rollback, scoped activation |
+| `brainwhisk register-native ...` | Record actual verified native distribution, explicitly user-wide if authorized |
+
+Select other routes and stacks with `--mode discovery|design|dev|review|full` and `--stack wordpress|woocommerce|payload|react|custom`; the route selects applicable dependencies. Optional provider features still require explicit scope/authorization. The host refreshes only when invoked (no background service); use `studio --launch` to combine preflight and starting Codex in one command.
+
+### Cloud or isolated project-specific setup
+
+If the host has no writable home directory, but the project has authorized network access, explicitly use the isolated project store:
+
+```bash
+# CLI options identifying scope go BEFORE the command
+python3 "$BW/tools/cli.py" --scope project setup
+python3 "$BW/tools/cli.py" --scope project status
+python3 "$BW/tools/cli.py" --scope project studio
+```
+
+Project dependencies live under `.brainwhisk-runtime/dependencies/`; the runtime automatically uses them for subsequent project runs. For direct use, `python3 "$BW/tools/cli.py" --scope project install-cli` installs the project launcher under `.brainwhisk-runtime/bin/`. Approve/provider commands use the same explicit scope. Never change sandbox permissions or trust a prepopulated workspace state from untrusted sources. If no approved network access exists and required bundles have never been staged, preparation cannot be completed; use the operator's permitted host setup rather than fabricating a dependency.
+
+
 ### Install for one project or one Director
 
 Run from the target project directory and omit `--global` (or explicitly use `--project`):
@@ -241,7 +335,7 @@ npx skills update --global --source apodimi/brainwhisk
 npx skills remove apodimi/brainwhisk --global --agent codex
 ```
 
-The Skills CLI updates the BrainWhisk catalog; the core's Librarian separately checks specialist dependencies and providers when relevant. Restart or reload Codex if necessary to discover new entrypoints. Do not mix project/global installations of the same names, or mix the CLI and checkout installer in the same scope.
+The Skills CLI updates the BrainWhisk catalog; the host-side BrainWhisk CLI separately refreshes specialist dependencies and providers. The project runner is read-only against dependency stores. Restart or reload Codex if necessary to discover new entrypoints. Do not mix project/global installations of the same names, or mix the CLI and checkout installer in the same scope.
 
 ### Existing checkout installations and offline alternative
 

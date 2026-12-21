@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import re
 import sys
+sys.dont_write_bytecode=True  # Runtime must not write into the installed catalog.
 import time
 from urllib.parse import urlparse, parse_qsl
 import uuid
@@ -137,7 +138,7 @@ def preference(doc,kind,principle,reason,url=None):
 
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("--project",type=Path,default=Path.cwd())
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument("--project",type=Path,default=Path.cwd());parser.add_argument("--legacy-state",action="store_true")
     sub=parser.add_subparsers(dest="cmd",required=True)
     p=sub.add_parser("init");p.add_argument("--industry",required=True);p.add_argument("--region",default="");p.add_argument("--audience",default="")
     sub.add_parser("list");sub.add_parser("shared-preferences")
@@ -152,9 +153,9 @@ def main():
     p=command("coverage");p.add_argument("--depth",choices=["quick","deep"],default="deep")
     p=command("feedback");p.add_argument("--kind",choices=["keep","avoid"],required=True);p.add_argument("--principle",required=True);p.add_argument("--reason",required=True)
     p.add_argument("--url");p.add_argument("--share",action="store_true");p.add_argument("--confirm-share",action="store_true",help="Confirm this is a generalized public preference, not client information")
-    a=parser.parse_args();state=lib.project_state(a.project);root=state/"research"
-    shared=Path.home()/".config"/"brainwhisk"
+    a=parser.parse_args();shared=Path.home()/".config"/"brainwhisk"
     try:
+        state=lib.open_project_state(a.project,legacy=a.legacy_state);root=state/"research"
         if a.cmd=="shared-preferences":
             out=lib.read_json(shared/"preferences.json",[])
         else:

@@ -15,40 +15,56 @@ def reusable(rec, saved):
         root=Path(saved["distribution_path"])
         entry=Path(saved["entrypoint"])
         return (saved.get("reviewed") is True and root in entry.parents and
-                lib.valid_bundle({"name":rec["name"]},entry.parent) and
+                lib.valid_bundle({"name":rec.get("name") or saved.get("skill_name")},entry.parent) and
                 lib.digest(root)==saved["sha256"])
     except (OSError,ValueError,KeyError):
         return False
 
 
-def native_records(project):
-    return lib.read_json(lib.project_state(project)/"native-providers.json",{})
+def native_records(project, state=None):
+    if state is None:
+        root=lib.workspace_root(project)
+        if not root.exists() and not root.is_symlink():return {}
+        lib.private_dir(root)
+        state=lib.project_state(project)
+        if not state.exists() and not state.is_symlink():return {}
+        lib.private_dir(state)
+    path=state/"native-providers.json"
+    lib.demand(not path.is_symlink(),"Symlink in native evidence")
+    return lib.read_json(path,{})
 
 
-def reuse_native(report, project, *, allow_shared=True):
-    records=native_records(project)
-    global_records=lib.read_json(lib.shared_state()/"native-user.json",{}) if allow_shared else {}
+def reuse_native(report, project, *, allow_shared=True, state=None, store=None):
+    records=native_records(project,state)
+    global_records=lib.read_json(lib.shared_state()/"native-user.json",{}) if allow_shared and lib.readable_store(lib.shared_state()) else {}
+    versions=lib.read_json(store/"provider-versions.json",{}) if store and lib.readable_store(store) else {}
     for key,rec in report["dependencies"].items():
         if rec["status"]!="external-setup":
             continue
         for saved in (records.get(key),global_records.get(key)):
             if reusable(rec,saved):
+                package={"impeccable":"impeccable","codex-security":"@openai/codex-security"}.get(key)
+                latest=rec.get("required_native_version") or versions.get(package,{}).get("version")
+                if latest and str(saved.get("version","")).lstrip("v")!=latest:
+                    rec["native_update_required"]=latest
+                    continue
                 rec.update(status="external-verified",approved=saved,reused_native=True)
                 break
 
 
-def remember_native(project,key,record):
+def remember_native(project,key,record,*,allow_shared=False,state=None):
     # Native verification may contain private project paths or operational evidence.
     # Never share project-specific evidence. Re-probe global runtime for each project.
-    path=lib.project_state(project)/"native-providers.json"
-    if record.get("scope")=="user":
+    path=(state or lib.open_project_state(project))/"native-providers.json"
+    lib.demand(not path.is_symlink(),"Symlink in native evidence")
+    if record.get("scope")=="user" and allow_shared:
         root=Path(record["distribution_path"])
         bases=[Path.home()/".agents/skills",Path.home()/".codex/skills"]
         lib.demand(any(root.is_relative_to(base.resolve()) and root!=base.resolve() for base in bases),
                    "User-wide reuse requires a verified distribution inside a standard user skill directory")
         # No client evidence, project paths, or arbitrary operator text in shared state.
-        fields=("repo","upstream_commit","version","distribution_path","entrypoint","sha256","reviewed","scope")
-        shared_record={k:record[k] for k in fields}
+        fields=("repo","upstream_commit","version","distribution_path","entrypoint","sha256","reviewed","scope","skill_name")
+        shared_record={k:record[k] for k in fields if k in record}
         shared_record.update(authorization="Explicitly authorized user-wide native reuse",
                              verification="Previously observed reviewed native distribution; re-check actual runtime in the active host.")
         shared=lib.shared_state()/"native-user.json"
@@ -60,23 +76,32 @@ def remember_native(project,key,record):
     lib.atomic_json(path,records)
 
 
-def stage_native(report,state,project):
+def stage_native(report,state,project,*,refresh=False):
     """Stage an exact missing Impeccable package, never run it during resolution."""
-    reuse_native(report,project,allow_shared=state==lib.shared_state())
+    reuse_native(report,project,allow_shared=state==lib.shared_state(),store=state)
     rec=report["dependencies"].get("impeccable")
-    if rec and rec["status"]=="external-setup":
+    if rec and (rec["status"]=="external-setup" or refresh):
         spec=lib.read_json(ROOT/"providers.json")["providers"]["impeccable"]
         npm=providers.Npm()
         try:
-            report["native_setup"]={"impeccable":providers.prepare(state,"impeccable",spec,npm,fresh=True)}
+            report["native_setup"]={"impeccable":providers.prepare(state,"impeccable",spec,npm,fresh=True,refresh=refresh)}
         finally:
             npm.close()
+        latest=report["native_setup"]["impeccable"].get("available_version")
+        if rec.get("approved") and latest and str(rec["approved"]["version"]).lstrip("v")!=latest:
+            rec.pop("approved");rec.pop("reused_native",None)
+            rec.update(status="external-setup",native_update_required=latest)
         # Paths are hints only, not proofs; do not load or execute automatically.
         candidates=[Path(project)/".agents/skills/impeccable/SKILL.md",
                     Path(project)/".codex/skills/impeccable/SKILL.md",
                     Path.home()/".agents/skills/impeccable/SKILL.md",
                     Path.home()/".codex/skills/impeccable/SKILL.md"]
         report["native_setup"]["impeccable"]["installed_candidates"]=[str(p) for p in candidates if p.is_file()]
+    if report["dependencies"].get("codex-security",{}).get("status")=="external-setup":
+        spec=lib.read_json(ROOT/"providers.json")["providers"]["codex-security"]
+        npm=providers.Npm()
+        try:report.setdefault("native_setup",{})["codex-security"]=providers.prepare(state,"codex-security",spec,npm,fresh=True,refresh=refresh)
+        finally:npm.close()
     failures={key:err for key,rec in report["dependencies"].items()
               if (err:=rec.get("error") or rec.get("check_error"))}
     native=report.get("native_setup",{}).get("impeccable",{})
@@ -86,4 +111,21 @@ def stage_native(report,state,project):
         report["recovery"]={"failures":failures,
           "action":"Use host-approved network access to github.com and, for missing npm providers, registry.npmjs.org. Retry prepare on the existing run after access is available. If necessary prewarm from the same user account in a network-enabled terminal. Never bypass TLS or sandbox controls.",
           "probe":"git ls-remote https://github.com/anthropics/skills.git HEAD"}
+    return report
+
+def runtime_preflight(manifest,plan,project,project_state,scope,offline=False):
+    """Pin only installed approved dependencies; persist all reports in the project."""
+    import uuid
+    store,scope=lib.dependency_state(project,scope)
+    report=lib.cached_prepare(manifest,plan,store,offline)
+    report["scope"]=scope
+    reuse_native(report,project,allow_shared=scope=="global",state=project_state,store=store)
+    blocked={k:v["status"] for k,v in report["dependencies"].items()
+             if v["status"] not in ("approved-current","approved-recent","approved-identical-update","external-verified")}
+    if blocked:
+        report["recovery"]={"dependencies":blocked,
+            "action":"Use BrainWhisk host CLI setup/update/doctor from a network-enabled terminal, review exact staged bundles once, and verify any native provider. For isolated cloud projects use --scope project. Retry prepare on the existing run; do not modify global cache inside the project agent."}
+    path=project_state/"preflights"/(uuid.uuid4().hex+".json")
+    report["run_lock"]=str(path)
+    lib.atomic_json(path,report)
     return report

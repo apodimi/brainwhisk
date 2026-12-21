@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import re
 import sys
+sys.dont_write_bytecode=True  # Runtime must not write into the installed catalog.
 import time
 import uuid
 import librarian as lib
@@ -104,7 +105,7 @@ def report(r):
         status="blocked"
     return {"id":r["id"],"status":status,"mode":r["mode"],"stack":r["stack"],"phases":states,
             "ready":[sid for sid in states if ready(r,sid)],"deferred":r["plan"]["deferred"],
-            "active_seconds":round(elapsed(r),2),"limits":r["limits"],"preflight":r["preflight"],"tasks":r["tasks"],"setup":r.get("setup")}
+            "active_seconds":round(elapsed(r),2),"limits":r["limits"],"preflight":r["preflight"],"tasks":r["tasks"],"setup":r.get("setup"),"dependency_scope":r.get("dependency_scope"),"state_format":"workspace-v1"}
 
 
 def external_evidence(rec, path):
@@ -116,14 +117,18 @@ def external_evidence(rec, path):
     demand(doc.get("upstream_commit")==rec["upstream_commit"] and doc.get("repo")==rec["repo"],
            "External evidence must identify the checked upstream")
     demand(doc.get("reviewed") is True,"Review exact native distribution first")
+    if rec.get("required_native_version"):
+        demand(str(doc.get("version","")).lstrip("v")==rec["required_native_version"],"Native version differs from the checked provider release")
     for field in ("version","verification","authorization","distribution_path","entrypoint"):
         demand(isinstance(doc.get(field),str) and doc[field].strip(),f"Missing native provider {field}")
     root=Path(doc["distribution_path"]).expanduser().resolve()
     entry=Path(doc["entrypoint"]).expanduser().resolve()
     demand(root.is_dir() and entry.is_file() and entry.name=="SKILL.md" and root in entry.parents,
            "Native skill entrypoint must exist inside the reviewed distribution")
-    lib.valid_bundle({"name":rec["name"]},entry.parent)
-    return dict(doc,entrypoint=str(entry),distribution_path=str(root),sha256=lib.digest(root))
+    name=rec.get("name") or doc.get("skill_name")
+    demand(isinstance(name,str) and lib.ID.fullmatch(name),"Identify the actual reviewed native skill name")
+    lib.valid_bundle({"name":name},entry.parent)
+    return dict(doc,skill_name=name,entrypoint=str(entry),distribution_path=str(root),sha256=lib.digest(root))
 
 
 def require_picasso_dependencies(r):
@@ -379,6 +384,8 @@ def collect(r,task,result,details,artifact,run_dir):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project",type=Path,default=Path.cwd())
+    parser.add_argument("--legacy-state",action="store_true",help="Continue a previous home-cache ledger without migration")
+    parser.add_argument("--dependency-scope",choices=("auto","global","project","legacy"),default="auto")
     manifest=lib.read_json(ROOT/"skills.json");lib.validate(manifest)
     subs=parser.add_subparsers(dest="cmd",required=True)
     p=subs.add_parser("start")
@@ -404,25 +411,20 @@ def main():
     p=command("delegate");p.add_argument("stage");p.add_argument("task");p.add_argument("--owner",required=True);p.add_argument("--scope",required=True)
     p=command("collect");p.add_argument("task");p.add_argument("--outcome",choices=["verified","limited","failed","cancelled"],required=True);p.add_argument("--details",required=True);p.add_argument("--artifact",type=Path)
     args=parser.parse_args()
-    state=lib.project_state(args.project);base=state/"executions"
     try:
+        state=lib.open_project_state(args.project,legacy=args.legacy_state);base=state/"executions"
         with lib.locked(state):
             if args.cmd=="start":
                 r=new_run(manifest,args.mode,args.stack,args.depth,args.feature,args.parallel,args.retries,args.active_seconds)
                 file=base/r["id"]/"ledger.json"
                 lib.atomic_json(file,r)  # Preserve run ID even if the network is unavailable.
                 import bootstrap
-                shared=lib.shared_state()
                 try:
-                    with lib.locked(shared):
-                        source=lib.GitSource()
-                        try:
-                            r["setup"]=lib.prepare(manifest,r["plan"],shared,source,fresh=True)
-                        finally:
-                            source.close()
-                        bootstrap.stage_native(r["setup"],shared,args.project)
+                    _,scope=lib.dependency_state(args.project,args.dependency_scope)
+                    r["dependency_scope"]=scope
+                    r["setup"]=bootstrap.runtime_preflight(manifest,r["plan"],args.project,state,scope)
                 except (OSError,ValueError,KeyError) as e:
-                    r["setup"]={"status":"setup-blocked","error":lib.error_code(e)}
+                    r["setup"]={"status":"setup-blocked","error":str(e),"action":"Use the host BrainWhisk CLI doctor/setup; never bypass the sandbox."}
                 lib.atomic_json(file,r);out=report(r)
             elif args.cmd=="list":
                 out=[report(lib.read_json(p)) for p in sorted(base.glob("*/ledger.json"))]
@@ -442,21 +444,20 @@ def main():
                     plan=lib.make_plan(manifest,args.director,r["stack"],r["depth"],r["features"])
                     demand(args.director!="picasso" or not args.offline,"Picasso requires online dependency preparation; stop and resolve network access")
                     import bootstrap
-                    shared=lib.shared_state()
-                    with lib.locked(shared):
-                        source=lib.GitSource()
-                        try:data=lib.prepare(manifest,plan,shared,source,args.offline,fresh=True,refresh=args.refresh)
-                        finally:source.close()
-                        for supplied in args.external_evidence:
-                            key,path=supplied.split("=",1)
-                            rec=data["dependencies"][key]
-                            a=external_evidence(rec,path)
-                            bootstrap.remember_native(args.project,key,a)
-                            rec.update(status="external-verified",approved=a)
-                        if not args.offline:
-                            bootstrap.stage_native(data,shared,args.project)
-                        else:
-                            bootstrap.reuse_native(data,args.project)
+                    scope=r.get("dependency_scope",args.dependency_scope)
+                    demand(args.dependency_scope=="auto" or scope==args.dependency_scope,"Dependency store pinned for this run")
+                    demand(not args.refresh,"Runtime is read-only. Run brainwhisk update --refresh in the host terminal, then prepare again.")
+                    data=bootstrap.runtime_preflight(manifest,plan,args.project,state,scope,args.offline)
+                    r["dependency_scope"]=data["scope"]
+                    for supplied in args.external_evidence:
+                        key,path=supplied.split("=",1)
+                        rec=data["dependencies"][key]
+                        a=external_evidence(rec,path)
+                        bootstrap.remember_native(args.project,key,a,state=state)
+                        rec.update(status="external-verified",approved=a)
+                        data.get("recovery",{}).get("dependencies",{}).pop(key,None)
+                    if data.get("recovery",{}).get("dependencies")=={}:data.pop("recovery")
+                    lib.atomic_json(Path(data["run_lock"]),data)
                     set_preflight(r,args.director,data);out=data
                 elif args.cmd=="claim":
                     fallbacks=dict(x.split("=",1) for x in args.fallback);out=claim(r,args.stage,args.owner,fallbacks)

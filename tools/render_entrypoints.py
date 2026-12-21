@@ -15,7 +15,7 @@ import librarian as lib
 
 SHARED = """## Runtime contract — act, do not merely narrate
 
-Resolve the directory of this loaded SKILL.md and its sibling `../brainwhisk/SKILL.md` in the same skills scope; if symlinked, verify the sibling's real path. The shared core contains the authoritative registry, runner, provider manager, playbooks and supporting files. Verify `RUNBOOK.md`, `SECURITY_POLICY.md`, `skills.json`, `tools/runner.py` and the role's canonical playbook exist before substantive work. Never silently mix installations, download missing core code, or improvise a replacement manifest. If the sibling is absent, stop and identify the missing core/Director; ask the operator to consult the repository installation guide. Never self-install or update the catalog.
+Invoke this Director as a skill. No separate BrainWhisk CLI, launcher, background service or application is required. Resolve the directory of this loaded SKILL.md and its sibling `../brainwhisk/SKILL.md` in the same skills scope; if symlinked, verify the sibling's real path. The shared core contains the authoritative registry, runner, provider manager, playbooks and supporting files. Verify `RUNBOOK.md`, `SECURITY_POLICY.md`, `skills.json`, `tools/runner.py` and the role's canonical playbook exist before substantive work. Never silently mix installations, download missing core code, or improvise a replacement manifest. If the sibling is absent, stop and identify the missing core/Director; ask the operator to consult the repository installation guide. Never self-install or update the catalog.
 
 Use the actual project path, inspect its instructions and existing context, preserve unrelated work. Read the core [SKILL.md](../brainwhisk/SKILL.md), [RUNBOOK.md](../brainwhisk/RUNBOOK.md), and relevant [DEPENDENCIES.md](../brainwhisk/DEPENDENCIES.md), [INTEGRATIONS.md](../brainwhisk/INTEGRATIONS.md) or [RESEARCH.md](../brainwhisk/RESEARCH.md). The selected Director remains active; do not switch to full orchestration merely because the core is read. The operator is technical and need not be a designer: make reversible choices; ask only blocking questions or consequential approvals.
 
@@ -28,13 +28,13 @@ Read-only approved dependency store, private project-local run ledger and scoped
 For substantive project work use this execution sequence:
 
 1. Select the least sufficient mode, depth, stack (if known) and applicable feature flags. Start/resume one persistent run, record the returned run ID and inspect ready stages. Tiny localized edits use targeted work rather than a full pipeline. Maintenance roles use the existing ledger/resolver directly; do not create an empty fake run.
-2. At start the runner resolves installed approved dependencies for the selected route without global writes or downloads. Before claiming a phase's first specialist stage, prepare the relevant phase read-only from the selected dependency store. Review actual candidate bytes/provenance/license and ask once for exact reusable approval of new or changed code in a consolidated batch. Reuse intact approved public bytes checked upstream within 24 hours. Missing or expired dependencies require operator-invoked host CLI setup/update (or explicit project-scope host preparation), not automatic installation inside the project agent. Verify and reuse actual native distribution; host activation and native registration are specifically authorized. Retry the same run after setup; never bypass host permissions. Re-prepare before the first claim after approval. Read actual immutable approved SKILL.md files and supporting resources; no unreviewed external instructions, blind tool invocations or version refresh mid-phase.
+2. At start the runner resolves installed approved dependencies for the selected route without global writes or downloads. Before claiming a phase's first specialist stage, prepare the relevant phase read-only from the selected dependency store. Review actual candidate bytes/provenance/license and ask once for exact reusable approval of new or changed code in a consolidated batch. Reuse intact approved public bytes checked upstream within 24 hours. Missing or expired dependencies require only the selected-route Librarian prerequisite command reported by runtime preflight, executed in a permitted host terminal (or explicit project-scope preparation), not an additional CLI installation or automatic global writes from the project agent. Verify and reuse actual native distribution; host activation and native registration are specifically authorized. Retry the same run after setup; never bypass host permissions. Re-prepare before the first claim after approval. Read actual immutable approved SKILL.md files and supporting resources; no unreviewed external instructions, blind tool invocations or version refresh mid-phase.
 3. Claim each ready stage, use the actual preceding artifact and selected dependency entrypoints, perform real host-tool actions, and finish with the returned lease, evidence file and honest outcome. Picasso is fail-closed: all selected specialists must match an upstream revision checked within 24 hours, be reviewed, actually applied and individually documented with --usage; no offline mode, substitute or limited outcome. Other Directors may use documented verified substitutes only when appropriate; record gaps explicitly. Do not mark missing evidence as verified.
 4. Obtain actual human design selection and target-stack confirmation at their respective gates. Preserve approved direction; if input/scope changes, invalidate only dependent stages and affected approval. Native independent read-only subagents are encouraged when host and budget allow; record actual IDs/tasks, prevent overlapping writes, collect results and synthesize. Main agent owns production writes; sequential fallback is valid.
 5. On unavailable network/browser/provider, interrupted/failed work, or exhausted budget, follow the ledger recovery/retry limits. Stop or report limited/blocked when a required outcome cannot be completed. Do not invent results, provider setup, metrics, costs, delegation, approval or tests. No unauthorized paid services, private-data transfer, installer hooks, production access, destructive operations or publishing.
 6. Deliver actual artifacts, paths, observations, source/version and checks used, limitations, pending approval and next action. Use `templates/handoff.md` for substantive work and local/private evidence. Do not commit client material to BrainWhisk.
 
-**Use runtime commands from the agent, not as homework for the operator.** Host setup/update/approval publication use the explicit operator CLI. Let BW be the verified core path and PROJECT the canonical target. See the runbook for exact gate, delegation, retry and provider commands. The ledger controls ordering/evidence, not model execution or automatic quality certification.
+**Use runtime commands from the agent, not as homework for the operator.** Host prerequisite preparation and exact approval publication use the bundled scripts only if required; do not demand setup or a launcher when selected verified dependencies already exist. Let BW be the verified core path and PROJECT the canonical target. See the runbook for exact gate, delegation, retry and provider commands. The ledger controls ordering/evidence, not model execution or automatic quality certification.
 """
 
 def stage_table(manifest, role):
@@ -90,6 +90,62 @@ def render(role, manifest):
             f"If the core is absent, stop; the operator can consult the installation guide for the core and {name}. Do not fetch or install replacement instructions at runtime.\n\n"
             + SHARED + "\n" + commands + "\n\n" + stage_table(manifest, role) + "\n---\n\n" + playbook.rstrip() + "\n")
 
+def prerequisite_table(manifest):
+    skills=manifest["skills"]
+    def plan(mode,stack="undecided",features=()):
+        return lib.make_plan(manifest,mode,stack,"deep",features)["skills"]
+    def links(ids):
+        out=[]
+        for key in ids:
+            spec=skills[key]
+            name=spec.get("name")
+            title=key+(f" ({name})" if name and name!=key else "")
+            if spec["kind"]=="external":title+=" (native)"
+            out.append(f"[{title}](https://github.com/{spec['repo']})")
+        return ", ".join(out) or "No additional skill"
+    discovery=plan("discovery")
+    design=plan("design")
+    dev=plan("dev","custom")
+    review=plan("review")
+    rows=[
+        ("Sherlock · discovery",links(discovery)),
+        ("Picasso · design",links(design)),
+        ("Studio",f"Sherlock + Picasso ({len(plan('studio'))} selected specialists; deep includes native Live)."),
+        ("MacGyver + Inspector · custom development",links(dev)),
+        ("Inspector · review only",links(review)),
+    ]
+    baseline=set(discovery+design+dev+review)
+    for stack in ("wordpress","woocommerce","payload","react"):
+        ids=plan("dev",stack)
+        baseline.update(ids)
+        rows.append((f"Development · {stack} additions",links([k for k in ids if k not in dev])))
+    rows.append(("Full · confirmed stack","Studio + the selected development/Inspector route. Unknown stack defers stack-specific preparation."))
+    lines=["| Default deep route | Required specialist skills |","| --- | --- |",*[f"| {name} | {value} |" for name,value in rows],
+           "", "Optional additions, only when the corresponding feature or route actually calls for them:",
+           "", "| Feature | Additional specialist skills |","| --- | --- |"]
+    covered=set(baseline)
+    for feature in lib.FEATURES:
+        ids=[]
+        for mode,stack in [("studio","undecided"),("review","undecided"),*[("dev",s) for s in lib.STACKS[1:]]]:
+            for key in plan(mode,stack,[feature]):
+                if key not in baseline and key not in ids:ids.append(key)
+        covered.update(ids)
+        lines.append(f"| `{feature}` | {links(ids) if ids else 'Native Live / runtime requirement; no additional skill ID'} |")
+    unselected=[key for key in skills if key not in covered]
+    if unselected:
+        lines.extend(["", "Registered extras not automatically selected by these routes: "+links(unselected)+". Use only when explicitly justified and reviewed."])
+    return "\n".join(lines)
+
+
+def render_readme(manifest,source):
+    begin="<!-- BEGIN GENERATED PREREQUISITES -->"
+    end="<!-- END GENERATED PREREQUISITES -->"
+    if source.count(begin)!=1 or source.count(end)!=1:raise ValueError("Missing or duplicated README prerequisite markers")
+    left,rest=source.split(begin,1)
+    _,right=rest.split(end,1)
+    return left+begin+"\n"+prerequisite_table(manifest)+"\n"+end+right
+
+
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
@@ -107,11 +163,19 @@ def main(argv=None):
             p.parent.mkdir(parents=True,exist_ok=True)
             p.write_text(expected)
             print(p.relative_to(REPO))
+    readme=REPO/"README.md"
+    source=readme.read_text()
+    expected=render_readme(manifest,source)
+    if args.check:
+        if source!=expected:mismatches.append("README.md (prerequisites)")
+    elif source!=expected:
+        readme.write_text(expected)
+        print("README.md (prerequisites)")
     if mismatches:
-        print("Stale generated skills: "+", ".join(mismatches),file=sys.stderr)
+        print("Stale generated skills/prerequisites: "+", ".join(mismatches),file=sys.stderr)
         return 2
     if args.check:
-        print("All 7 Director entrypoints exactly match canonical playbooks and dependency registry.")
+        print("All 7 Director entrypoints and README prerequisites match canonical playbooks and dependency registry.")
     return 0
 
 if __name__=="__main__":

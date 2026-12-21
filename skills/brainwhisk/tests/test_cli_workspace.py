@@ -95,6 +95,21 @@ class WorkspaceTests(unittest.TestCase):
         self.assertIn("recovery",report)
         self.assertFalse(lib.shared_state().exists())
 
+    def test_missing_prerequisites_report_uses_direct_librarian_not_launcher(self):
+        import shlex
+        plan=lib.make_plan(M,"design","undecided","deep",["motion"])
+        state=lib.open_project_state(self.project)
+        report=bootstrap.runtime_preflight(M,plan,self.project,state,"global")
+        argv=shlex.split(report["recovery"]["prerequisite_command"])
+        self.assertEqual(argv[0],"python3")
+        self.assertTrue(argv[1].endswith("/tools/librarian.py"))
+        self.assertEqual(argv[argv.index("--project")+1],str(self.project))
+        self.assertEqual(argv[argv.index("--scope")+1],"global")
+        self.assertEqual(argv[argv.index("--mode")+1],"design")
+        self.assertIn("motion",argv)
+        self.assertNotIn("--all",argv)
+        self.assertFalse(lib.shared_state().exists())
+
     def test_expired_and_known_changed_and_tampered_never_current(self):
         shared=self.stage()
         heads=lib.read_json(shared/"heads.json")

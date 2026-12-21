@@ -424,7 +424,7 @@ def main():
                     r["dependency_scope"]=scope
                     r["setup"]=bootstrap.runtime_preflight(manifest,r["plan"],args.project,state,scope)
                 except (OSError,ValueError,KeyError) as e:
-                    r["setup"]={"status":"setup-blocked","error":str(e),"action":"Use the host BrainWhisk CLI doctor/setup; never bypass the sandbox."}
+                    r["setup"]={"status":"setup-blocked","error":str(e),"action":"See README Prerequisites and use the bundled Librarian preparation script in the normal terminal when necessary; no separate CLI or sandbox bypass."}
                 lib.atomic_json(file,r);out=report(r)
             elif args.cmd=="list":
                 out=[report(lib.read_json(p)) for p in sorted(base.glob("*/ledger.json"))]
@@ -446,7 +446,7 @@ def main():
                     import bootstrap
                     scope=r.get("dependency_scope",args.dependency_scope)
                     demand(args.dependency_scope=="auto" or scope==args.dependency_scope,"Dependency store pinned for this run")
-                    demand(not args.refresh,"Runtime is read-only. Run brainwhisk update --refresh in the host terminal, then prepare again.")
+                    demand(not args.refresh,"Runtime is read-only. Run the route-specific librarian.py prepare --refresh prerequisite command in the normal terminal, then prepare again.")
                     data=bootstrap.runtime_preflight(manifest,plan,args.project,state,scope,args.offline)
                     r["dependency_scope"]=data["scope"]
                     for supplied in args.external_evidence:

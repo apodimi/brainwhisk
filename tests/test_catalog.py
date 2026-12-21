@@ -66,6 +66,26 @@ class CatalogTests(unittest.TestCase):
                 continue
             self.assertTrue((REPO / target.split("#")[0]).exists(), target)
 
+    def test_skill_first_quickstart_and_complete_prerequisites(self):
+        import json
+        readme=(REPO/"README.md").read_text()
+        start=readme.split("## Getting started",1)[1].split("## Principles",1)[0]
+        self.assertIn("### 1. Prerequisites",start)
+        self.assertIn("npx skills add apodimi/brainwhisk --global",start)
+        self.assertIn('python3 "$BW/tools/librarian.py" --project "$PWD" prepare --mode studio',start)
+        self.assertIn("$brainwhisk-picasso Design",start)
+        self.assertNotIn("install-cli",start)
+        self.assertNotIn("studio --launch",start)
+        prereqs=readme.split("<!-- BEGIN GENERATED PREREQUISITES -->",1)[1].split("<!-- END GENERATED PREREQUISITES -->",1)[0]
+        registry=json.loads((CORE/"skills.json").read_text())["skills"]
+        for key,entry in registry.items():
+            label=re.escape(key)
+            self.assertRegex(prereqs,r"\["+label+r"(?: \(|\])",key)
+            self.assertIn("https://github.com/"+entry["repo"],prereqs)
+        docs=(CORE/"DEPENDENCIES.md").read_text()
+        self.assertIn("## Native Impeccable prerequisite",docs)
+        self.assertIn("## Optional maintenance and installation methods",docs)
+
     def test_legacy_checkout_removal_preserves_other_skills(self):
         with tempfile.TemporaryDirectory() as d:
             base = Path(d)

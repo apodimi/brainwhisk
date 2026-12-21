@@ -113,6 +113,32 @@ def stage_native(report,state,project,*,refresh=False):
           "probe":"git ls-remote https://github.com/anthropics/skills.git HEAD"}
     return report
 
+def host_prepare(manifest,plan,state,project,*,offline=False,fresh=True,refresh=False):
+    """One host-side prerequisite preparation path, called under the store lock."""
+    source=lib.GitSource()
+    try:
+        report=lib.prepare(manifest,plan,state,source,offline,fresh=fresh,refresh=refresh)
+    finally:
+        source.close()
+    if not offline:
+        stage_native(report,state,project,refresh=refresh)
+    report["store"]=str(state)
+    return report
+
+
+def prerequisite_command(project, plan, scope):
+    """A copyable, narrowly scoped host command for the *actual* selected route."""
+    import shlex
+    if not all(key in plan for key in ("mode","stack","depth")):return None
+    argv=["python3",str(ROOT/"tools/librarian.py"),"--project",str(Path(project).resolve()),
+          "--scope",scope,"prepare","--mode",plan["mode"],"--stack",plan["stack"],"--depth",plan["depth"]]
+    # The plan retains selected conditional stages; never broaden a download to all skills.
+    features={s["feature"] for s in plan.get("stages",[]) if s.get("feature")}
+    for feature in lib.FEATURES:
+        if feature in features:argv.extend(["--feature",feature])
+    return shlex.join(argv)
+
+
 def runtime_preflight(manifest,plan,project,project_state,scope,offline=False):
     """Pin only installed approved dependencies; persist all reports in the project."""
     import uuid
@@ -124,7 +150,8 @@ def runtime_preflight(manifest,plan,project,project_state,scope,offline=False):
              if v["status"] not in ("approved-current","approved-recent","approved-identical-update","external-verified")}
     if blocked:
         report["recovery"]={"dependencies":blocked,
-            "action":"Use BrainWhisk host CLI setup/update/doctor from a network-enabled terminal, review exact staged bundles once, and verify any native provider. For isolated cloud projects use --scope project. Retry prepare on the existing run; do not modify global cache inside the project agent."}
+            "prerequisite_command":prerequisite_command(project,plan,scope),
+            "action":"No separate BrainWhisk CLI installation is required. If bytes are missing or freshness expired, use the displayed Librarian prerequisite command in the normal network-enabled terminal; if already staged, inspect the candidates and consolidate exact approval instead of downloading again. Verify native providers separately. Retry prepare on this existing run; never write the global store from the project agent."}
     path=project_state/"preflights"/(uuid.uuid4().hex+".json")
     report["run_lock"]=str(path)
     lib.atomic_json(path,report)

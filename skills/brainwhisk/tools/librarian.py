@@ -609,15 +609,10 @@ def main():
             state,scope=dependency_state(args.project,"legacy" if args.project_only else args.scope,create=True)
             with locked(state):
                 if args.command == "prepare":
-                    source = GitSource()
-                    try:
-                        output = prepare(m, make_plan(m,args.mode,args.stack,args.depth,args.feature),state,source,args.offline,fresh=scope!="legacy",refresh=args.refresh)
-                        if not args.offline:
-                            import bootstrap
-                            bootstrap.stage_native(output,state,args.project,refresh=args.refresh)
-                        output["store"]=str(state);output["scope"]=scope
-                    finally:
-                        source.close()
+                    import bootstrap
+                    output=bootstrap.host_prepare(m,make_plan(m,args.mode,args.stack,args.depth,args.feature),
+                                                 state,args.project,offline=args.offline,fresh=scope!="legacy",refresh=args.refresh)
+                    output["scope"]=scope
                 elif args.command == "approve-batch":
                     output = approve_batch(m,state,read_json(args.file))
                 else:

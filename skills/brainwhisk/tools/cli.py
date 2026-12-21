@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BrainWhisk host-side dependency manager. No autonomous approval or escalation."""
+"""Optional advanced host maintenance and backwards-compatible launcher. Not required by BrainWhisk skills."""
 import argparse
 import json
 import os
@@ -44,7 +44,7 @@ def install_cli(project,scope,remove=False):
         target.parent.mkdir(parents=True,exist_ok=True)
         fd=os.open(target,os.O_WRONLY|os.O_CREAT|os.O_EXCL|getattr(os,"O_NOFOLLOW",0),0o700)
         with os.fdopen(fd,"w") as f:f.write(content)
-    return {"launcher":str(target),"removed":remove,"path_hint":str(target.parent),"note":"Add this directory to PATH yourself if necessary; no shell profiles modified."}
+    return {"launcher":str(target),"removed":remove,"path_hint":str(target.parent),"note":"Optional convenience only; normal skill invocation needs no launcher. Add this directory to PATH yourself if necessary; no shell profiles modified."}
 
 
 def command_version(name):
@@ -139,10 +139,7 @@ def host_prepare(project,scope,plan,refresh=False,repair=False):
     lib.readable_store(state)
     with lib.locked(state):
         quarantined=quarantine_corrupt(state,plan,repair)
-        source=lib.GitSource()
-        try:report=lib.prepare(MANIFEST,plan,state,source,fresh=True,refresh=refresh)
-        finally:source.close()
-        bootstrap.stage_native(report,state,project,refresh=refresh)
+        report=bootstrap.host_prepare(MANIFEST,plan,state,project,fresh=True,refresh=refresh)
         for moved in quarantined:
             if moved.get("kind")!="provider" or moved["id"] in report.get("native_setup",{}):continue
             key=moved["id"];npm=providers.Npm()

@@ -381,7 +381,7 @@
       },
       {
         "id": "content",
-        "description": "Join all selected market/search/AI evidence; reconcile discrepancies and synthesize content needs and sitemap",
+        "description": "Join all selected market/search/AI evidence; reconcile discrepancies, synthesize content needs, verified brand facts/unknowns, locale/voice, information architecture and conversion journeys",
         "skills": [
           "content-strategy"
         ],
@@ -410,11 +410,15 @@
       },
       {
         "id": "ux",
-        "description": "UX and design-system options",
+        "description": "Resolve business-specific information architecture, critical customer journeys, conversion goals, fact-checked content/voice and UX requirements before creative direction; reuse Sherlock evidence without repeating research.",
         "skills": [
           "ui-ux-pro-max"
         ],
-        "output": "ux-system"
+        "deep_skills": [
+          "content-strategy"
+        ],
+        "output": "experience-plan.json",
+        "design_evidence": "experience-plan"
       },
       {
         "id": "creative",
@@ -483,7 +487,7 @@
       },
       {
         "id": "critique",
-        "description": "Use actual Impeccable critique and browser renders; compare each candidate to its selected artboard, strongest source captures and explicit creative ambition, verify the signature experience, reject technically correct but bland compositions before the interactive Live session.",
+        "description": "Use actual Impeccable critique and browser renders; compare each candidate to its selected artboard, strongest source captures and explicit creative ambition, verify the signature experience, human-quality rendered copy and actual critical desktop/mobile task journeys; reject technically correct but bland compositions and dysfunctional flows before the interactive Live session.",
         "skills": [
           "impeccable", "playwright"
         ],
@@ -492,7 +496,7 @@
       },
       {
         "id": "live",
-        "description": "Boot actual Impeccable Live on a local prototype; open the app/page, keep Codex polling, let operator compare and select variants, record observed controls/event and result. A directory of HTML files is not Live.",
+        "description": "Boot native Impeccable against the exact target/root; open the operator-accessible app automatically where supported; keep the parent Codex foreground poll actively serviced, reply and repoll after every event, recover via native status/resume, verify a browser-to-agent-to-browser round trip and source persistence, then clean up on actual operator exit.",
         "skills": [
           "impeccable"
         ],
@@ -502,7 +506,7 @@
       },
       {
         "id": "visual-qa",
-        "description": "Rendered desktop/mobile, accessibility and interaction checks",
+        "description": "Rendered desktop/mobile, accessibility, natural copy/fact-check and critical journey regression checks after accepted Live edits; no checkout or account backend simulated as real",
         "skills": [
           "web-design-guidelines",
           "playwright"

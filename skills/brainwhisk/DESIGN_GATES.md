@@ -33,6 +33,8 @@ Keep human-readable research and screenshots private. For tracked deep work pass
 
 ## 2. Live readiness before prototyping
 
+Read [LIVE_SESSION.md](LIVE_SESSION.md), the mandatory native lifecycle coordination contract, in addition to the actual installed version reference. Validate the ability to open the operator-accessible browser, service a long-running foreground poll and use authorized local networking before expensive prototyping. The parent owns Live; read-only readiness is not a running Live session.
+
 Check the installed native Impeccable skill and runtime, exact version, and latest reviewed upstream setup. If missing, inspect the approved package and launch its authorized project installer using providers.py (see INTEGRATIONS.md). If a native skill is already installed, verify it can be used, its provenance/version and actual runtime; do not duplicate it. Read its installed Live reference and run a harmless version/status probe. Some Codex sessions need reload or local networking permission. Request only necessary host permissions; never bypass sandbox/security or trust unreviewed hooks. Record this actual JSON artifact at `picasso.live-ready`:
 
 ```json
@@ -43,11 +45,19 @@ Check the installed native Impeccable skill and runtime, exact version, and late
   "live_reference_path": "/actual/installed/reference/live.md",
   "probe_command": "actual command",
   "probe_result": "actual observed output",
+  "host":"actual host",
+  "browser_capability":"actual operator-accessible browser/preview capability",
+  "poll_capability":"actual supported foreground/yielded poll transport",
+  "network_readiness":"observed authorized runtime/network readiness",
   "runtime_verified": true
 }
 ```
 
 Example paths/values are placeholders. If the runtime is not functional, stop and resolve the blocker. Separate HTML files are not a substitute.
+
+## 2a. Experience architecture and natural copy before art direction
+
+At `picasso.ux` complete [EXPERIENCE_CONTRACT.md](EXPERIENCE_CONTRACT.md), using Sherlock's verified discovery when present and the existing Content Strategy/Product Marketing and UI/UX Pro Max skills on deep design. The `experience-plan.json` declares scope, language/voice, real verified/unknown facts, critical user journeys, view IDs, navigation, priority actions and conversion hypothesis. No generic page layout or predetermined aesthetic. All art directions preserve the same critical tasks while remaining freely distinct visually. Local prototypes never perform real transactions or submit personal data. Quick localized work remains lightweight.
 
 ## 3. Art direction, not themed templates
 
@@ -98,7 +108,7 @@ Use this `picasso.creative` artifact schema (fill the actual data, and repeat 2�
 }
 ```
 
-The example is intentionally incomplete; the validator requires the resolved project-specific brief, style origin (operator, brand, research or mixed), declared critical views, 2–3 concepts (and a reason for only two), at least three distinct references each and substantive structural differences. Do not select a global style preset. The agent determines real critical views for the scope, not merely a homepage. It validates structure, not creative quality. If art directions are generic or too alike, reject and rethink before making more code. Do not ask the operator to invent the layout; allow the operator to judge actual high-quality alternatives.
+The example is intentionally incomplete; critical view IDs must match the verified experience plan. The validator requires the resolved project-specific brief, style origin (operator, brand, research or mixed), declared critical views, 2–3 concepts (and a reason for only two), at least three distinct references each and substantive structural differences. Do not select a global style preset. The agent determines real critical views for the scope, not merely a homepage. It validates structure, not creative quality. If art directions are generic or too alike, reject and rethink before making more code. Do not ask the operator to invent the layout; allow the operator to judge actual high-quality alternatives.
 
 ## 3a. Signature experience direction — before artboards (deep)
 
@@ -203,7 +213,7 @@ After development of the local concept prototypes, use Impeccable and Playwright
 }
 ```
 
-Include all concepts, distinct actual browser screenshots, no recycled artboard images, no unresolved material visual defects. If no candidate meets the brief, reject/retry or block; do not present superficial concepts just because the runtime works. The validator verifies presence, correspondence and distinct image files, not subjective creative excellence.
+Include the [experience review extension](EXPERIENCE_CONTRACT.md) on every rendered concept: actual natural localized copy/factual review, primary task discovery, and passing desktop/mobile critical journeys with real browser evidence. Both visual ambition and functional/content quality are mandatory. Include all concepts, distinct actual browser screenshots, no recycled artboard images, no unresolved material visual defects. If no candidate meets the brief, reject/retry or block; do not present superficial concepts just because the runtime works. The validator verifies presence, correspondence and distinct image files, not subjective creative excellence.
 
 ## 4. Render real previews and start the real interactive session
 
@@ -214,11 +224,11 @@ Follow the **installed version** of Impeccable's Live reference and actual runti
 - https://impeccable.style/docs/generate/
 - https://github.com/pbakaus/impeccable/blob/main/skill/reference/live.md
 
-In Codex, invoke `$impeccable live` within the active project's agent session (or `$impeccable generate 3 ...` to compare a named element). The native skill starts the local helper; verify actual runtime, app URL and browser overlay. A static page or running HMR server can work. Current upstream boot uses the approved native executable's `live --allow-missing-context --dev-url --auto-config`; follow its real response and version-specific setup, including local app target and sandbox approvals as needed. Open the **app page**, not helper port, and service the native polling loop in the same foreground Codex session as documented. Do not invent the helper's port, fake controls, or simulate Live with a screenshot gallery. When user selects a section/requests variants, handle the actual event and reply through the native skill; continue polling for further interactions. Keep the session open while the operator compares; use documented status/resume if interrupted. Only close after actual operator choice/exit and perform provider cleanup. Do not snapshot unaccepted temporary variants when the live reference prohibits it. Re-check actual source and responsive behavior after acceptance.
+Follow [LIVE_SESSION.md](LIVE_SESSION.md) for precise parent-owned foreground polling, browser open, actual event/reply round trip, native recovery and exit evidence. In Codex, invoke `$impeccable live` within the active project's agent session (or `$impeccable generate 3 ...` to compare a named element). The native skill starts the local helper; verify actual runtime, app URL and browser overlay. A static page or running HMR server can work. Current upstream boot uses the approved native executable's `live --allow-missing-context --dev-url --auto-config`; follow its real response and version-specific setup, including local app target and sandbox approvals as needed. Open the **app page**, not helper port, and service the native polling loop in the same foreground Codex session as documented. Do not invent the helper's port, fake controls, or simulate Live with a screenshot gallery. When user selects a section/requests variants, handle the actual event and reply through the native skill; continue polling for further interactions. Keep the session open while the operator compares; use documented status/resume if interrupted. Only close after actual operator choice/exit and perform provider cleanup. Do not snapshot unaccepted temporary variants when the live reference prohibits it. Re-check actual source and responsive behavior after acceptance.
 
 Distinct full-site directions can be prepared as initial local previews; Live is for interactive comparison/refinement of the page and actual choices in the browser, not a magical guarantee of an original art direction. Use appropriate page-wide Steer and targeted generate/live to refine the composition, hierarchy and key sections. Avoid confining design work to one product card. Show and explain how to use the controls, confirm the operator actually has access. The operator must actually see and interact with Live when selected.
 
-At `picasso.live`, keep stage running while waiting for the operator. Finish verified only using actual session evidence such as:
+At `picasso.live`, keep stage running and actively service native events. Do not send a terminal response merely because a poll yielded. Finish verified only after actual operator exit/finish and native cleanup, using the full [LIVE_SESSION.md evidence extension](LIVE_SESSION.md) in addition to the following base fields:
 
 ```json
 {
@@ -233,7 +243,7 @@ At `picasso.live`, keep stage running while waiting for the operator. Finish ver
 }
 ```
 
-Allowed operator actions are accepted, discarded or finished. Do not manufacture an operator action. A browser or Live failure blocks the stage; do not mark it limited or verified.
+Allowed operator actions are accepted, discarded or finished. Actual event/reply/browser result, parent polling and cleanup evidence are mandatory; a toolbar image or generic poll string cannot prove edit connectivity. Explicitly declined edits require actual native Exit and honest not-tested disclosure. Do not manufacture an operator action. A browser or Live failure blocks the stage; do not mark it limited or verified.
 
 ## 5. Real visual critique and quality gate
 
@@ -266,7 +276,7 @@ Capture actual desktop and mobile evidence for each direction before or after th
 }
 ```
 
-Include all actual concept IDs and distinct screenshots. Every render also includes a `critical_views` array matching the declared brief, each object with `view_id`, `desktop_screenshot`, `mobile_screenshot` and `visual_observation`; capture every relevant screen for each concept. The overview preview can reuse its own corresponding critical-view screenshot pair, but different critical views must have different captures. Never certify subjective creativity or provenance from JSON. The runner validates minimum proof structure and prevents silent limited results, not whether an agent's statements are true. If material defects remain, rework or mark blocked. Final design selection is a separate human gate; production cannot start until approved.
+Include the [experience review extension](EXPERIENCE_CONTRACT.md) with post-Live substantive copy and desktop/mobile journey regression evidence for every render. Include all actual concept IDs and distinct screenshots. Every render also includes a `critical_views` array matching the declared brief, each object with `view_id`, `desktop_screenshot`, `mobile_screenshot` and `visual_observation`; capture every relevant screen for each concept. The overview preview can reuse its own corresponding critical-view screenshot pair, but different critical views must have different captures. Never certify subjective creativity or provenance from JSON. The runner validates minimum proof structure and prevents silent limited results, not whether an agent's statements are true. If material defects remain, rework or mark blocked. Final design selection is a separate human gate; production cannot start until approved.
 
 ## Reduced scope
 

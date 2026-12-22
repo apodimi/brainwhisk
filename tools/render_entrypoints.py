@@ -57,6 +57,9 @@ def stage_table(manifest, role):
             if d == "macgyver" and step["id"] == "target":
                 conditions.append("target gate before stack preflight")
             skills = ", ".join(f"`{x}`" for x in lib.resolve(manifest["skills"], step["skills"])) or "—"
+            if step.get("deep_skills"):
+                extra=[x for x in lib.resolve(manifest["skills"],step["deep_skills"]) if x not in lib.resolve(manifest["skills"],step["skills"])]
+                skills += "; deep: "+", ".join(f"`{x}`" for x in extra)
             rows.append(f"| `{d}.{step['id']}` | {skills} | {step['output']} | {'; '.join(conditions) or 'selected route'} |")
     if not rows:
         return ("## Maintenance route\n\n"

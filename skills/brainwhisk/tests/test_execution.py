@@ -63,6 +63,15 @@ class RunnerTests(Fixture):
         return dest
     def image(self,name):
         p=self.base/(name+".png");p.write_bytes(b"\x89PNG\r\n\x1a\n"+name.encode());return str(p)
+    def experience_plan(self,commerce=False):
+        views=[("home","home"),("detail","product" if commerce else "detail")]
+        if commerce:views += [("catalog","catalog"),("cart","cart"),("checkout","checkout-entry")]
+        return {"project_kind":"commerce" if commerce else "lead-generation","scope_kind":"full","scope_description":"fixture full","audience":"fixture audience","primary_goal":"fixture goal","locale":"el-GR","voice":"fixture voice","navigation_strategy":"fixture nav","primary_task_access":"fixture access","content_strategy":"fixture content","conversion_strategy":"fixture conversions","prototype_boundary":"fixture local only","transactions_simulated":True,"verified_facts":[{"id":"f1","fact":"fixture fact","source":"fixture source"}],"unknown_facts":["fixture unknown"],"views":[{"id":v,"role":role,"route_or_state":"/"+v,"purpose":"fixture","entry_point":"fixture","primary_action":"fixture","heading":"fixture heading","copy_intent":"fixture intent","claim_ids":["f1"] if v=="home" else []} for v,role in views],"journeys":[{"id":kind,"kind":kind,"goal":"fixture goal","steps":[{"view_id":"home","action":"fixture action","expected":"fixture expected"},{"view_id":view,"action":"fixture action","expected":"fixture expected"}]} for kind,view in ([("discover","catalog"),("product-selection","detail"),("cart-update","cart"),("checkout-entry","checkout")] if commerce else [("lead","detail")])]}
+    def experience_review(self,plan=None):
+        plan=plan or self.experience_plan()
+        return {"primary_task_discovery":"fixture observed prominent entry point","copy_review":{"method":"fixture","locale_check":"fixture","voice_check":"fixture","hierarchy_check":"fixture","changes":"fixture","ready":True,"unresolved_claims":[],"internal_placeholder_visible":False,"checked_fact_ids":["f1"],"samples":[{"view_id":v["id"],"visible_text":"fixture text","purpose":"fixture","observation":"fixture"} for v in plan["views"]]},"journey_checks":[{"journey_id":j["id"],"viewport":vp,"evidence":str(self.evidence),"test_observation":"fixture","steps":[{"view_id":step["view_id"],"observed":"fixture","passed":True} for step in j["steps"]]} for j in plan["journeys"] for vp in ("desktop","mobile")],"unresolved_material_functional_defects":[]}
+    def live_connection(self):
+        return {"host":"Codex","poll_mode":"codex-foreground","project_root":str(self.base),"target_path":str(self.evidence),"app_opened_url":"http://127.0.0.1:8000","browser_open_evidence":"fixture","session_owner":"fixture parent","cleanup_observation":"fixture","source_persistence_check":"fixture","source_persistence_verified":True,"helper_port":8001,"boot_evidence":str(self.evidence),"status_evidence":str(self.evidence),"poll_service_evidence":str(self.evidence),"cleanup_evidence":str(self.evidence),"pending_events_resolved":True,"handled_events":[{"event_id":"fixture-gen","type":"generate","agent_result":"fixture reply","browser_observation":"fixture mount","evidence":str(self.evidence),"poll_rearmed":True,"roundtrip_verified":True},{"event_id":"fixture-accept","type":"accept","agent_result":"fixture ack","browser_observation":"fixture source","evidence":str(self.evidence),"poll_rearmed":True,"roundtrip_verified":True},{"event_id":"fixture-exit","type":"exit","agent_result":"fixture cleanup","browser_observation":"fixture exit","evidence":str(self.evidence)}]}
     def design_evidence(self,r,sid):
         # Synthetic evidence fixtures ONLY; these do not run any browser or provider.
         rule=runner.design_contract.required(r["stages"][sid]["spec"],r["depth"])
@@ -72,6 +81,8 @@ class RunnerTests(Fixture):
             for i in range(12):
                 research.add_source(doc,self.base,"https://"+str(i)+".example"+str(i)+".com","adjacent" if i<3 else "cross-industry","visual","fixture observation","fixture principle","fixture fit",sector="architecture" if i%2 else "fashion",screenshot=self.image("source-"+str(i)),reference_use="inspiration" if i<6 else "avoid",search_scope="global",search_query=f"fixture distinct query {i}",search_language="en")
             self.record_fixture_channels(doc)
+        elif rule=="experience-plan":
+            doc=self.experience_plan()
         elif rule=="concepts":
             ref=runner.design_contract.previous(r,"picasso.references")
             ids=[x["id"] for x in ref["sources"]]
@@ -87,14 +98,14 @@ class RunnerTests(Fixture):
         elif rule=="motion-review":
             doc={"unresolved_material_visual_defects":[],"moments":[{"concept_id":c,"approach":"motion" if c=="a" else "stillness","observed_behavior":"fixture","task_check":"fixture","reduced_motion_observation":"fixture","review_findings":"fixture","changes":"fixture","reduced_motion_verified":True,"captures":[self.image(c+"-motion-"+str(i)) for i in range(2 if c=="a" else 1)]} for c in ("a","b")]}
         elif rule=="pre-live-review":
-            doc={"review_method":"fixture","unresolved_material_visual_defects":[],"renders":[{"concept_id":c,"desktop_screenshot":self.image(c+"-review-desktop"),"mobile_screenshot":self.image(c+"-review-mobile"),"artboard_comparison":"fixture","reference_comparison":"fixture","brand_specific_strength":"fixture","genericity_check":"fixture","creative_ambition_check":"fixture","signature_moment_observed":"fixture","ambition_met":True,"changes":"fixture","decision":"ready"} for c in ("a","b")]}
+            doc={"review_method":"fixture","unresolved_material_visual_defects":[],"renders":[{"concept_id":c,"desktop_screenshot":self.image(c+"-review-desktop"),"mobile_screenshot":self.image(c+"-review-mobile"),"artboard_comparison":"fixture","reference_comparison":"fixture","brand_specific_strength":"fixture","genericity_check":"fixture","creative_ambition_check":"fixture","signature_moment_observed":"fixture","ambition_met":True,"changes":"fixture","decision":"ready",**self.experience_review()} for c in ("a","b")]}
         elif rule=="live-ready":
             sk=self.base/"SKILL.md";sk.write_text("fixture, never executed")
-            doc={"provider_version":"fixture","skill_path":str(sk),"runtime_path":str(self.evidence),"live_reference_path":str(self.evidence),"probe_command":"fixture","probe_result":"synthetic","runtime_verified":True}
+            doc={"provider_version":"fixture","skill_path":str(sk),"runtime_path":str(self.evidence),"live_reference_path":str(self.evidence),"probe_command":"fixture","probe_result":"synthetic","host":"Codex","browser_capability":"fixture","poll_capability":"fixture","network_readiness":"fixture","runtime_verified":True}
         elif rule=="live":
-            doc={"page_url":"http://127.0.0.1:8000","provider_version":"fixture","boot_command":"fixture","boot_result":"fixture","poll_event":"synthetic","operator_action":"accepted","selection":"fixture","operator_preview_access":"fixture","overlay_observed":True,"poll_observed":True,"overlay_screenshot":self.image("overlay")}
+            doc={"page_url":"http://127.0.0.1:8000","provider_version":"fixture","boot_command":"fixture","boot_result":"fixture","poll_event":"synthetic","operator_action":"accepted","selection":"fixture","operator_preview_access":"fixture","overlay_observed":True,"poll_observed":True,"overlay_screenshot":self.image("overlay"),**self.live_connection()}
         elif rule=="renders":
-            doc={"critique_method":"fixture","brand_specific_strength":"fixture","generic_patterns_rejected":"fixture","critical_flow_check":"fixture","preview_url":"http://127.0.0.1:8000","preview_access_evidence":"fixture","preview_reachable":True,"unresolved_material_visual_defects":[],"renders":[{"concept_id":c,"desktop_screenshot":self.image(c+"desktop"),"mobile_screenshot":self.image(c+"mobile"),"visual_observation":"fixture","critical_views":[{"view_id":v,"desktop_screenshot":self.image(c+v+"desktop"),"mobile_screenshot":self.image(c+v+"mobile"),"visual_observation":"fixture"} for v in ("home","detail")]} for c in ("a","b")]}
+            doc={"critique_method":"fixture","brand_specific_strength":"fixture","generic_patterns_rejected":"fixture","critical_flow_check":"fixture","preview_url":"http://127.0.0.1:8000","preview_access_evidence":"fixture","preview_reachable":True,"unresolved_material_visual_defects":[],"renders":[{"concept_id":c,"desktop_screenshot":self.image(c+"desktop"),"mobile_screenshot":self.image(c+"mobile"),"visual_observation":"fixture","critical_views":[{"view_id":v,"desktop_screenshot":self.image(c+v+"desktop"),"mobile_screenshot":self.image(c+v+"mobile"),"visual_observation":"fixture"} for v in ("home","detail")],**self.experience_review()} for c in ("a","b")]}
         dest=self.base/(sid+".json");dest.write_text(json.dumps(doc));return dest
     def finish(self,r,sid,outcome="verified"):
         st=runner.item(r,sid)
@@ -256,7 +267,8 @@ class RunnerTests(Fixture):
         for s in doc["sources"]:s["screenshot"]=doc["sources"][0]["screenshot"]
         p.write_text(json.dumps(doc))
         with self.assertRaises(ValueError):runner.design_contract.validate("references",p,r)
-        self.take(r,"picasso.references");self.finish(r,"picasso.references")
+        for sid in ("picasso.references","picasso.live-ready","picasso.ux"):
+            self.take(r,sid);self.finish(r,sid)
         p=self.design_evidence(r,"picasso.creative");doc=json.loads(p.read_text())
         for k in runner.design_contract.FIELDS:doc["concepts"][1][k]=doc["concepts"][0][k]
         p.write_text(json.dumps(doc))
@@ -285,6 +297,9 @@ class RunnerTests(Fixture):
             self.take(r,sid);self.finish(r,sid)
         p=self.design_evidence(r,"picasso.creative");doc=json.loads(p.read_text())
         doc["brief"]["style_origin"]="global preset";p.write_text(json.dumps(doc))
+        with self.assertRaises(ValueError):runner.design_contract.validate("concepts",p,r)
+        p=self.design_evidence(r,"picasso.creative");doc=json.loads(p.read_text())
+        doc["brief"]["critical_views"].pop();p.write_text(json.dumps(doc))
         with self.assertRaises(ValueError):runner.design_contract.validate("concepts",p,r)
         self.take(r,"picasso.creative");self.finish(r,"picasso.creative")
         p=self.design_evidence(r,"picasso.visual-qa");doc=json.loads(p.read_text())
@@ -331,6 +346,78 @@ class RunnerTests(Fixture):
         with self.assertRaises(ValueError):runner.design_contract.validate("pre-live-review",p,r)
         self.take(r,"picasso.critique");self.finish(r,"picasso.critique")
         self.assertTrue(runner.ready(r,"picasso.live"))
+
+    def test_commerce_architecture_requires_real_market_tasks_not_just_home(self):
+        plan=self.experience_plan(commerce=True)
+        runner.design_contract.validate_experience_plan(plan)
+        d=json.loads(json.dumps(plan));d["views"]=[v for v in d["views"] if v["role"]!="checkout-entry"]
+        with self.assertRaises(ValueError):runner.design_contract.validate_experience_plan(d)
+        d=json.loads(json.dumps(plan));d["journeys"]=[j for j in d["journeys"] if j["kind"]!="cart-update"]
+        with self.assertRaises(ValueError):runner.design_contract.validate_experience_plan(d)
+        d=json.loads(json.dumps(plan));d["views"][0]["claim_ids"]=["made-up-date"]
+        with self.assertRaises(ValueError):runner.design_contract.validate_experience_plan(d)
+        d=json.loads(json.dumps(plan));d["transactions_simulated"]=False
+        with self.assertRaises(ValueError):runner.design_contract.validate_experience_plan(d)
+        partial=self.experience_plan();partial["project_kind"]="commerce";partial["scope_kind"]="partial";partial["scope_exclusions"]="Only landing page and product view"
+        runner.design_contract.validate_experience_plan(partial)
+        runner.design_contract.validate_experience_plan(self.experience_plan()) # no e-commerce template for other products
+
+    def test_copy_and_journey_regressions_block_both_reviews(self):
+        plan=self.experience_plan(commerce=True)
+        valid=self.experience_review(plan)
+        runner.design_contract.validate_experience_review(valid,plan)
+        for modify in (
+            lambda d:d["copy_review"].update(unresolved_claims=["unverified shipping"]),
+            lambda d:d["copy_review"].update(internal_placeholder_visible=True),
+            lambda d:d["copy_review"].update(ready=False),
+            lambda d:d["copy_review"].update(checked_fact_ids=[]),
+            lambda d:d["copy_review"]["samples"].pop(),
+            lambda d:d["journey_checks"].pop(),
+            lambda d:d["journey_checks"][0]["steps"][1].update(passed=False),
+            lambda d:d["journey_checks"][0].update(evidence="/not/an/actual/file"),
+            lambda d:d.update(unresolved_material_functional_defects=["cart loses items"]),
+        ):
+            changed=json.loads(json.dumps(valid));modify(changed)
+            with self.assertRaises(ValueError):runner.design_contract.validate_experience_review(changed,plan)
+        r=runner.new_run(M,"design","undecided","deep",[])
+        self.preflight(r,"picasso")
+        # Full fixture execution already covers success through pre-Live and final QA.
+        self.advance(r,"picasso")
+        for sid,rule in (("picasso.critique","pre-live-review"),("picasso.visual-qa","renders")):
+            p=self.design_evidence(r,sid);d=json.loads(p.read_text());d["renders"][0]["journey_checks"].pop();p.write_text(json.dumps(d))
+            with self.assertRaises(ValueError):runner.design_contract.validate(rule,p,r)
+
+    def test_live_requires_serviced_roundtrip_and_terminal_cleanup(self):
+        r=runner.new_run(M,"design","undecided","deep",[])
+        p=self.design_evidence(r,"picasso.live");valid=json.loads(p.read_text())
+        runner.design_contract.validate("live",p,r)
+        # Native generation and accept can use the same session identifier.
+        d=json.loads(json.dumps(valid));d["handled_events"][1]["event_id"]=d["handled_events"][0]["event_id"];p.write_text(json.dumps(d))
+        runner.design_contract.validate("live",p,r)
+        for modify in (
+            lambda d:d.update(poll_mode="background"),
+            lambda d:d.update(app_opened_url="http://127.0.0.1:8001"),
+            lambda d:d.update(pending_events_resolved=False),
+            lambda d:d.update(source_persistence_verified=False),
+            lambda d:d["handled_events"][0].update(poll_rearmed=False),
+            lambda d:d.update(handled_events=[d["handled_events"][-1]]),
+            lambda d:d["handled_events"].pop(),
+            lambda d:d.update(poll_service_evidence="/not/an/actual/file"),
+        ):
+            d=json.loads(json.dumps(valid));modify(d);p.write_text(json.dumps(d))
+            with self.assertRaises(ValueError):runner.design_contract.validate("live",p,r)
+        # User may decline editing; don't claim edits worked, but actual native exit proves a real event.
+        d=json.loads(json.dumps(valid));d.update(operator_action="finished",handled_events=[d["handled_events"][-1]],edit_test_declined=True,edit_test_decline_reason="fixture explicit operator choice")
+        p.write_text(json.dumps(d));runner.design_contract.validate("live",p,r)
+
+    def test_content_specialists_deep_only_and_reuse_studio_registry(self):
+        def selected(depth):
+            plan=lib.make_plan(M,"design","undecided",depth,[])
+            return next(s["skills"] for s in plan["stages"] if s["id"]=="picasso.ux")
+        self.assertIn("content-strategy",selected("deep"))
+        self.assertIn("product-marketing",selected("deep"))
+        self.assertNotIn("content-strategy",selected("quick"))
+        self.assertEqual(len(lib.make_plan(M,"studio","undecided","deep",[])["skills"]),19)
 
     def test_design_routes_default_creative_features_only_for_substantial_or_requested(self):
         deep=lib.make_plan(M,"design","undecided","deep",[])

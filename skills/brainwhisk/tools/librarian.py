@@ -54,7 +54,7 @@ def validate(m):
         for stage in stages:
             demand(stage["id"] not in seen, f"Duplicate stage in {director}")
             seen.add(stage["id"])
-            demand(all(i in skills for i in stage["skills"]), f"Unknown skill in {director}")
+            demand(all(i in skills for i in stage["skills"]+stage.get("deep_skills",[])), f"Unknown skill in {director}")
             demand(set(stage.get("stacks", [])) <= set(STACKS), "Invalid stack condition")
             demand(stage.get("feature", "") in ("", *FEATURES), "Invalid feature condition")
             demand(stage.get("depth", "quick") in ("quick", "deep"), "Invalid depth condition")
@@ -128,7 +128,7 @@ def make_plan(m, mode, stack, depth, features):
                 entry["gate"] = "design"
             if step["id"] == "target" and director == "macgyver":
                 entry["gate"] = "stack"
-            entry["skills"] = resolve(m["skills"], step["skills"])
+            entry["skills"] = resolve(m["skills"], step["skills"] + (step.get("deep_skills",[]) if depth=="deep" else []))
             stages.append(entry)
             ids.extend(entry["skills"])
         if director == "macgyver" and stack == "undecided":

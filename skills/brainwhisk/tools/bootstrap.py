@@ -191,6 +191,7 @@ def installed_report(manifest,plan,project,scope="auto",state=None):
     blocked={k:v["status"] for k,v in report["dependencies"].items() if v["status"] not in installed.READY}
     if blocked:
         report["recovery"]={"dependencies":blocked,"install_commands":report["install_commands"],
+            "native_install_commands":{k:v["install_command"] for k,v in report["dependencies"].items() if k in blocked and v.get("install_command")},
             "action":"Use the exact standard Skills CLI commands only for missing or invalid installations in the operator terminal. Reload the agent if needed. Verify native providers separately from the actual installed runtime. Retry prepare on the existing run. No BrainWhisk download/cache/approval step is required."}
     return report
 

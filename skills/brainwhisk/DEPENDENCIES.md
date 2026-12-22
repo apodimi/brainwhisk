@@ -1,6 +1,6 @@
 # Dependencies — installed skills first
 
-[skills.json](skills.json) remains the single source of truth for all 43 specialist identities, prerequisites, ordered stages, stacks and features. BrainWhisk is an orchestrator, not a package manager. Install or update ordinary skills with the standard Skills CLI (or Find Skills) in the authorized operator terminal. The generated [install-dependencies.sh](install-dependencies.sh) lists all 40 Git-based skills. Impeccable, WooCommerce native packs and Codex Security remain provider-specific.
+[skills.json](skills.json) remains the single source of truth for all 43 specialist identities, prerequisites, ordered stages, stacks and features. BrainWhisk is an orchestrator, not a package manager. Install or update ordinary skills with the standard Skills CLI (or Find Skills) in the authorized operator terminal. The generated [install-dependencies.sh](install-dependencies.sh) lists all 40 Git-based skills. The same setup includes the official Impeccable installer (without optional hooks); WooCommerce native packs and Codex Security remain provider-specific.
 
 ## Normal operation
 
@@ -31,7 +31,7 @@ Use `--scope project` before `check` only for an authorized project installation
 
 An ordinary skill install alone cannot satisfy the native Impeccable Live gate. For a selected deep design route, use the official installed native Impeccable distribution, observe its version and runtime, actual detector/Live reference and later the real operator-accessible interactive Live session. Taste is a standard installed `design-taste-frontend` skill; verify its required scripts and guides using Node 22+. Do not replace a missing mandatory skill with manual HTML.
 
-If Impeccable is absent, use official provider-specific installation instructions in [INTEGRATIONS.md](INTEGRATIONS.md). The optional versioned provider manager can prepare, inspect, approve and activate a specific native package; it is not an ordinary-skill dependency installer. Obtain authorization for actual version, command, scope and permissions before any activation or hooks. Reuse an existing installation rather than installing again.
+If Impeccable is absent, run the official pinned installer in the normal authorized terminal: `npx impeccable@4.13.16 install --providers=codex --scope=global --no-hooks` (or `--scope=project` from the target project directory). Skip installation if the native skill is already present; verify that installation instead. Reload Codex. The version is the operator-reported pinned setup version, not a claim of latest upstream. See [INTEGRATIONS.md](INTEGRATIONS.md). The optional versioned provider manager can prepare, inspect, approve and activate a specific native package; it is not an ordinary-skill dependency installer. Obtain authorization for actual version, command, scope and permissions before any activation or hooks. Reuse an existing installation rather than installing again.
 
 Supply native evidence during the tracked phase validation:
 

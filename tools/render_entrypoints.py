@@ -12,6 +12,7 @@ CORE = REPO / "skills" / "brainwhisk"
 sys.path.insert(0, str(CORE / "tools"))
 import install
 import librarian as lib
+import installed
 
 SHARED = """## Runtime contract — act, do not merely narrate
 
@@ -156,13 +157,15 @@ def install_script(manifest):
            "    *) printf 'Usage: bash install-dependencies.sh [--project] [--yes]\\n' >&2; exit 2 ;;",
            '  esac', 'done', '',
            '# Install exact named skills from curated upstreams; retain Skills CLI security checks.',
-           '# --yes is opt-in. No wildcard selection, search-result substitution or automatic native activation.',
+           '# --yes is opt-in. Explicit operator setup only; no wildcard selection or search-result substitution.',
            '# Stop on a failed repository install; rerun after resolving the reported failure.', '']
     for repo,names in groups.items():
         lines.append('npx skills add '+repo+' "$scope" --agent codex --full-depth --audit --skill '+" ".join(names)+' ${confirm[@]+"${confirm[@]}"}')
-    lines.extend(['', "# Native providers are not ordinary Git skill packages:"])
+    lines.extend(['', '# Install official Impeccable without optional hooks. Live still needs runtime verification.',
+                  installed.impeccable_command("global").replace("--scope=global",'--scope="${scope#--}"'),
+                  '', "# Other native providers are not ordinary Git skill packages:"])
     for key,spec in native:
-        lines.append(f"# {key}: {spec['url']}")
+        if key!="impeccable":lines.append(f"# {key}: {spec['url']}")
     lines.extend(["printf '%s\\n' 'Skills CLI installation commands completed.' ",
                   "printf '%s\\n' 'Check installed skills with: npx skills list --global (or --project).'",
                   "printf '%s\\n' 'Native providers require actual runtime verification; see DEPENDENCIES.md.'"])
@@ -183,6 +186,7 @@ def render_readme(manifest,source):
     _,right=rest.split(end,1)
     commands=[line.replace('"$scope"','--global').split(' ${confirm',1)[0]+' --yes'
               for line in install_script(manifest).splitlines() if line.startswith("npx skills add ")]
+    commands.append(installed.impeccable_command("global"))
     command=(" && "+chr(92)+"\n").join(commands)
     return left+begin+"\n```bash\n"+command+"\n```\n"+end+right
 

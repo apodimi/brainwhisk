@@ -134,6 +134,15 @@ class InstalledTests(unittest.TestCase):
         old="f794e5a058cb29ff87816958fafa52bbe339078815c6049b9b1ce0393381bffc"
         self.assertTrue(runner.compatible_manifest(old,new));self.assertFalse(runner.compatible_manifest("bad",new))
 
+    def test_missing_native_has_exact_install_command_existing_has_no_reinstall(self):
+        plan={"skills":["impeccable"]}
+        report=bootstrap.installed_report(M,plan,self.project)
+        self.assertEqual(report["recovery"]["native_install_commands"]["impeccable"],installed.impeccable_command("global"))
+        _,root=self.native()
+        report=bootstrap.installed_report(M,plan,self.project)
+        self.assertEqual(report["recovery"]["native_install_commands"],{})
+        self.assertIn(str(root/"SKILL.md"),report["dependencies"]["impeccable"]["installed_candidates"])
+
     def test_xdg_lock_location(self):
         with patch.dict(os.environ,{"XDG_STATE_HOME":str(self.home/"state")}):
             self.install("frontend-design")

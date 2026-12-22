@@ -76,6 +76,7 @@ class CatalogTests(unittest.TestCase):
         self.assertLess(start.index("### 2. Install the 40 specialist skills globally"),start.index("### 3. Install BrainWhisk globally"))
         command=start.split("<!-- BEGIN GENERATED INSTALL COMMAND -->",1)[1].split("<!-- END GENERATED INSTALL COMMAND -->",1)[0]
         self.assertEqual(len(re.findall(r"^npx skills add ",command,re.M)),12)
+        self.assertIn("npx impeccable@4.13.16 install --providers=codex --scope=global --no-hooks",command)
         import shlex
         actual=set()
         for line in command.splitlines():
@@ -113,9 +114,10 @@ class CatalogTests(unittest.TestCase):
                 result=subprocess.run(["bash",str(script),*opts],env=env,capture_output=True,text=True)
                 self.assertEqual(result.returncode,0,result.stderr)
                 calls=[line.split() for line in log.read_text().splitlines()]
-                self.assertEqual(len(calls),len({r for r,n in expected}))
+                self.assertEqual(len(calls),len({r for r,n in expected})+1)
+                self.assertEqual(calls[-1],["impeccable@4.13.16","install","--providers=codex","--scope="+scope[2:],"--no-hooks"])
                 actual=set()
-                for argv in calls:
+                for argv in calls[:-1]:
                     self.assertEqual(argv[:2],["skills","add"])
                     self.assertIn(scope,argv)
                     self.assertIn("--audit",argv)

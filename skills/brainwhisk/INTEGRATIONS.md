@@ -16,7 +16,19 @@ Follow [SECURITY_POLICY.md](SECURITY_POLICY.md) before provider activation: veri
 
 Do not connect both browsers by default or install multiple providers with overlapping purposes. Do not treat a gallery listing as visual evidence; open its linked real site. An inaccessible or paid gallery is a reason to use another source, not a reason to stop exploring or invent examples.
 
-## Npm-managed provider workflow
+## Standard Impeccable installation (Codex)
+
+The README dependency setup includes the official pinned installer. To install it separately in the normal operator terminal:
+
+```sh
+npx impeccable@4.13.16 install --providers=codex --scope=global --no-hooks
+# Or from the actual project directory, for project-only installation:
+npx impeccable@4.13.16 install --providers=codex --scope=project --no-hooks
+```
+
+The official [installer](https://impeccable.style/tutorials/getting-started/) supports either scope; [the hook option](https://impeccable.style/docs/hooks/) skips optional automatic hooks. Reload Codex and verify the actual skill and runtime; run explicit design checks where automatic hooks are not active. The pinned version is the operator-reported setup version, not a claim of the latest release. Do not reinstall an existing verified distribution. This explicit native installation does not require the optional provider staging workflow below.
+
+## Optional npm-managed provider workflow
 
 ```sh
 python3 tools/providers.py --project /path/to/project list

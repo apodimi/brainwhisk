@@ -14,7 +14,7 @@ for arg in "$@"; do
 done
 
 # Install exact named skills from curated upstreams; retain Skills CLI security checks.
-# --yes is opt-in. No wildcard selection, search-result substitution or automatic native activation.
+# --yes is opt-in. Explicit operator setup only; no wildcard selection or search-result substitution.
 # Stop on a failed repository install; rerun after resolving the reported failure.
 
 npx skills add anthropics/skills "$scope" --agent codex --full-depth --audit --skill frontend-design ${confirm[@]+"${confirm[@]}"}
@@ -30,8 +30,10 @@ npx skills add addyosmani/agent-skills "$scope" --agent codex --full-depth --aud
 npx skills add addyosmani/web-quality-skills "$scope" --agent codex --full-depth --audit --skill web-quality-audit seo ${confirm[@]+"${confirm[@]}"}
 npx skills add emilkowalski/skills "$scope" --agent codex --full-depth --audit --skill ui-research prototype review-animations find-animation-opportunities break-ui emil-design-eng ${confirm[@]+"${confirm[@]}"}
 
-# Native providers are not ordinary Git skill packages:
-# impeccable: https://impeccable.style/docs
+# Install official Impeccable without optional hooks. Live still needs runtime verification.
+npx impeccable@4.13.16 install --providers=codex --scope="${scope#--}" --no-hooks
+
+# Other native providers are not ordinary Git skill packages:
 # woocommerce: https://github.com/woocommerce/agent-skills
 # codex-security: https://github.com/openai/codex-security
 printf '%s\n' 'Skills CLI installation commands completed.' 

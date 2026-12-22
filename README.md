@@ -53,7 +53,7 @@ BrainWhisk aims to make research, creative synthesis and verification deliberate
 
 #### Specialist skill prerequisites
 
-First install the 40 ordinary specialist skills (step 2), then BrainWhisk (step 3). The registry determines the exact upstream identities, transitive order and feature/stack conditions. This table describes the default deep routes; entries are BrainWhisk registry IDs linked to their actual public upstream projects. They are not commands to manually install every skill through skills.sh, and they are not claims of installed dependencies.
+First install the 40 ordinary specialist skills and native Impeccable (step 2), then BrainWhisk (step 3). The registry determines the exact upstream identities, transitive order and feature/stack conditions. This table describes the default deep routes; entries are BrainWhisk registry IDs linked to their actual public upstream projects. They are not commands to manually install every skill through skills.sh, and they are not claims of installed dependencies.
 
 <details>
 <summary>View all specialist prerequisites by Director, stack and feature</summary>
@@ -92,9 +92,9 @@ Registered extras not automatically selected by these routes: [wp-plugin-develop
 
 The design-specific dependencies are mandatory when selected, not general suggestions. Repeat setup for a different stack or additional feature only when needed. The official compact Taste distribution includes its scripts and assets; native Impeccable and its Live capability require actual installation and verification. Browser/MCP setup, WooCommerce native packs, optional Codex Security and real SEO metrics have separate requirements in [provider integrations](skills/brainwhisk/INTEGRATIONS.md).
 
-### 2. Install the 40 specialist skills globally
+### 2. Install the 40 specialist skills globally + Impeccable
 
-Copy and paste this single command into your terminal. It installs the exact 40 Git-based skills from the 12 registered upstream repositories with the standard [Skills CLI](https://github.com/vercel-labs/skills), retaining its audit checks. Already installed? Skip this step.
+Copy and paste this single command into your terminal. It installs the exact 40 Git-based skills from the 12 registered upstream repositories with the standard [Skills CLI](https://github.com/vercel-labs/skills), retaining its audit checks, followed by the official pinned Impeccable installer for Codex without optional hooks. Already installed? Skip this step.
 
 <!-- BEGIN GENERATED INSTALL COMMAND -->
 ```bash
@@ -109,9 +109,18 @@ npx skills add Leonxlnx/taste-skill --global --agent codex --full-depth --audit 
 npx skills add 21st-dev/skill --global --agent codex --full-depth --audit --skill 21st --yes && \
 npx skills add addyosmani/agent-skills --global --agent codex --full-depth --audit --skill interview-me idea-refine spec-driven-development source-driven-development code-simplification code-review-and-quality security-and-hardening accessibility-engineering planning-and-task-breakdown frontend-ui-engineering api-and-interface-design test-driven-development debugging-and-error-recovery --yes && \
 npx skills add addyosmani/web-quality-skills --global --agent codex --full-depth --audit --skill web-quality-audit seo --yes && \
-npx skills add emilkowalski/skills --global --agent codex --full-depth --audit --skill ui-research prototype review-animations find-animation-opportunities break-ui emil-design-eng --yes
+npx skills add emilkowalski/skills --global --agent codex --full-depth --audit --skill ui-research prototype review-animations find-animation-opportunities break-ui emil-design-eng --yes && \
+npx impeccable@4.13.16 install --providers=codex --scope=global --no-hooks
 ```
 <!-- END GENERATED INSTALL COMMAND -->
+
+For a project-only Impeccable installation, run in that project directory instead:
+
+```bash
+npx impeccable@4.13.16 install --providers=codex --scope=project --no-hooks
+```
+
+The Impeccable command uses the version reported by the current Codex setup. Reload Codex after installation; Picasso verifies the actual installed runtime and Live session. See the [official installer](https://impeccable.style/tutorials/getting-started/) and [hook options](https://impeccable.style/docs/hooks/). No additional native setup is required for an already verified installation.
 
 ### 3. Install BrainWhisk globally
 
@@ -121,7 +130,7 @@ npx skills add apodimi/brainwhisk --global --agent codex --skill '*' --yes
 
 Already installed? Update just BrainWhisk: `npx skills update --global --source apodimi/brainwhisk`.
 
-That's it. Open Codex in your project and invoke a Director. You do not need Find Skills, a separate installer, a custom CLI, a cache or a manual preparation command. For actual native Impeccable Live, WooCommerce packs and Codex Security, see [native integration prerequisites](skills/brainwhisk/INTEGRATIONS.md) only if the selected workflow needs them. These are native runtimes, not ordinary Git skills.
+That's it. Open Codex in your project and invoke a Director. You do not need Find Skills, a separate installer, a custom CLI, a cache or a manual preparation command. Impeccable is installed in step 2; its Live runtime still requires actual in-host verification. For WooCommerce packs and Codex Security, see [native integration prerequisites](skills/brainwhisk/INTEGRATIONS.md) only if the selected workflow needs them. These are native runtimes, not ordinary Git skills.
 
 ### 4. Use the skill directly
 

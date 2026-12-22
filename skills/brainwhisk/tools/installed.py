@@ -7,6 +7,14 @@ import shlex
 import librarian as lib
 
 READY = {"installed-verified", "external-verified"}
+# Pinned operator-reported installer version; native installation is explicit.
+IMPECCABLE_INSTALL_VERSION = "4.13.16"
+
+
+def impeccable_command(scope="global"):
+    lib.demand(scope in ("global","project"),"Invalid native installer scope")
+    return f"npx impeccable@{IMPECCABLE_INSTALL_VERSION} install --providers=codex --scope={scope} --no-hooks"
+
 
 
 def scope_for(scope):
@@ -122,6 +130,17 @@ def inspect(manifest, plan, project, scope="auto"):
         if spec["kind"] == "external":
             results[key] = {"status":"external-setup", "repo":spec["repo"],"name":spec.get("name"),
                             "url":spec["url"],"setup":spec["setup"],"dependency_source":"installed"}
+            if key == "impeccable":
+                candidates=[]
+                for native_scope in ("project","global"):
+                    for base in skill_roots(project,native_scope):
+                        entry=base/"impeccable/SKILL.md"
+                        if entry.is_file():candidates.append(str(entry))
+                results[key]["installed_candidates"]=candidates
+                results[key]["setup"]="Verify existing native distribution and actual runtime first. If absent, ask the operator to run the official installer in the normal terminal (no hooks); reload and verify Live."
+                if not candidates:
+                    results[key]["install_command"]=impeccable_command(scope)
+                    results[key]["project_install_command"]=impeccable_command("project")
             continue
         rec = validate_skill(spec, records, project, scope) if not error else {"status":error}
         results[key] = {"repo":spec["repo"],"name":spec["name"],**rec}

@@ -3,11 +3,11 @@
 ## Dependency-driven execution
 Use the execution ledger commands in [RUNBOOK.md](../RUNBOOK.md) to examine real active time, leases, tasks and limits. Extend budgets only with operator agreement; never claim cost or token counts without telemetry.
 
-Use the selected run plan from [skills.json](../skills.json) and [Librarian's report](../DEPENDENCIES.md) to avoid installing unrelated skills. Prefer valid already installed specialists and evidence. Do not require repeated setup or unnecessary downloads.
+Use the selected run plan from [skills.json](../skills.json) and [Librarian's report](../DEPENDENCIES.md) to avoid installing unrelated skills. Prefer valid already installed specialists and evidence. Run independent ready read-only stages in parallel where supported; never skip required dependency joins or quality/security checks. Do not require repeated setup or unnecessary downloads.
 ## Mission
 Optimize elapsed time, context, cost and human effort without sacrificing required quality.
 ## Workflow
-Identify task size, uncertainty, risk and budget. Recommend quick, focused, full or review-only routing. Allocate research and refinement effort to decisions with highest impact. Reuse verified artifacts, load relevant references only, parallelize independent work when supported and avoid duplicate agents. Track actual measurements when available; label estimates and never invent token or monetary costs.
+Identify task size, uncertainty, risk and budget. Recommend quick, focused, full or review-only routing. Allocate research and refinement effort to decisions with highest impact. Reuse verified artifacts, load relevant references only, parallelize independent work when supported and avoid duplicate agents. Track actual measurements when available; use the runner status fields `stage_seconds`, `wall_seconds` and `active_seconds` to identify the real bottleneck; label estimates and never invent token or monetary costs.
 ## Controls
 Default to two refinement rounds; extend for material defects with justification. Stop when acceptance criteria are met or marginal benefit is low. Escalate before exceeding agreed budget or incurring new charges. Do not skip security, accessibility or correctness checks merely to save time.
 ## Exceptions

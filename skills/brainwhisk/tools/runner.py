@@ -88,32 +88,38 @@ def verified_artifact(stage):
         return False
 
 
-def ready(r,sid):
+def ready(r,sid,checks=None):
     s=item(r,sid)
-    checked=set()
+    # Share integrity results only inside one read-only report. Every new command
+    # rehashes the actual evidence; never persist a stale success cache.
+    checked={} if checks is None else checks
     def valid(d):
-        if d in checked:return True
+        if d in checked:return checked[d]
         q=item(r,d)
-        if q["status"] not in TERM or not verified_artifact(q):return False
-        if not all(valid(p) for p in q["spec"]["after"]):return False
-        checked.add(d);return True
+        checked[d]=(q["status"] in TERM and verified_artifact(q) and all(valid(p) for p in q["spec"]["after"]))
+        return checked[d]
     return not r["cancelled"] and s["status"]=="pending" and all(valid(d) for d in s["spec"]["after"])
 
 
 def report(r):
     states={sid:s["status"] for sid,s in r["stages"].items()}
+    checks={}
+    ready_ids=[sid for sid in states if ready(r,sid,checks)]
+    stamp=now()
+    stage_seconds={sid:round(s["elapsed"]+(max(0,stamp-s["started"]) if s["status"]=="running" else 0),2) for sid,s in r["stages"].items()}
     if r["cancelled"]:
         status="cancelled"
     elif all(v in TERM for v in states.values()) and all(verified_artifact(s) for s in r["stages"].values()) and not r["plan"]["deferred"]:
         status="complete-with-limitations" if "limited" in states.values() else "complete"
     elif any(v=="running" for v in states.values()):
         status="running"
-    elif any(ready(r,sid) for sid in states):
+    elif ready_ids:
         status="ready"
     else:
         status="blocked"
     return {"id":r["id"],"status":status,"mode":r["mode"],"stack":r["stack"],"phases":states,
-            "ready":[sid for sid in states if ready(r,sid)],"deferred":r["plan"]["deferred"],
+            "ready":ready_ids,"deferred":r["plan"]["deferred"],
+            "wall_seconds":round(max(0,stamp-r["created"]),2),"stage_seconds":stage_seconds,
             "active_seconds":round(elapsed(r),2),"limits":r["limits"],"preflight":r["preflight"],"tasks":r["tasks"],"setup":r.get("setup"),"dependency_scope":r.get("dependency_scope"),"dependency_source":r.get("dependency_source","cache"),"state_format":"workspace-v1"}
 
 
@@ -149,6 +155,7 @@ def require_picasso_dependencies(r):
     if pre.get("dependency_source")!="installed":
         demand(pre.get("offline") is False,"Legacy Picasso cache requires a connected or recently verified dependency preflight")
     missing=[]
+    verified={}
     for key,rec in pre["dependencies"].items():
         if rec.get("status") in ("approved-current","approved-identical-update","approved-recent","external-verified","installed-verified") and rec.get("approved"):
             a=rec["approved"]
@@ -162,6 +169,7 @@ def require_picasso_dependencies(r):
                     continue
             try:
                 if entry.is_file() and lib.digest(Path(a.get("distribution_path",entry.parent)))==a["sha256"]:
+                    verified[key]=a
                     continue
             except (OSError,ValueError):
                 pass
@@ -169,6 +177,7 @@ def require_picasso_dependencies(r):
             continue
         missing.append(f"{key} ({rec.get('status')})")
     demand(not missing,"Picasso is blocked: resolve and review ALL selected dependencies before starting design: "+", ".join(missing))
+    return verified
 
 
 def set_preflight(r, director, data):
@@ -199,7 +208,12 @@ def check_dependencies(r,sid,fallbacks):
     records=r["preflight"][spec["director"]]["dependencies"]
     if spec["director"]=="picasso":
         demand(not fallbacks,"Picasso required skills cannot be replaced by fallbacks")
-        require_picasso_dependencies(r)
+        verified=require_picasso_dependencies(r)
+        # Every selected and later dependency was just fingerprinted in this
+        # same claim. Avoid hashing the selected subset twice; never cache across
+        # claims or bypass checking the remaining required specialists.
+        demand(set(spec["skills"])<=set(verified),"Selected Picasso specialist is not verified")
+        return {key:verified[key] for key in spec["skills"]}
     selected={}
     for key in spec["skills"]:
         rec=records[key]

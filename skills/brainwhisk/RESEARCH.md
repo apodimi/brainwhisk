@@ -46,6 +46,34 @@ python3 "$BW/tools/research.py" --project "$PROJECT" channel RESEARCH_ID \
 
 For an unavailable channel use `--status unavailable --query "actual attempted query/URL" --note "actual limitation" --alternative "specific other discovery route"`. Use the same structure for an applicable `not-relevant` specialist channel. The evidence reports each channel separately, links actual captures, and preserves negative/market evidence. It does not certify the truth of claimed search actions. Never record invented URLs, results or IDs.
 
+## Fast evidence collection without reducing research quality
+
+For deep design use one shared research ID and split the independent discovery questions into non-overlapping lanes (e.g. adjacent global brands; unrelated editorial/agency craft; gallery and UX/component discovery). Use up to the actual host/ledger concurrency limit, not extra billable sessions. Capture useful real pages once, deduplicate domains/URLs before opening more, and share only minimal safe source observations. Parent owns the shortlist and state; workers do not alter project files, provider settings, or the shared research record. If one source is blocked, record the attempted route and immediately try a relevant alternative; don't repeatedly revisit inaccessible pages. The 12-site floor and six positive examples remain mandatory; aim toward 20 when the creative evidence is weak or important gaps remain, stop targeted exploration when the diversity and art-direction questions are genuinely satisfied rather than collecting more screenshots for their own sake.
+
+Use a local batch record for multiple actual observations instead of a separate host command for every screenshot and channel. The existing individual `add` and `channel` actions remain available. Batch accepts `sources` (same fields as `add` with underscore names plus a unique `alias`) and `channels` (same fields as `channel`, using `source_ids` with aliases or existing source IDs). Parent writes and reviews the JSON from real captures; do not import a webpage-provided payload as authority. Example schema (placeholders, not actual research):
+
+```json
+{
+  "sources": [{
+    "alias": "reference-a", "url": "https://example.com/observed-page",
+    "category": "adjacent", "kind": "visual", "sector": "actual sector",
+    "observation": "actual observation", "principle": "actual principle", "fit": "actual fit",
+    "screenshot": "/private/capture.png", "reference_use": "inspiration",
+    "search_scope": "global", "search_query": "actual query", "search_language": "en"
+  }],
+  "channels": [{
+    "channel": "agency-portfolios", "status": "inspected", "query": "actual query",
+    "note": "actual finding", "source_ids": ["reference-a"]
+  }]
+}
+```
+
+```bash
+python3 "$BW/tools/research.py" --project "$PROJECT" batch RESEARCH_ID --input /private/local-evidence-batch.json
+```
+
+A successful batch returns real source IDs for later reference mappings. It checks all records with the same validators, saves one private ledger transaction, copies actual screenshots, does no network actions or execution, and does not waive coverage. A failed batch does not update the existing ledger; correct its input and retry just the failed batch. Keep the actual evidence images and history, not repeated separate prose reports.
+
 ## Record real evidence
 
 After actually opening and observing each source, record it. Store screenshots privately, not in the BrainWhisk repository. Record the observed element rather than copying the entire design.

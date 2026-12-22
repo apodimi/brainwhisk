@@ -354,7 +354,7 @@
       },
       {
         "id": "market",
-        "description": "Research customers and actual competitors in parallel when supported",
+        "description": "Research customers and actual competitors alongside the independent search-intent branch when supported",
         "skills": [
           "customer-research",
           "competitor-profiling"
@@ -364,7 +364,7 @@
       },
       {
         "id": "search",
-        "description": "Research search intent, current SERPs and keyword opportunities using real data; audit existing site if present.",
+        "description": "Research search intent and current SERPs/keyword opportunities from shared business context, in parallel with market research; reconcile all evidence in content. Audit existing site if present.",
         "skills": [
           "seo-audit"
         ],
@@ -372,7 +372,7 @@
       },
       {
         "id": "ai-visibility",
-        "description": "AI search visibility using available evidence",
+        "description": "AI search visibility from search evidence, while independent market research may still be running",
         "skills": [
           "ai-seo"
         ],
@@ -381,7 +381,7 @@
       },
       {
         "id": "content",
-        "description": "Synthesize content needs and sitemap",
+        "description": "Join all selected market/search/AI evidence; reconcile discrepancies and synthesize content needs and sitemap",
         "skills": [
           "content-strategy"
         ],
@@ -400,7 +400,7 @@
       },
       {
         "id": "live-ready",
-        "description": "Verify actual installed Impeccable native skill, versioned runtime and Live reference before prototyping; block if unavailable.",
+        "description": "Read-only readiness probe of existing authorized Impeccable runtime alongside visual research; UX joins both; provider activation is a separate authorized operation. Block if required runtime unavailable.",
         "skills": [
           "impeccable"
         ],

@@ -43,12 +43,12 @@ This table is generated from the authoritative registry, including transitive pr
 | --- | --- | --- | --- |
 | `sherlock.brief` | `interview-me` | brief | selected route |
 | `sherlock.context` | `product-marketing` | business-context | selected route |
-| `sherlock.market` | `product-marketing`, `customer-research`, `competitor-profiling` | market-evidence | deep only |
-| `sherlock.search` | `product-marketing`, `seo-audit` | search-evidence | selected route |
-| `sherlock.ai-visibility` | `product-marketing`, `ai-seo` | ai-visibility | deep only |
+| `sherlock.market` | `product-marketing`, `customer-research`, `competitor-profiling` | market-evidence | deep only; independent read-only lane; parallel if supported |
+| `sherlock.search` | `product-marketing`, `seo-audit` | search-evidence | independent read-only lane; parallel if supported |
+| `sherlock.ai-visibility` | `product-marketing`, `ai-seo` | ai-visibility | deep only; independent read-only lane; parallel if supported |
 | `sherlock.content` | `product-marketing`, `content-strategy` | discovery-brief.md | selected route |
-| `picasso.references` | `emil-ui-research` | design-research.md + design-research.json | structured design evidence; see DESIGN_GATES.md |
-| `picasso.live-ready` | `impeccable` | live-readiness.json | feature: live (default in deep design); structured design evidence; see DESIGN_GATES.md |
+| `picasso.references` | `emil-ui-research` | design-research.md + design-research.json | structured design evidence; see DESIGN_GATES.md; independent read-only lane; parallel if supported |
+| `picasso.live-ready` | `impeccable` | live-readiness.json | feature: live (default in deep design); structured design evidence; see DESIGN_GATES.md; independent read-only lane; parallel if supported |
 | `picasso.ux` | `ui-ux-pro-max` | ux-system | selected route |
 | `picasso.creative` | `idea-refine`, `taste` | art-directions.json | structured design evidence; see DESIGN_GATES.md |
 | `picasso.visual-exploration` | `idea-refine`, `taste` | visual-exploration.json | deep only; structured design evidence; see DESIGN_GATES.md |

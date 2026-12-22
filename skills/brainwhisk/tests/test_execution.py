@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"tools"))
@@ -127,6 +128,44 @@ class RunnerTests(Fixture):
         self.finish(r,"inspector.functional");self.finish(r,"inspector.accessibility","limited")
         self.advance(r,"inspector")
         self.assertEqual(runner.report(r)["status"],"complete-with-limitations")
+    def test_discovery_parallel_join_and_timing(self):
+        r=runner.new_run(M,"studio","undecided","deep",[],parallel=3)
+        self.preflight(r,"sherlock")
+        for sid in ("sherlock.brief","sherlock.context"):
+            self.take(r,sid);self.finish(r,sid)
+        self.assertEqual(set(runner.report(r)["ready"]),{"sherlock.market","sherlock.search"})
+        self.take(r,"sherlock.market");self.take(r,"sherlock.search")
+        self.finish(r,"sherlock.search")
+        self.take(r,"sherlock.ai-visibility");self.finish(r,"sherlock.ai-visibility")
+        self.assertFalse(runner.ready(r,"sherlock.content"))
+        self.finish(r,"sherlock.market");self.take(r,"sherlock.content");self.finish(r,"sherlock.content")
+        self.preflight(r,"picasso")
+        self.assertEqual(set(runner.report(r)["ready"]),{"picasso.references","picasso.live-ready"})
+        self.take(r,"picasso.references");self.take(r,"picasso.live-ready")
+        self.finish(r,"picasso.live-ready")
+        self.assertFalse(runner.ready(r,"picasso.ux"))
+        self.finish(r,"picasso.references")
+        self.assertTrue(runner.ready(r,"picasso.ux"))
+        status=runner.report(r)
+        self.assertGreaterEqual(status["wall_seconds"],0)
+        self.assertEqual(set(status["stage_seconds"]),set(r["stages"]))
+        self.assertGreaterEqual(status["stage_seconds"]["picasso.references"],0)
+        runner.retry(r,"sherlock.market","fixture re-evaluate market")
+        self.assertEqual(r["stages"]["sherlock.search"]["status"],"verified")
+        self.assertEqual(r["stages"]["sherlock.content"]["status"],"pending")
+
+    def test_strict_claim_hashes_all_required_skills_once_and_rechecks_next_claim(self):
+        r=runner.new_run(M,"design","undecided","deep",[])
+        self.preflight(r,"picasso")
+        with patch.object(lib,"digest",wraps=lib.digest) as digest:
+            self.take(r,"picasso.references")
+            self.assertEqual(digest.call_count,len(r["preflight"]["picasso"]["dependencies"]))
+        self.finish(r,"picasso.references")
+        # Even a skill used only later must be rehashed on the very next claim.
+        changed=r["preflight"]["picasso"]["dependencies"]["taste"]["approved"]["entrypoint"]
+        Path(changed).write_text("changed fixture")
+        with self.assertRaises(ValueError):self.take(r,"picasso.live-ready")
+
     def test_delegation_recovery_and_retry(self):
         r=runner.new_run(M,"design","undecided","deep",[],parallel=2)
         self.preflight(r,"picasso")
@@ -327,6 +366,22 @@ class ProviderTests(Fixture):
         with self.assertRaises(ValueError):providers.tree_hash(p)
 
 class ResearchTests(Fixture):
+    def test_batch_evidence_is_atomic_and_uses_same_validation(self):
+        d=research.new_research("fixture")
+        def row(alias,url):
+            return {"alias":alias,"url":url,"category":"adjacent","kind":"visual","sector":"fixture","observation":"fixture","principle":"fixture","fit":"fixture","screenshot":self.image(alias),"reference_use":"inspiration","search_scope":"global","search_query":"fixture query","search_language":"en"}
+        batch={"sources":[row("a","https://first.example.com"),row("b","https://second.example.com")],"channels":[{"channel":"awwwards","status":"inspected","query":"fixture query","note":"fixture observation","source_ids":["a","b"]}]}
+        out=research.add_batch(d,self.base,batch)
+        self.assertEqual(len(d["sources"]),2)
+        self.assertEqual(d["channels"]["awwwards"]["source_ids"],[out["aliases"]["a"],out["aliases"]["b"]])
+        old=json.dumps(d,sort_keys=True);copies=set((self.base/"screenshots").iterdir())
+        with self.assertRaises(ValueError):research.add_batch(d,self.base,{"sources":[row("c","https://third.example.com"),row("d","http://127.0.0.1/private")]})
+        self.assertEqual(json.dumps(d,sort_keys=True),old)
+        self.assertEqual(set((self.base/"screenshots").iterdir()),copies)
+        self.assertTrue((self.base/"c.png").is_file())
+        with self.assertRaises(ValueError):research.add_batch(d,self.base,{"channels":[{"channel":"godly","status":"inspected","query":"fixture","note":"fixture","source_ids":["nonexistent"]}]})
+        self.assertEqual(json.dumps(d,sort_keys=True),old)
+
     def test_evidence_and_diversity(self):
         d=research.new_research("hotel","Greece","couples")
         self.assertTrue(any("Greece" in x["query"] for x in d["queries"]))

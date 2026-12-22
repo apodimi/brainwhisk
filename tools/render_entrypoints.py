@@ -50,6 +50,8 @@ def stage_table(manifest, role):
             if step.get("design_evidence"): conditions.append("structured design evidence; see DESIGN_GATES.md")
             if d == "inspector" and step["id"] not in ("baseline", "final"):
                 conditions.append("read-only after baseline; parallel if supported")
+            if (d == "sherlock" and step["id"] in ("market", "search", "ai-visibility")) or (d == "picasso" and step["id"] in ("references", "live-ready")):
+                conditions.append("independent read-only lane; parallel if supported")
             if d == "picasso" and step["id"] == "approval":
                 conditions.append("explicit human design gate")
             if d == "macgyver" and step["id"] == "target":

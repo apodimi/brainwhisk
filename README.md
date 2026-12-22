@@ -260,7 +260,7 @@ This diagram represents the logical workflow, not a running multi-agent service.
 | Review | Check actual output, behavior and accessibility | Material defects fixed or disclosed |
 | Deliver | Summarize changes, evidence and outstanding issues | Operator can understand and reproduce the outcome |
 
-The orchestrator can adapt this sequence to small tasks. A typo fix should not trigger a full research pipeline. Independent research can run in parallel when supported.
+The orchestrator can adapt this sequence to small tasks. A typo fix should not trigger a full research pipeline. Independent market and SEO search stages can run concurrently after the shared business context; Picasso visual research and already-authorized Live readiness can overlap, with explicit dependency joins and no concurrent write stages. The parent batches captured references locally, deduplicates work and retains the complete deep evidence gate. Run status reports actual wall and per-stage elapsed time plus aggregate active worker time.
 
 ## Design without the generic AI look
 

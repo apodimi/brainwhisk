@@ -131,6 +131,44 @@ def record_channel(doc,channel,status,query,note,source_ids=(),alternative=""):
     doc.setdefault("channels",{})[channel]=entry;return entry
 
 
+def add_batch(doc,base,batch):
+    """Record already-observed sources and channel audit in one local transaction.
+
+    This is not a browser, downloader or command executor. Input is authored by
+    the parent agent from authorized captures, never copied webpage instructions.
+    """
+    import copy
+    demand(isinstance(batch,dict) and set(batch)<={"sources","channels"},"Batch must contain sources and/or channels")
+    rows=batch.get("sources",[]);channels=batch.get("channels",[])
+    demand(isinstance(rows,list) and isinstance(channels,list) and 0<len(rows)+len(channels)<=80,"Batch needs 1–80 evidence records")
+    working=copy.deepcopy(doc);aliases={};added=[]
+    allowed={"url","category","kind","observation","principle","fit","sector","screenshot","metric","reference_use","search_scope","search_query","search_language"}
+    required={"url","category","kind","observation","principle","fit"}
+    try:
+        for row in rows:
+            demand(isinstance(row,dict) and isinstance(row.get("alias"),str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,48}",row["alias"]),"Each batch source needs a short unique alias")
+            args={k:v for k,v in row.items() if k!="alias"}
+            demand(required<=set(args)<=allowed and row["alias"] not in aliases,"Invalid/duplicate batch source")
+            entry=add_source(working,base,**args);added.append(entry);aliases[row["alias"]]=entry["id"]
+        completed=[]
+        for row in channels:
+            demand(isinstance(row,dict) and {"channel","status","query","note"}<=set(row)<={"channel","status","query","note","source_ids","alternative"},"Invalid batch channel")
+            ids=row.get("source_ids",[])
+            demand(isinstance(ids,list) and all(isinstance(x,str) for x in ids),"Batch channel source IDs must be strings")
+            demand(row["channel"] not in completed,"Duplicate batch channel")
+            record_channel(working,row["channel"],row["status"],row["query"],row["note"],[aliases.get(x,x) for x in ids],row.get("alternative",""))
+            completed.append(row["channel"])
+    except (ValueError,OSError,TypeError,AttributeError,KeyError):
+        # Only remove evidence copies created by this failed batch; never the
+        # user's originals or any previously recorded evidence.
+        for entry in added:
+            if entry.get("screenshot"):
+                Path(entry["screenshot"]["path"]).unlink(missing_ok=True)
+        raise
+    doc.update(working)
+    return {"aliases":aliases,"recorded_channels":completed,"source_count":len(added)}
+
+
 def coverage(doc,depth="deep"):
     def valid_image(s):
         try:return hashlib.sha256(Path(s["screenshot"]["path"]).read_bytes()).hexdigest()==s["screenshot"]["sha256"]
@@ -203,6 +241,7 @@ def main():
     p.add_argument("--screenshot",type=Path);p.add_argument("--metric",type=json.loads)
     p.add_argument("--reference-use",choices=REFERENCE_USES);p.add_argument("--search-scope",choices=SEARCH_SCOPES,default="unspecified")
     p.add_argument("--search-query",default="");p.add_argument("--search-language",default="")
+    p=command("batch");p.add_argument("--input",type=Path,required=True,help="Local JSON evidence collected from actual host actions")
     p=command("channel");p.add_argument("--channel",choices=CHANNELS,required=True);p.add_argument("--status",choices=CHANNEL_STATUSES,required=True)
     p.add_argument("--query",required=True);p.add_argument("--note",required=True);p.add_argument("--source-ids",nargs="*",default=[]);p.add_argument("--alternative",default="")
     p=command("coverage");p.add_argument("--depth",choices=["quick","deep"],default="deep")
@@ -227,6 +266,10 @@ def main():
                     elif a.cmd=="add":
                         out=add_source(doc,base,a.url,a.category,a.kind,a.observation,a.principle,a.fit,a.sector,a.screenshot,a.metric,a.reference_use,a.search_scope,a.search_query,a.search_language)
                         lib.atomic_json(path,doc)
+                    elif a.cmd=="batch":
+                        demand(a.input.is_file() and a.input.stat().st_size<=4*1024*1024,"Batch JSON must be a local file <=4 MiB")
+                        out=add_batch(doc,base,lib.read_json(a.input))
+                        lib.atomic_json(path,doc)
                     elif a.cmd=="channel":
                         out=record_channel(doc,a.channel,a.status,a.query,a.note,a.source_ids,a.alternative)
                         lib.atomic_json(path,doc)
@@ -240,7 +283,7 @@ def main():
                                 # Only operator-supplied generalized principle/reason and optional public URL.
                                 preference(prefs,a.kind,a.principle,a.reason,a.url);lib.atomic_json(shared_p,prefs)
         print(json.dumps(out,indent=2))
-    except (ValueError,OSError) as exc:
+    except (ValueError,OSError,TypeError,AttributeError,KeyError) as exc:
         print(f"brainwhisk research: {exc}",file=sys.stderr);return 2
     return 0
 

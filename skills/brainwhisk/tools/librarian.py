@@ -98,6 +98,24 @@ def make_plan(m, mode, stack, depth, features):
                 continue
             entry = dict(step, director=director, id=f"{director}.{step['id']}")
             entry["after"] = [stages[-1]["id"]] if stages else []
+            # Business context is the common input. Search and market research can
+            # overlap; AI visibility consumes search evidence; content joins all.
+            if director == "sherlock" and step["id"] in ("market", "search", "ai-visibility"):
+                entry["after"] = ["sherlock.search" if step["id"] == "ai-visibility" else "sherlock.context"]
+                entry["parallel_read"] = True
+            if director == "sherlock" and step["id"] == "content":
+                entry["after"] = [s["id"] for s in stages if s["director"] == "sherlock" and s["id"].split(".")[-1] in ("market", "search", "ai-visibility")]
+            # Public visual discovery and an already-authorized local provider
+            # readiness probe are independent. UX joins them before art direction.
+            # Never overlap activation/configuration changes with read-only work.
+            if director == "picasso" and step["id"] == "references":
+                entry["parallel_read"] = True
+            if director == "picasso" and step["id"] == "live-ready":
+                refs = next(s for s in stages if s["id"] == "picasso.references")
+                entry["after"] = list(refs["after"])
+                entry["parallel_read"] = True
+            if director == "picasso" and step["id"] == "ux":
+                entry["after"] = [s["id"] for s in stages if s["id"] in ("picasso.references", "picasso.live-ready")]
             # Inspector audits read the same frozen build, and can run in parallel.
             # The final gate joins every selected audit, including optional security.
             if director == "inspector" and step["id"] not in ("baseline", "final"):

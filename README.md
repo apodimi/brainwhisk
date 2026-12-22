@@ -268,7 +268,7 @@ Picasso is a **Creative Director**, not a component catalog. Deep design uses th
 
 1. Research real design inspiration internationally, including adjacent and unrelated sectors, actual brand sites, galleries and independent studios. Extract specific outstanding principles, not whole layouts; direct competitors belong primarily to market/SEO research.
 2. Establish business and UX goals, natural localized copy with verified facts, critical tasks and information architecture before art direction. A full store makes product discovery, selection, cart and simulated checkout entry usable; other project types have their own task architecture.
-3. Use Idea Refine, Taste and the selected frontend/motion specialists to imagine two or three distinct, brand-specific directions. Explore inexpensive composition studies first, then build responsive functional previews. Choose purposeful motion or deliberate stillness.
+3. Use Idea Refine, Taste and the selected frontend/motion specialists to imagine two or three distinct, brand-specific directions. Resolve taste and brief questions from the available context without a user questionnaire or intermediate approval. Explore inexpensive composition studies first, then build responsive functional previews. Choose purposeful motion or deliberate stillness.
 4. Judge actual renders against the strongest visual references and the brief. Creative ambition, functional tasks, accessibility and grounded copy must all pass; neither bland usability nor impressive but unusable visuals are enough. Review desktop and mobile journeys with real browser actions.
 5. Compare/refine through actual native Impeccable Live and obtain explicit human selection before production implementation. Preserve the creative direction while fixing defects; do not redo valid research because one section needs refinement.
 
@@ -276,7 +276,7 @@ Picasso is a **Creative Director**, not a component catalog. Deep design uses th
 
 ### Impeccable Live: native, not a second editor
 
-Use the parent Codex session and actual installed Impeccable skill. Open the real local app (or authorized reachable private preview), actively service its foreground poll, respond and re-arm according to the installed reference. Let it own Go, Steer, variants, acceptance, recovery and exit. During open-ended requests, reason from existing business/UX context and suggest useful alternatives; direct changes need no new research. Verify relevant accepted source and tasks. No artificial event logs, required test edit or duplicate generation in normal work. [Live troubleshooting](skills/brainwhisk/LIVE_SESSION.md) is available when needed; never present a static gallery as Live.
+Reserve Impeccable for its native Live editor, not init/teach, standalone critique or a second design workflow. Picasso performs creative critique using Taste, frontend-design and Playwright. Reuse available context, open the leading prototype automatically, and keep creative feedback in Live rather than asking upfront design questions. Ask only for a material blocker, necessary consent or final overall design approval before production. Use the parent Codex session and actual installed Impeccable skill. Open the real local app (or authorized reachable private preview), actively service its foreground poll, respond and re-arm according to the installed reference. Let it own Go, Steer, variants, acceptance, recovery and exit. During open-ended requests, reason from existing business/UX context and suggest useful alternatives; direct changes need no new research. Verify relevant accepted source and tasks. No artificial event logs, required test edit or duplicate generation in normal work. [Live troubleshooting](skills/brainwhisk/LIVE_SESSION.md) is available when needed; never present a static gallery as Live.
 
 ### Short briefs, full creative process
 
@@ -292,7 +292,7 @@ For a new design-only project needing market context, select Studio. Direct Pica
 
 ### Optional tracked/audit mode
 
-For a high-accountability task, explicitly request **tracked mode**. This retains the previous runner, leases, output schema, per-skill usage files, numeric research coverage, real task evidence, native round-trip evidence, timing, retries, approvals and recovery. See [RUNBOOK.md](skills/brainwhisk/RUNBOOK.md), [DESIGN_GATES.md](skills/brainwhisk/DESIGN_GATES.md) and [RESEARCH.md](skills/brainwhisk/RESEARCH.md). Existing tracked sessions remain compatible with their unchanged registry. Normal work does not need these administrative steps. Both modes use actual browser/functional checks and explicit human approval; no paperwork guarantees creative quality.
+For a high-accountability task, explicitly request **tracked mode**. This retains the previous runner, leases, output schema, per-skill usage files, numeric research coverage, real task evidence, native round-trip evidence, timing, retries, approvals and recovery. See [RUNBOOK.md](skills/brainwhisk/RUNBOOK.md), [DESIGN_GATES.md](skills/brainwhisk/DESIGN_GATES.md) and [RESEARCH.md](skills/brainwhisk/RESEARCH.md). For tracked runs created before the Live-only registry revision, keep the previous BrainWhisk revision until the run ends; do not silently migrate the frozen plan. Normal work does not need these administrative steps. Both modes use actual browser/functional checks and explicit human approval; no paperwork guarantees creative quality.
 
 ### Candidate ecosystem
 
@@ -301,7 +301,8 @@ The following are research candidates, not bundled dependencies or verified inte
 | Category | Candidates |
 | --- | --- |
 | Visual inspiration | Awwwards, A1 Gallery, Godly, Mobbin |
-| Design critique | Impeccable, Taste Skill, frontend-design |
+| Design critique | Taste Skill, frontend-design, Playwright |
+| Live editing | Native Impeccable Live |
 | UX and systems | UI/UX Pro Max |
 | Motion | Emil Kowalski skills, Motion, GSAP |
 | Components | shadcn/ui, 21st.dev, Magic UI, React Bits |

@@ -338,7 +338,7 @@
     "sherlock": [
       {
         "id": "brief",
-        "description": "Resolve material requirements; scope Quick vs Deep.",
+        "description": "Resolve material requirements from brief/project/research; use interview-me only for genuinely blocking unknowns or required consent, never a routine questionnaire; scope Quick vs Deep.",
         "skills": [
           "interview-me"
         ],
@@ -487,9 +487,9 @@
       },
       {
         "id": "critique",
-        "description": "Use actual Impeccable critique and browser renders; compare each candidate to its selected artboard, strongest source captures and explicit creative ambition, verify the signature experience, human-quality rendered copy and actual critical desktop/mobile task journeys; reject technically correct but bland compositions and dysfunctional flows before the interactive Live session.",
+        "description": "Use actual Taste and frontend-design principles with Playwright browser renders; compare each candidate to its selected artboard, strongest source captures and explicit creative ambition, verify the signature experience, human-quality rendered copy and actual critical desktop/mobile task journeys; reject technically correct but bland compositions and dysfunctional flows before the interactive Live session.",
         "skills": [
-          "impeccable", "playwright"
+          "taste", "frontend-design", "playwright"
         ],
         "output": "pre-live-review.json",
         "design_evidence": "pre-live-review"

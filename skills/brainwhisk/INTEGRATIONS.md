@@ -7,7 +7,7 @@ BrainWhisk does not need a custom scraping service, separate API model account, 
 | Search / new source discovery | Host web search, actual public links | Connected SEO/search API with approved cost |
 | Screenshots and user flows | Host browser or Playwright | Playwright MCP, Chrome DevTools MCP |
 | Performance | Available browser/lab tests | Chrome DevTools MCP with actual measurements |
-| Design critique/variants | Impeccable if installed and verified | Live overlay/local server, Taste, Emil UI research/motion |
+| Design critique and variants | Taste, frontend-design, Emil Prototype, Playwright | Impeccable only for the native Live editor when selected |
 | Components | Existing stack and curated discoveries | 21st.dev CLI/skill, Magic UI, Aceternity, React Bits, shadcn |
 | Private market metrics | User-provided or connected source | Google Search Console, approved SEO API |
 | Security | Stack-specific local checks | Codex Security after explicit plan/cost/auth approval |
@@ -52,7 +52,7 @@ python3 tools/providers.py --project /path/to/project activation impeccable --sc
 python3 tools/providers.py --project /path/to/project activate impeccable --scope global --confirm
 ```
 
-Impeccable's installer is invoked from the approved local package with project scope and Codex target; it may additionally obtain its platform engine or offer hooks. Do not approve hooks on the operator's behalf. Inspect the resulting native skill and runtime version, then actually exercise critique or Live on a local prototype. A package version check is not proof that the engine/Live runtime or native skill is present. Use the documented Impeccable invocation from the actual host skill picker and follow current provider instructions, including any needed reload. Never inject Live into production.
+Impeccable's installer is invoked from the approved local package with project scope and Codex target; it may additionally obtain its platform engine or offer hooks. Do not approve hooks on the operator's behalf. Inspect the resulting native skill and runtime version, then actually exercise Live on a local prototype (no standalone Impeccable critique or init workflow). A package version check is not proof that the engine/Live runtime or native skill is present. Use the documented Impeccable invocation from the actual host skill picker and follow current provider instructions, including any needed reload. Never inject Live into production.
 
 For Playwright MCP:
 

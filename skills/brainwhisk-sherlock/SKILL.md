@@ -19,7 +19,7 @@ Normal execution is lightweight: use the actual installed specialists selected b
 
 # Sherlock — research and strategy
 
-Deliver a compact, sourced discovery brief, not a report for its own sake. Select the registry's discovery skills in order: interview-me only for blocking unknowns; product-marketing; customer/competitor research and search intent; AI-search visibility where selected; content-strategy. Apply actual installed instructions, not merely skill names.
+Deliver a compact, sourced discovery brief, not a report for its own sake. Select the registry's discovery skills in order: interview-me only for genuinely blocking unknowns (read the skill and assess whether an interview is needed; no interview when evidence suffices, no invented answers); product-marketing; customer/competitor research and search intent; AI-search visibility where selected; content-strategy. Apply actual installed instructions, not merely skill names.
 
 1. Establish audience, business goal, offer, positioning, existing site/stack, language, assets and constraints. Use genuine facts and mark assumptions.
 2. Run independent market and search-intent lanes in parallel where supported. Inspect actual competitors, offers, navigation, trust, content and relevant SERPs; distinguish direct competitors for SEO/business from visual inspiration. Use real authorized metrics if available; otherwise unknown, never invented volumes, rankings, interviews or conversion rates. Broaden markets when relevant.

@@ -83,6 +83,29 @@ class CatalogTests(unittest.TestCase):
             self.assertIn("not mandatory research", content)
         self.assertIn("skills/brainwhisk/DESIGN_VOCABULARY.md", (REPO / "README.md").read_text())
 
+    def test_impeccable_is_live_only_and_feedback_is_not_an_interview(self):
+        import librarian as lib
+        manifest = lib.read_json(CORE / "skills.json")
+        stages = manifest["workflows"]["picasso"]
+        self.assertEqual({stage["id"] for stage in stages if "impeccable" in stage["skills"]},
+                         {"live-ready", "live"})
+        critique = next(stage for stage in stages if stage["id"] == "critique")
+        self.assertEqual(set(critique["skills"]), {"taste", "frontend-design", "playwright"})
+        deep = lib.make_plan(manifest, "studio", "undecided", "deep", [])
+        self.assertEqual(len(deep["skills"]), 19)
+        self.assertIn("impeccable", deep["skills"])
+        quick = lib.make_plan(manifest, "design", "undecided", "quick", [])
+        self.assertNotIn("impeccable", quick["skills"])
+        for path in (CORE / "directors/picasso.md", REPO / "skills/brainwhisk-picasso/SKILL.md"):
+            body = path.read_text()
+            self.assertIn("no specialist questionnaires or intermediate user selection", body)
+            self.assertIn("Use Impeccable only for native Live", body)
+            self.assertIn("not standalone init/teach, shape, critique", body)
+            self.assertIn("without demanding an upfront concept choice", body)
+            self.assertIn("native acceptance of a local edit alone is not production approval", body)
+        self.assertIn("do not forward questionnaires", (CORE / "SKILL.md").read_text())
+        self.assertIn("no interview when evidence suffices", (CORE / "directors/sherlock.md").read_text())
+
     def test_checkout_links_full_entrypoints_and_preserves_old_migration(self):
         with tempfile.TemporaryDirectory() as d:
             target=Path(d)/"skills"

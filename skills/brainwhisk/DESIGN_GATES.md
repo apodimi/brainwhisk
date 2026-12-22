@@ -1,5 +1,7 @@
 # Picasso: research, creative proof and real Live Mode
 
+> **Tracked-mode evidence reference.** Native visual research, creative quality, actual task QA, Live and explicit approval are normal outcome requirements. The exact stages, numeric research minimums, JSON schemas, per-skill usage and validators below apply to explicitly tracked/audited runs only. Normal work uses real evidence and a concise handoff, not these administrative gates.
+
 This contract supersedes any older optional-HTML-fallback wording for substantial design work. Deep design selects Live, motion and focused variants by default; quick design selects these only when requested. Motion specialists must explore, plan and review the experience; motion itself is not compulsory. Component-library specialist access remains conditional on relevance and authorization. These defaults select existing skills, not new providers. A quick localized change does not require the entire deep pipeline. Never run Live against the public client website.
 
 ## 0. Mandatory specialist execution — NO substitutes

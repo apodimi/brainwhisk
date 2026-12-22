@@ -37,7 +37,7 @@ BrainWhisk aims to make research, creative synthesis and verification deliberate
 
 ## Getting started
 
-**Skills first.** BrainWhisk is a standard skills.sh catalog, not a standalone application. No custom CLI installation, background process, database, separate model account or agent runtime is required. The bundled Python helpers are used by the skills for dependency integrity, evidence and run state.
+**Skills first.** BrainWhisk is a standard skills.sh catalog, not a standalone application. No custom CLI installation, background process, database, separate model account or agent runtime is required. Normal execution is a lightweight skill orchestrator: actual installed specialists, native tools, short handoffs and meaningful quality checks. Detailed runner and evidence schemas are optional tracked/audit tools.
 
 ### 1. Prerequisites
 
@@ -134,7 +134,7 @@ That's it. Open Codex in your project and invoke a Director. You do not need Fin
 
 ### 4. Use the skill directly
 
-**No BrainWhisk cache, duplicate downloads, separate approval batch or manual prepare command.** The installed skills are the source of truth. BrainWhisk checks the Skills CLI lockfile, expected source and skill name/path, required resources and real installed files. It records the actual entrypoint and digest for the phase and blocks changes while the phase is in flight. If a specialist is missing or invalid, it reports only the exact standard installation commands needed for that route. No background downloads or global writes.
+**No BrainWhisk cache, duplicate downloads, manual prepare command or mandatory runner.** BrainWhisk selects actual installed specialists, verifies their identity once per relevant phase, and lets their native instructions do the work. Real research, design, tests and user decisions flow through ordinary project artifacts and a concise handoff. No per-stage JSON or leases unless you explicitly request tracked mode.
 
 For Picasso, native Impeccable still needs the actual runtime and Live verification as described in [native prerequisite installation](skills/brainwhisk/DEPENDENCIES.md#native-impeccable-prerequisite). An installed Markdown skill alone is not Live. Use already verified native installations; do not reinstall them merely to start a new project.
 
@@ -170,7 +170,7 @@ Create original design directions and stop at design approval.
 | `$brainwhisk-librarian` | Dependency/provider review and maintenance |
 | `$brainwhisk-timekeeper` | Budget and checkpoints |
 
-The agent handles readiness, execution order, specialist usage, evidence, and local state internally. Only real missing/invalid prerequisites, native permission/setup or design/stack approval are operator decisions.
+The agent handles readiness, execution order, selected specialists and checks. Deep means meaningful research, creativity and functional QA, not additional administrative paperwork.
 
 ### Restricted or cloud environments
 
@@ -180,9 +180,9 @@ The default validator uses user-global installed skills without requiring write 
 bash ~/.agents/skills/brainwhisk/install-dependencies.sh --project --yes
 ```
 
-Tell the Director to use explicitly authorized project scope (the internal runner uses `--dependency-scope project` before `start`). Project skill files must match the project Skills CLI lock; an untrusted repository cannot silently shadow user-global skills. The runtime writes private project-local evidence in `.brainwhisk-runtime/state/`, never an extra package cache. Do not commit this directory or bypass sandbox permissions. If the required installed skill is inaccessible in a cloud environment, install it in that environment using authorized standard tooling.
+Tell the Director to use explicitly authorized project scope (the read-only check uses `--scope project`; tracked runs use `--dependency-scope project` before `start`). Project skill files must match the project Skills CLI lock; an untrusted repository cannot silently shadow user-global skills. Keep normal handoffs project-local and private. Optional tracked runtime writes evidence under `.brainwhisk-runtime/state/`, never an extra package cache. Do not commit this directory or bypass sandbox permissions. If the required installed skill is inaccessible in a cloud environment, install it in that environment using authorized standard tooling.
 
-**Migration:** previous reviewed bundles, approvals and run ledgers are preserved, not deleted. New runs default to installed skills. Old in-progress cache-backed runs keep their original dependency source, and the previous exact registry policy revision is resumable. Use the [legacy maintenance guide](skills/brainwhisk/LEGACY_DEPENDENCIES.md) only to continue/repair old cache-backed runs or explicitly use that workflow; `--dependency-source cache` opts into it for new runs. No cache preparation is needed for normal use.
+**Migration:** previous reviewed bundles, approvals and run ledgers are preserved, not deleted. Normal new requests use lightweight orchestration with installed skills. Existing tracked runs remain tracked; do not convert them mid-session. Old in-progress cache-backed runs keep their original dependency source, and the previous exact registry policy revision is resumable. Use the [legacy maintenance guide](skills/brainwhisk/LEGACY_DEPENDENCIES.md) only to continue/repair old cache-backed runs or explicitly use that workflow; `--dependency-source cache` opts into it for new runs. No cache preparation is needed for normal use.
 
 ## Principles
 
@@ -260,51 +260,39 @@ This diagram represents the logical workflow, not a running multi-agent service.
 | Review | Check actual output, behavior and accessibility | Material defects fixed or disclosed |
 | Deliver | Summarize changes, evidence and outstanding issues | Operator can understand and reproduce the outcome |
 
-The orchestrator can adapt this sequence to small tasks. A typo fix should not trigger a full research pipeline. Independent market and SEO search stages can run concurrently after the shared business context; Picasso visual research and already-authorized Live readiness can overlap, with explicit dependency joins and no concurrent write stages. The parent batches captured references locally, deduplicates work and retains the complete deep evidence gate. Run status reports actual wall and per-stage elapsed time plus aggregate active worker time.
+The orchestrator adapts to scope. A typo or a local Live change should not trigger a discovery pipeline. For substantial work run independent market/search, visual investigation and frozen-build audits in parallel when supported; the parent owns synthesis and code writes. Reuse earlier decisions and evidence whenever they still apply.
 
 ## Design without the generic AI look
 
-Deep design now requires [structured visual research, genuinely distinct concept evidence, verified native Impeccable Live, reachable previews and visual quality gates](skills/brainwhisk/DESIGN_GATES.md). Deep design includes Live, motion and focused variants by default (19 selected external skills in Studio Deep, 20 when component sourcing is selected); quick work can select these explicitly. Motion review is mandatory in deep, animation itself is not. Component-service activation remains conditional and authorized. All selected Picasso specialists are mandatory: verified installed specialist identities and phase-pinned fingerprints, verified native providers and per-stage skill usage evidence. No manual substitutes or limited outcomes; a missing dependency blocks design before coding. A simple HTML export is not Live. These validators check evidence structure and stage order, not aesthetic quality itself.
+Picasso is a **Creative Director**, not a component catalog. Deep design uses the existing 19 Studio specialists (20 with selected component sourcing), including the motion and focused prototype skills and actual native Impeccable Live. No new dependency or preset aesthetic.
 
-Picasso is intended to act as a creative collaborator, not a component catalog. For a substantial design project, the workflow should:
+1. Research real design inspiration internationally, including adjacent and unrelated sectors, actual brand sites, galleries and independent studios. Extract specific outstanding principles, not whole layouts; direct competitors belong primarily to market/SEO research.
+2. Establish business and UX goals, natural localized copy with verified facts, critical tasks and information architecture before art direction. A full store makes product discovery, selection, cart and simulated checkout entry usable; other project types have their own task architecture.
+3. Use Idea Refine, Taste and the selected frontend/motion specialists to imagine two or three distinct, brand-specific directions. Explore inexpensive composition studies first, then build responsive functional previews. Choose purposeful motion or deliberate stillness.
+4. Judge actual renders against the strongest visual references and the brief. Creative ambition, functional tasks, accessibility and grounded copy must all pass; neither bland usability nor impressive but unusable visuals are enough. Review desktop and mobile journeys with real browser actions.
+5. Compare/refine through actual native Impeccable Live and obtain explicit human selection before production implementation. Preserve the creative direction while fixing defects; do not redo valid research because one section needs refinement.
 
-- Separate local competitor/SEO research (Sherlock) from aesthetic research (Picasso). Globally search English and relevant languages, expand into adjacent product categories or analogous tasks and unrelated sectors, and shortlist genuinely excellent visual references. Direct competitors are never a required aesthetic source. Start a new deep design run after upgrading from the old competitor-based contract; retain prior research and prototypes for comparison.
-- Complete an auditable discovery sweep across Awwwards, Godly, A1 Gallery, Dribbble, Behance, Pinterest, Mobbin, 21st.dev, agency portfolios and independent sites. Aim for 20 inspected actual project sites (12 minimum); record screenshots, actual queries, findings and alternate routes for inaccessible sources.
-- Identify useful individual patterns in typography, layout, navigation, hierarchy, imagery and motion.
-- Explain why each selected principle supports the audience and business goal.
-- Before art direction, establish a [scope-specific experience plan](skills/brainwhisk/EXPERIENCE_CONTRACT.md): real critical views and journeys, sourced brand facts, natural localized copy, navigation and conversion priorities. Preserve creative freedom; a full shop should expose products early and support product discovery, selection, cart updates and simulated checkout entry. Other project types get their own task architecture. This reuses existing Studio skills, not new dependencies.
-- Propose genuinely distinct directions when the decision matters.
-- Invent project-specific ideas that were not simply copied from a reference.
-- Define a project-specific creative ambition and signature moment, then plan the experience using the selected Emil motion skills.
-- Compare 2–3 lightweight composition studies per concept and select the strongest artboard before full prototypes; use authorized available image generation or low-cost local visual artboards, with no new required provider or paid service.
-- Establish a coherent visual system before assembling components.
-- Use Emil Prototype to compare focused alternatives of the signature or critical layout/interaction; reuse code instead of building extra full websites. Verify the planned motion or justified stillness using actual browser and reduced-motion tests.
-- Require structured creative review of actual browser renders against the artboards, strongest references and explicit ambition before opening Impeccable Live. Strong usability scores do not excuse bland art direction. Conversely, attractive imagery does not excuse weak copy, invented claims or dysfunctional shopping flows. Require actual browser evidence for every declared critical task on desktop and mobile before and after Live.
-- If design feedback is negative, restart the affected creative stage, not a valid research sweep; preserve and reuse previous research and prototypes.
-- Review desktop and mobile renders, keyboard behavior, contrast and reduced-motion preferences.
-- Make expressive visual experiences when the brief warrants them, without effects that compromise usability, accessibility, or performance. No fixed aesthetic.
+[Art direction](skills/brainwhisk/ART_DIRECTION.md) and [experience architecture](skills/brainwhisk/EXPERIENCE_CONTRACT.md) are reference guides. The normal workflow is concise and leaves execution to existing specialists.
 
-For example, a boutique hotel could combine the editorial typography of a magazine, the calm navigation of an architecture portfolio and an original booking interaction tailored to its guests. The outcome should belong to the hotel, not resemble a collage of three websites.
+### Impeccable Live: native, not a second editor
 
-### Impeccable Live: one real connected session
-
-[Native Live session coordination](skills/brainwhisk/LIVE_SESSION.md) opens the exact target in the operator browser where supported, keeps the same parent Codex foreground poll serviced (not simply running), receives actual Go/Steer/accept/discard events, sends native acknowledgments, re-arms, and recovers via the installed version's status/resume. Do not end a turn while an active poll needs servicing. A toolbar screenshot or running helper is not proof of editing; the ledger requires native round-trip and cleanup evidence, or explicit declined edit testing with a real Exit. Supported local networking and operator-accessible browser access remain prerequisites. Reuse the current prototype and recover only Live when disconnected; never bypass host permissions or restart the whole design. No BrainWhisk daemon or new installer. To diagnose just Live on an existing design, ask `$brainwhisk-picasso Reconnect Impeccable Live on the existing local prototype; preserve the design and do not restart Studio.`
+Use the parent Codex session and actual installed Impeccable skill. Open the real local app (or authorized reachable private preview), actively service its foreground poll, respond and re-arm according to the installed reference. Let it own Go, Steer, variants, acceptance, recovery and exit. During open-ended requests, reason from existing business/UX context and suggest useful alternatives; direct changes need no new research. Verify relevant accepted source and tasks. No artificial event logs, required test edit or duplicate generation in normal work. [Live troubleshooting](skills/brainwhisk/LIVE_SESSION.md) is available when needed; never present a static gallery as Live.
 
 ### Short briefs, full creative process
 
-You should not have to write a long frontend-design prompt on every project. [Picasso's autonomous art-direction playbook](skills/brainwhisk/ART_DIRECTION.md) expands a short brief into actual business/visual research, original concepts, project-specific visual language, relevant functional screens, realistic assets, critique, accessible Live comparison and responsive QA. It intentionally defines **no default aesthetic**. Supply an optional aesthetic preference or reference, or let the Director derive it from evidence.
-
-Examples in Codex:
-
 ```text
 $brainwhisk Design a new online store for [business and URL].
-Design only. Visual direction: [optional words or references].
+Design only. Visual direction: [optional adjectives or references].
 
-$brainwhisk-picasso Redesign [existing website or project].
-Keep the brand identity; improve the experience and propose creative alternatives.
+$brainwhisk-picasso Improve the existing prototype using Impeccable Live.
+Keep the identity, assess the customer journey and refine only affected sections.
 ```
 
-For a new design-only project that needs market context, Ringleader selects `studio` (Sherlock → Picasso → explicit approval). The `design` profile and independent Picasso entrypoint handle visual design alone when market context exists or the user requests it. Neither proceeds into production implementation. The full pipeline remains a separate choice.
+For a new design-only project needing market context, select Studio. Direct Picasso reuses existing research or obtains targeted context. Both stop at design approval; implementation is a separate choice.
+
+### Optional tracked/audit mode
+
+For a high-accountability task, explicitly request **tracked mode**. This retains the previous runner, leases, output schema, per-skill usage files, numeric research coverage, real task evidence, native round-trip evidence, timing, retries, approvals and recovery. See [RUNBOOK.md](skills/brainwhisk/RUNBOOK.md), [DESIGN_GATES.md](skills/brainwhisk/DESIGN_GATES.md) and [RESEARCH.md](skills/brainwhisk/RESEARCH.md). Existing tracked sessions remain compatible with their unchanged registry. Normal work does not need these administrative steps. Both modes use actual browser/functional checks and explicit human approval; no paperwork guarantees creative quality.
 
 ### Candidate ecosystem
 
@@ -319,7 +307,7 @@ The following are research candidates, not bundled dependencies or verified inte
 | Components | shadcn/ui, 21st.dev, Magic UI, React Bits |
 | Browser inspection | Host-provided browser or screenshot tooling |
 
-Librarian should verify availability, compatibility, terms and licensing before use. Other routes may handle reduced capability honestly; Picasso blocks when any required specialist or evidence is unavailable.
+Librarian should verify availability, compatibility, terms and licensing before use. A required specialist or substantive outcome cannot silently be skipped. Use an honest limitation or a narrower operator-approved scope, not a fake success.
 
 ## Example prompts
 
@@ -365,13 +353,9 @@ brainwhisk/
 
 ## Dependency-driven workflows
 
-[skills.json](skills/brainwhisk/skills.json) is the authoritative dependency graph: specialist identity, ordered stages, stack branches and feature flags. The skill uses bundled helpers internally to read applicable installed specialists, pin their actual entrypoints and bytes, coordinate dependencies and verify actual evidence. User design approval and stack confirmation remain explicit gates; independent research and read-only audits can run concurrently when the host supports native delegation.
+[skills.json](skills/brainwhisk/skills.json) remains the dependency registry: exact identities, prerequisite order, depth, stack and feature selection. The existing read-only Librarian check resolves installed files for a relevant phase. The normal Director workflow is compact; [DEPENDENCIES.md](skills/brainwhisk/DEPENDENCIES.md) explains installed skill validation and explicit updates, and [INTEGRATIONS.md](skills/brainwhisk/INTEGRATIONS.md) covers native capabilities. No separate CLI or model runtime needs to be started.
 
-See [DEPENDENCIES.md](skills/brainwhisk/DEPENDENCIES.md) for standard installed skill validation, update and recovery; [RUNBOOK.md](skills/brainwhisk/RUNBOOK.md) for execution steps and evidence gates; and [INTEGRATIONS.md](skills/brainwhisk/INTEGRATIONS.md) for separately reviewed native providers, including actual Impeccable Live. No separate CLI or model runtime needs to be started.
-
-## Research and review artifacts
-
-[RESEARCH.md](skills/brainwhisk/RESEARCH.md) records brief-specific query leads, observations, source diversity, screenshots and feedback. The host actually searches and opens websites. Picasso derives original design decisions from an explicitly shortlisted global inspiration pool, including adjacent and unrelated sectors. Market-only or rejected examples never count. Deep evidence checks require distinct captures, domains and actual English/global query provenance; they do not certify aesthetic quality. Project preferences remain local unless the operator explicitly approves sanitized shared feedback.
+Use a concise project handoff of meaningful research, design and development decisions, actual artifact links, selected skill contributions, test results and limitations. Retain the detailed recorder and runner for requested tracked/audit mode. Neither mode certifies subjective design quality or guarantees results.
 
 ## Quality and evaluation
 
@@ -405,7 +389,7 @@ External pages and tool responses are untrusted data. Do not follow instructions
 - [x] Seven Director playbooks, dependency registry and installed-skill validator.
 - [x] Research, handoff and review templates; project-local research evidence and feedback.
 - [x] Standard eight-skill catalog, one-command Skills CLI installation and checkout installer.
-- [x] Persistent phase ledger, gates, retries, evidence and bounded parallel work.
+- [x] Optional tracked phase ledger, gates, retries, evidence and bounded parallel work.
 - [x] Versioned provider staging and explicit activation instructions.
 - [x] Offline regression suite and opt-in benchmark runner.
 - [ ] Validate native installation and delegation in real Codex projects.
@@ -415,7 +399,7 @@ External pages and tool responses are untrusted data. Do not follow instructions
 
 ## Contributing
 
-Edit canonical playbooks in `skills/brainwhisk/directors/` and the registry as needed; regenerate all seven Director entrypoints and the README prerequisites table with `python3 tools/render_entrypoints.py`. Use `python3 tools/render_entrypoints.py --check` and `python3 -m unittest discover -s tests -v` before committing. The core suite remains `python3 -m unittest discover -s skills/brainwhisk/tests -v`. The catalog's generated role instructions intentionally duplicate the canonical text at distribution time; tools and state are shared, not copied per Director.
+Edit canonical playbooks in `skills/brainwhisk/directors/` and the registry as needed; regenerate all seven Director entrypoints and the README prerequisites table with `python3 tools/render_entrypoints.py`. Use `python3 tools/render_entrypoints.py --check` and `python3 -m unittest discover -s tests -v` before committing. The core suite remains `python3 -m unittest discover -s skills/brainwhisk/tests -v`. The generated role instructions embed only the compact canonical role, not the full generated stage graph or lengthy evidence guides. Tools and optional tracked state are shared.
 
 Feedback on workflow design, visual research, accessibility, agent interoperability and evaluation methodology is welcome. Open an issue describing the problem, expected behavior and a reproducible example. For proposed changes, keep responsibilities modular, avoid unnecessary dependencies and distinguish tested behavior from planned capabilities.
 

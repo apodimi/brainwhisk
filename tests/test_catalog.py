@@ -37,14 +37,28 @@ class CatalogTests(unittest.TestCase):
             data=(REPO/"skills"/("brainwhisk-"+role)/"SKILL.md").read_text()
             canonical=(CORE/"directors"/(role+".md")).read_text().replace("](../","](../brainwhisk/").rstrip()
             self.assertIn(canonical,data)
-            self.assertGreater(len(data.splitlines()),60,role)
+            self.assertLess(len(data.split()),1250,role)
+            self.assertIn("Normal execution is lightweight",data)
+            self.assertIn("Only use the full tracked runner",data)
 
-    def test_picasso_includes_autonomous_brief_playbook(self):
-        playbook=(CORE/"ART_DIRECTION.md").read_text().rstrip()
+    def test_lightweight_picasso_keeps_creative_and_business_outcomes(self):
         picasso=(REPO/"skills"/"brainwhisk-picasso"/"SKILL.md").read_text()
-        self.assertIn(playbook,picasso)
-        self.assertIn("Never impose a preset palette",playbook)
-        self.assertIn("Short input; complete brief owned by the Director",playbook)
+        for requirement in ("Never impose a preset palette","short brief is sufficient","international visual inspection",
+                            "Idea Refine and Taste","Emil Animation","actual rendered alternatives","editable cart",
+                            "real browser interactions","native installed Live skill","foreground poll",
+                            "commercial/usability","explicit human selection","no extra BrainWhisk"):
+            self.assertIn(requirement.lower(),picasso.lower())
+        self.assertIn("ART_DIRECTION.md",picasso)
+        self.assertNotIn("runner.py claim",picasso)
+        self.assertNotIn("## Registry-derived ordered skill pipeline",picasso)
+        core=(CORE/"SKILL.md").read_text()
+        self.assertIn("No mandatory runner, leases, JSON proof",core)
+        self.assertIn("Optional tracked/audit mode",core)
+        self.assertIn("resumes an existing tracked run",core)
+        for ref in ("RUNBOOK.md","DESIGN_GATES.md","EXPERIENCE_CONTRACT.md","LIVE_SESSION.md"):
+            self.assertTrue((CORE/ref).exists())
+        self.assertIn("Optional tracked/audit mode",(CORE/"RUNBOOK.md").read_text())
+        self.assertIn("tracked/audited runs only",(CORE/"DESIGN_GATES.md").read_text())
 
     def test_checkout_links_full_entrypoints_and_preserves_old_migration(self):
         with tempfile.TemporaryDirectory() as d:

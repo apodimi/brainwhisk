@@ -1,6 +1,6 @@
 # Native Impeccable Live — reliable session ownership and event delivery
 
-Read the actual installed Impeccable SKILL.md and its installed Live reference before invoking anything. They define the version-specific command syntax, event fields, recovery, cleanup and security requirements. This contract coordinates the host session; it does not replace the native provider, create a second server protocol, launch another Codex thread, or introduce a background BrainWhisk daemon. Upstream documentation: https://impeccable.style/docs/live/ and https://github.com/pbakaus/impeccable/blob/main/skill/reference/live.md .
+Read the actual installed Impeccable SKILL.md and its installed Live reference before invoking anything. They define the version-specific command syntax, event fields, recovery, cleanup and security requirements. For normal orchestration, follow only the relevant native lifecycle and recovery guidance below; the ledger/lease references, structured evidence extension and mandatory connection-test evidence are for explicitly tracked/audited runs. User-visible Live must be real in both modes, but a normal user need not perform a test edit or create evidence logs. The native installed reference owns event handling; this is troubleshooting guidance, not a second protocol. This contract coordinates the host session; it does not replace the native provider, create a second server protocol, launch another Codex thread, or introduce a background BrainWhisk daemon. Upstream documentation: https://impeccable.style/docs/live/ and https://github.com/pbakaus/impeccable/blob/main/skill/reference/live.md .
 
 ## 0. Targeted repair of an existing preview
 
@@ -12,7 +12,7 @@ Before costly prototypes, verify the reviewed installed runtime and its pinned v
 
 ## 2. Open immediately when the stage is ready
 
-After pre-Live creative/content/task checks, claim the Live stage then boot the **actual installed** skill in the project's active agent context. Use the same reviewed executable for every helper. The current native reference documents the boot form:
+After pre-Live creative/content/task checks, claim the Live stage if tracked, then boot the **actual installed** skill in the project's active agent context. Use the same reviewed executable for every helper. The current native reference documents the boot form:
 
 ```bash
 impeccable live --allow-missing-context --dev-url --auto-config
@@ -30,9 +30,9 @@ Codex must actively service the native one-shot poll in the **same foreground ag
 - On page Steer, apply the requested scoped change and return the native steer completion acknowledgment (or documented error). Immediately resume polling.
 - On accept/discard, follow the version's native completion receipt and source cleanup; complete any required transaction/finalization before polling again. Never mistake a browser selection for persisted source. Verify accepted changes actually exist in source; rejected changes are restored. An event/session ID can be reused by native completion or replay; do not invent new IDs.
 - Handle supported manual edit, prefetch and mount failure events according to the installed reference. Keep the parent owner responsible for replies and recovery. No fake success, manual silent source mutation or second helper while an event remains pending.
-- Follow actual native timeout and idle pause policy. The upstream default currently uses a long one-shot wait (10 minutes), then bounded consecutive idle waits before a documented Pause. Do not end the conversation simply because a tool yielded. At the native Pause only, announce the page may remain open but is paused and explain one message resumes the native loop. Keep the ledger stage running; resume the same stage/lease and root, not a new Studio run.
+- Follow actual native timeout and idle pause policy. The upstream default currently uses a long one-shot wait (10 minutes), then bounded consecutive idle waits before a documented Pause. Do not end the conversation simply because a tool yielded. At the native Pause only, announce the page may remain open but is paused and explain one message resumes the native loop. Keep the same native root/session and, when tracked, the same running stage/lease. Do not start a new Studio run.
 
-Confirm connection with an actual operator browser event and observed reply/acknowledgment/result in that same browser. Offer a small reversible test (e.g. a Steer request or a variation of a real selected element) if no edit has occurred. The user need not accept an unwanted change; discard is real proof too. If they explicitly decline all edits, a received native Exit plus their explicit choice can close Live, but report edit round-trip **not tested**, never claim it works. User approval of overall design is a separate gate.
+Confirm connection with an actual operator browser event and observed reply/acknowledgment/result in that same browser. If the user requests connection diagnostics, or tracked mode requires evidence, offer a small reversible test (e.g. a Steer request or variation of a real selected element) if no edit has occurred. Normal Live may finish without edits; report connectivity as untested if appropriate. The user need not accept an unwanted change; discard is real proof too. If they explicitly decline all edits, a received native Exit plus their explicit choice can close Live, but report edit round-trip **not tested**, never claim it works. User approval of overall design is a separate gate.
 
 ## 4. Recover, don't recreate
 
@@ -40,7 +40,7 @@ If Go appears stuck, the toolbar signals no poll, the browser reconnects, or a c
 
 Only exit/explicit operator finish closes the interactive session. Do provider cleanup in the actual root, confirm no unacknowledged edits remain, stop only helper/server processes owned by the session where appropriate, inspect accepted source or restoration, then run post-Live QA. Keep the served comparison available where possible without deleting work. If the native session is actually interrupted and unrecoverable, record blocked/failed and use runner recovery/retry on **Live only**, preserving research, creative decisions, artboards and functional previews. Do not discard the active lease while a real native event is in flight.
 
-## 5. Evidence extension for live-session.json
+## 5. Evidence extension for live-session.json (tracked/audit mode only)
 
 In addition to the existing `DESIGN_GATES.md` live artifact, record these fields with actual observed data. Unrelated or fabricated logs do not count. Keep private redacted evidence files, no tokens or full client-sensitive traces. The event evidence may be an actual captured native transcript/receipt and observed browser result; do not require a screenshot of transient unaccepted variants.
 

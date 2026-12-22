@@ -1,5 +1,7 @@
 # Evidence-led design and discovery
 
+> **Detailed research reference.** Use as a discovery guide when useful. Normal orchestrator mode chooses sufficient real high-quality research based on the creative question; the recorder, coverage quotas, channel audit and JSON proof are required only for explicitly tracked runs.
+
 The Design Director is a creative collaborator, not a template picker. Research is performed with actual host web search and browser tools or explicitly configured reviewed browser MCP. The bundled evidence tool generates search leads and validates diversity and recorded artifacts; it is **not a search engine**, does not execute webpages and cannot independently certify observations.
 
 Read [ART_DIRECTION.md](ART_DIRECTION.md) for the autonomous short-brief workflow and adaptive research; there is no default aesthetic.

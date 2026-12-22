@@ -1,5 +1,7 @@
 # Experience architecture, human copy and functional prototype evidence
 
+> **Reference / optional tracked schema.** Use the product, copy and task guidance in normal work where helpful. The exact JSON schema and proof files are mandatory only for tracked/audited runs. Preserve real task and copy verification in both modes.
+
 This is the Deep Picasso UX contract, not a layout preset. Read it at `picasso.ux` and both review stages. It adds user and business requirements to the existing Creative Ambition, signature moment, visual exploration, motion, variants and Live gates. A design must satisfy both creative excellence and effective task completion; neither compensates for failure of the other.
 
 ## Before art direction: one shared experience plan

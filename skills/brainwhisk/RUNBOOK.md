@@ -1,5 +1,7 @@
 # BrainWhisk execution runbook
 
+> **Optional tracked/audit mode.** Use this guide only when the operator explicitly wants strict tracking/evidence or is resuming an existing tracked run. Normal invocation is the lightweight orchestration in SKILL.md and the Director playbooks; do not start a runner for ordinary work.
+
 ## Installed catalog and authorization
 
 This is an execution runbook for an **already installed, verified** catalog. Use the eight skills directly. There is no separate BrainWhisk launcher or application prerequisite. Installation/update/removal commands belong to the repository README and are explicitly authorized operator actions. Do not run installation commands as a fallback from a project invocation. If the sibling core is missing or versions conflict, stop and describe the missing entries. The operator can install all eight entries or only the shared core and the required Director, globally or per project, using the documented Skills CLI or optional checkout installer. Existing project/global installs and exact managed migration remain supported. No provider, external installer, hooks, MCP configuration or model calls are activated merely by installing the catalog.

@@ -72,7 +72,7 @@ def validate(rule,artifact,run):
         if len(concepts)==2:
             nonempty(doc,("two_concepts_reason",))
         brief=doc.get("brief")
-        nonempty(brief,("objective","audience","primary_task","brand_context","style_intent","style_origin","scope"))
+        nonempty(brief,("objective","audience","primary_task","brand_context","style_intent","style_origin","scope","visual_ambition"))
         demand(brief["style_origin"] in ("operator","brand","research","mixed"),"Style intent must derive from project inputs or research, never a global preset")
         views=brief.get("critical_views")
         demand(isinstance(views,list) and bool(views),"Resolve critical screens from actual project brief")
@@ -82,7 +82,7 @@ def validate(rule,artifact,run):
         sources={s["id"]:s for s in verified["sources"] if s.get("kind")=="visual"} if verified else {}
         for c in concepts:
             demand(isinstance(c,dict),"Invalid concept")
-            nonempty(c,("id","name","brand_specific_idea","business_fit","tradeoffs",*FIELDS))
+            nonempty(c,("id","name","brand_specific_idea","business_fit","tradeoffs","emotional_intent","signature_moment","ambition_test",*FIELDS))
             mapping=c.get("reference_to_decisions")
             demand(isinstance(mapping,list) and len(mapping)>=3,"Map at least three observed principles per concept")
             for x in mapping:
@@ -99,6 +99,15 @@ def validate(rule,artifact,run):
             different=sum(" ".join(a[k].lower().split())!=" ".join(b[k].lower().split()) for k in FIELDS)
             demand(different>=3,"Concepts must differ on >=3 structural axes, not just colors")
             demand(a["hero_structure"].strip().lower()!=b["hero_structure"].strip().lower() or a["page_sequence"].strip().lower()!=b["page_sequence"].strip().lower(),"Too similar: different hero structure or section narrative required")
+    elif rule=="motion-direction":
+        concepts=previous(run,"picasso.creative")
+        demand(concepts,"Complete creative concepts before experience direction")
+        moments=doc.get("moments")
+        expected={c["id"] for c in concepts["concepts"]}
+        demand(isinstance(moments,list) and all(isinstance(m,dict) for m in moments) and len(moments)==len(expected) and {m.get("concept_id") for m in moments}==expected,"Plan the signature experience for every concept")
+        for m in moments:
+            nonempty(m,("concept_id","approach","experience_moment","behavior","task_value","reduced_motion_plan","rationale"))
+            demand(m["approach"] in ("motion","stillness"),"Choose purposeful motion or explicitly justified stillness")
     elif rule=="artboards":
         concepts=previous(run,"picasso.creative")
         demand(concepts,"Complete creative direction before generating visual artboards")
@@ -107,13 +116,55 @@ def validate(rule,artifact,run):
         boards=doc.get("artboards")
         expected={c["id"] for c in concepts["concepts"]}
         demand(isinstance(boards,list) and all(isinstance(b,dict) for b in boards) and len(boards)==len(expected) and {b.get("concept_id") for b in boards}==expected,"Create a visual artboard for every distinct concept")
+        studies=doc.get("studies")
+        demand(isinstance(studies,list) and all(isinstance(x,dict) for x in studies) and 2*len(expected)<=len(studies)<=3*len(expected),"Explore two to three lightweight visual composition studies per concept")
+        study_hashes=[]
+        for x in studies:
+            nonempty(x,("concept_id","image","composition","decision","reason"))
+            demand(x["concept_id"] in expected and x["decision"] in ("selected","rejected"),"Study must cite an existing concept and actual decision")
+            study_hashes.append(image_hash(x["image"]))
+        demand(len(set(study_hashes))==len(study_hashes),"Visual studies must be distinct actual captures")
+        for cid in expected:
+            subset=[x for x in studies if x["concept_id"]==cid]
+            demand(2<=len(subset)<=3 and sum(x["decision"]=="selected" for x in subset)==1,"Choose one composition per concept after comparing at least two genuinely different studies")
         hashes=[]
         for b in boards:
-            nonempty(b,("concept_id","image","visual_hypothesis","imagery_plan","reference_comparison","review_findings","changes","decision"))
-            demand(b["decision"]=="ready","Reject or revise weak artboards before prototyping")
+            nonempty(b,("concept_id","image","visual_hypothesis","imagery_plan","reference_comparison","review_findings","creative_ambition_check","signature_moment_visible","changes","decision"))
+            demand(b["decision"]=="ready" and b.get("ambition_met") is True,"Reject or revise weak artboards, even if technically correct, before prototyping")
             hashes.append(image_hash(b["image"]))
         demand(len(set(hashes))==len(hashes),"Each concept needs a distinct visual artboard")
         demand(doc.get("unresolved_material_visual_defects")==[],"Resolve material artboard defects before prototyping")
+    elif rule=="focused-variants":
+        concepts=previous(run,"picasso.creative")
+        demand(concepts,"Complete creative concepts before focused variant comparison")
+        nonempty(doc,("concept_id","target","hypothesis","review_method","decision_reason"))
+        demand(doc["concept_id"] in {c["id"] for c in concepts["concepts"]},"Focused comparison needs a real concept")
+        variants=doc.get("variants")
+        demand(isinstance(variants,list) and 2<=len(variants)<=3,"Compare two or three focused variations, not extra full sites")
+        for v in variants:
+            nonempty(v,("id","image","meaningful_difference","observed_tradeoff"))
+        demand(len({v["id"] for v in variants})==len(variants),"Duplicate variant IDs")
+        demand(len({image_hash(v["image"]) for v in variants})==len(variants),"Need distinct real comparison captures")
+        demand(doc.get("selected") in {v["id"] for v in variants},"Record the selected variant")
+    elif rule=="motion-review":
+        plan=previous(run,"picasso.motion-direction")
+        demand(plan,"Complete motion/experience direction before reviewing real browser behavior")
+        planned={m["concept_id"]:m for m in plan["moments"]}
+        checks=doc.get("moments")
+        demand(isinstance(checks,list) and all(isinstance(m,dict) for m in checks) and len(checks)==len(planned) and {m.get("concept_id") for m in checks}==set(planned),"Review actual experience in every concept")
+        all_hashes=[]
+        for m in checks:
+            nonempty(m,("concept_id","approach","observed_behavior","task_check","reduced_motion_observation","review_findings","changes"))
+            demand(m["approach"]==planned[m["concept_id"]]["approach"],"Revise the approved experience direction rather than silently dropping planned motion")
+            demand(m.get("reduced_motion_verified") is True,"Test actual reduced-motion behavior, including the static experience")
+            captures=m.get("captures")
+            minimum=2 if m["approach"]=="motion" else 1
+            demand(isinstance(captures,list) and len(captures)>=minimum,"Capture actual distinct browser states for the experience; motion requires at least two")
+            hashes=[image_hash(p) for p in captures]
+            demand(len(set(hashes))==len(hashes),"Do not repeat a static screenshot as proof of motion")
+            all_hashes.extend(hashes)
+        demand(len(set(all_hashes))==len(all_hashes),"Capture each concept independently")
+        demand(doc.get("unresolved_material_visual_defects")==[],"Resolve material experience/motion defects before Live")
     elif rule=="pre-live-review":
         boards=previous(run,"picasso.visual-exploration")
         demand(boards,"Complete artboards before pre-Live review")
@@ -124,8 +175,8 @@ def validate(rule,artifact,run):
         board_hashes={image_hash(b["image"]) for b in boards["artboards"]}
         hashes=[]
         for r in renders:
-            nonempty(r,("concept_id","desktop_screenshot","mobile_screenshot","artboard_comparison","reference_comparison","brand_specific_strength","genericity_check","changes","decision"))
-            demand(r["decision"]=="ready","Rework rejected/generic renders before Live")
+            nonempty(r,("concept_id","desktop_screenshot","mobile_screenshot","artboard_comparison","reference_comparison","brand_specific_strength","genericity_check","creative_ambition_check","signature_moment_observed","changes","decision"))
+            demand(r["decision"]=="ready" and r.get("ambition_met") is True,"Rework rejected, technically correct but bland renders before Live")
             hashes.extend((image_hash(r["desktop_screenshot"]),image_hash(r["mobile_screenshot"])))
         demand(len(set(hashes))==len(hashes) and not board_hashes.intersection(hashes),"Need independent actual browser captures, not repeated artboards or screenshots")
         demand(doc.get("unresolved_material_visual_defects")==[],"Resolve material visual defects before inviting user into Live")

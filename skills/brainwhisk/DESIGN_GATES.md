@@ -1,6 +1,6 @@
 # Picasso: research, creative proof and real Live Mode
 
-This contract supersedes any older optional-HTML-fallback wording for substantial design work. Deep design selects Live by default; quick design selects Live when the operator requests it (`--feature live`). A quick localized change does not require the entire deep pipeline. Never run Live against the public client website.
+This contract supersedes any older optional-HTML-fallback wording for substantial design work. Deep design selects Live, motion and focused variants by default; quick design selects these only when requested. Motion specialists must explore, plan and review the experience; motion itself is not compulsory. Component-library specialist access remains conditional on relevance and authorization. These defaults select existing skills, not new providers. A quick localized change does not require the entire deep pipeline. Never run Live against the public client website.
 
 ## 0. Mandatory specialist execution — NO substitutes
 
@@ -51,6 +51,8 @@ Example paths/values are placeholders. If the runtime is not functional, stop an
 
 ## 3. Art direction, not themed templates
 
+Resolve the project-specific visual ambition first: what should a visitor feel, remember and recognize, and what visual experience would meet that goal? For an ambitious brief, professional but ordinary is not enough. Treat cinematic, editorial, playful, quiet, luxury or any other art direction as project-dependent, not universal defaults. Invent a signature moment grounded in the brand: a composition, art-directed image sequence, spatial narrative, typographic gesture, or purposeful interaction. Describe an observable test for that moment, beyond the standard UX checklist.
+
 Before implementation produce a reference-to-decision matrix and 2–3 genuinely different visual concepts. Each has a brand-specific original creative idea, actual commercial/user fit and tradeoffs. At least three distinct shortlisted inspiration domains per concept; choose the strongest observed principles, not prescribed categories or direct competitors. Market-only, rejected or unclassified references cannot dictate art direction. Explain the individual observed principle and how you transform it—a collage or near-copy does not count. Compare the concepts on hero structure, page narrative/sequence, product discovery, imagery/art direction, typographic rhythm and signature interaction. At least three structural axes must differ and the hero structure or narrative must change; swapping fonts, names, imagery or accent colors on an identical layout is not a new direction.
 
 Do an explicit negative-reference pass: identify the cliché layouts/visuals in the domain, write what this project will avoid, and propose at least one idea it could use uniquely. A familiar card grid, logo over panorama, stock-food hero, identical strips and big rounded CTA are not inherently wrong, but must have a concrete user/brand reason, not the agent's default. Do not prescribe a famous designer's exact visual assets or visually indistinguishable website. Use actual permitted product images, brand assets and content. If no approved assets exist, use honestly labeled original/placeholder art.
@@ -65,6 +67,7 @@ Use this `picasso.creative` artifact schema (fill the actual data, and repeat 2�
     "primary_task":"main user task",
     "brand_context":"actual identity, assets and constraints",
     "style_intent":"project-specific visual hypothesis",
+    "visual_ambition":"specific memorable visual experience and expected emotional impact",
     "style_origin":"mixed",
     "scope":"design scope",
     "critical_views":[{"id":"main","purpose":"representative critical screen"}]
@@ -77,6 +80,9 @@ Use this `picasso.creative` artifact schema (fill the actual data, and repeat 2�
     {
       "id":"direction-a", "name":"actual direction",
       "brand_specific_idea":"original project-specific idea",
+      "emotional_intent":"desired response in the audience",
+      "signature_moment":"specific recognizable visual or interactive moment",
+      "ambition_test":"observable visual criterion tied to this brief",
       "business_fit":"why this serves users", "tradeoffs":"real tradeoffs",
       "hero_structure":"composition and hierarchy",
       "page_sequence":"distinct section narrative",
@@ -94,9 +100,29 @@ Use this `picasso.creative` artifact schema (fill the actual data, and repeat 2�
 
 The example is intentionally incomplete; the validator requires the resolved project-specific brief, style origin (operator, brand, research or mixed), declared critical views, 2–3 concepts (and a reason for only two), at least three distinct references each and substantive structural differences. Do not select a global style preset. The agent determines real critical views for the scope, not merely a homepage. It validates structure, not creative quality. If art directions are generic or too alike, reject and rethink before making more code. Do not ask the operator to invent the layout; allow the operator to judge actual high-quality alternatives.
 
-## 3a. Visual exploration — before full prototypes (deep)
+## 3a. Signature experience direction — before artboards (deep)
 
-Create actual rendered artboards for every creative concept; compare the first viewport/composition, typographic hierarchy, image treatment, brand fit and visual rhythm with the actual shortlisted reference images. Use authorized available image generation for concept sketches if suitable; otherwise make local low-cost visual artboards with real permitted assets and text/layout studies. Do not require a separate installation, activation, paid service or private data transfer. Do not use a generated mockup as the real client product, actual browser screenshot or source asset. A separate review pass (independent reviewer where supported, otherwise distinct self-review) must reject generic or overly similar artboards and revise them. No full prototype or production build yet. Record `picasso.visual-exploration` as JSON:
+Use the actual selected Emil Find Animation Opportunities and Design Engineering skills before visual exploration. For every concept decide whether expressive motion or deliberate stillness better realizes the brief. Examine transitions between sections, visual pacing, object/image framing, scroll narrative and interaction feedback as appropriate. For a cinematic direction, a sequence of deliberate still frames, light, crops and pacing matters more than a random parallax effect. Do not prescribe video, animation libraries, scroll locking, hero effects or extra features by default. Keep the primary task accessible; design an equivalent reduced-motion experience. Record `picasso.motion-direction`:
+
+```json
+{
+  "moments": [{
+    "concept_id": "direction-a",
+    "approach": "motion",
+    "experience_moment": "specific signature moment in the user journey",
+    "behavior": "actual composition/state sequence, timing and trigger or deliberate stillness",
+    "task_value": "how it supports or preserves the main task",
+    "reduced_motion_plan": "equivalent accessible experience",
+    "rationale": "why this approach best fits the brief"
+  }]
+}
+```
+
+Include every concept; approach is exactly `motion` or `stillness`. Stillness is valid only when a specific creative case is made, not as a shortcut around the selected specialist. Keep execution proportional to the scope.
+
+## 3b. Visual exploration — before full prototypes (deep)
+
+Explore two or three deliberately different, lightweight rendered composition studies per concept (first viewport or the signature scene, not whole sites). Change meaningful art direction such as scale, framing, visual rhythm and spatial layout rather than colors. Choose the most distinctive study; reuse its image as the selected artboard if it already meets the brief. Create actual rendered artboards for every creative concept; compare the first viewport/composition, typographic hierarchy, image treatment, brand fit and visual rhythm with the actual shortlisted reference images. Use authorized available image generation for concept sketches if suitable; otherwise make local low-cost visual artboards with real permitted assets and text/layout studies. Do not require a separate installation, activation, paid service or private data transfer. Do not use a generated mockup as the real client product, actual browser screenshot or source asset. A separate review pass (independent reviewer where supported, otherwise distinct self-review) must reject generic, overly similar or under-ambitious artboards and revise them. Compare visual craft to the strongest actual references and the project-specific ambition, not just to the other weak draft. A high usability score cannot compensate for a bland creative result. No full prototype or production build yet. Record `picasso.visual-exploration` as JSON:
 
 ```json
 {
@@ -104,6 +130,13 @@ Create actual rendered artboards for every creative concept; compare the first v
   "capability_note": "actual generator/tool or reason for local artboards",
   "review_method": "actual independent or separate visual review",
   "unresolved_material_visual_defects": [],
+  "studies": [{
+    "concept_id": "direction-a",
+    "image": "/actual/private/study.png",
+    "composition": "specific different first-view or signature composition",
+    "decision": "selected",
+    "reason": "actual comparative visual reason"
+  }],
   "artboards": [{
     "concept_id": "direction-a",
     "image": "/actual/private/visual-artboard.png",
@@ -111,17 +144,43 @@ Create actual rendered artboards for every creative concept; compare the first v
     "imagery_plan": "specific photo framing and provisionally labelled visuals",
     "reference_comparison": "observed similarities, meaningful transformations and divergences from recorded sources",
     "review_findings": "actual visual findings and tradeoffs",
+    "creative_ambition_check": "comparison against project ambition and strongest reference captures",
+    "signature_moment_visible": "where the memorable idea can actually be seen",
+    "ambition_met": true,
     "changes": "revisions made or evidence-based reason none needed",
     "decision": "ready"
   }]
 }
 ```
 
-One distinct actual image per concept, with all concepts represented. If a direction is weak, revise it or mark blocked rather than claiming `ready`. No user approval is required at this internal checkpoint. All JSON examples show schema, not values to copy.
+Two to three distinct study images per concept, exactly one with decision `selected` and the others `rejected`; one distinct selected/revised artboard image per concept, with all concepts represented. If a direction is weak, revise it or mark blocked rather than claiming `ready`. No user approval is required at this internal checkpoint. All JSON examples show schema, not values to copy.
 
-## 3b. Creative review of rendered prototypes — before Live (deep)
+## 3c. Focused variations and experience verification — after prototypes (deep)
 
-After development of the local concept prototypes, use Impeccable and Playwright during `picasso.critique` to open, capture and inspect the actual browser-rendered directions on desktop and mobile. Compare each actual render side by side with its approved-for-prototyping artboard and shortlisted reference captures. Assess whether it carries the intended composition, imagery, distinctive brand idea and functional primary task; identify generic patterns and actual fixes (not simply palette/name changes). If weak, rework within retry limits before allowing Live. Prefer a genuinely separate read-only reviewer if supported; otherwise do a separate critique pass. The final responsive/interaction QA after Live remains unchanged. Record the required `pre-live-review.json`:
+Use the selected Emil Prototype skill to compare at least two focused alternatives for a critical layout or signature interaction. Reuse shared source and assets; do not generate more full sites or duplicate the later native Live session. Record `picasso.alternative-prototypes` as JSON with `concept_id`, `target`, `hypothesis`, `review_method`, `decision_reason`, `selected` (selected variant ID), and `variants` (two or three objects with `id`, actual distinct browser capture `image`, `meaningful_difference`, `observed_tradeoff`). Record actual skill contributions in the usage ledger. Use the three selected Emil motion specialists to implement and review the planned experience (or verify the justified static composition). Inspect actual browser behavior, timings, inputs, task flow and reduced-motion behavior; screenshots alone cannot prove animation behavior. A short browser trace/video is useful if available. If a direction needs changing, retry the relevant earlier stage instead of silently abandoning the creative idea. Record `picasso.motion`:
+
+```json
+{
+  "moments": [{
+    "concept_id": "direction-a",
+    "approach": "motion",
+    "observed_behavior": "actual browser-observed states, timing and interaction",
+    "task_check": "observed primary task remains usable",
+    "reduced_motion_observation": "actual browser test result",
+    "reduced_motion_verified": true,
+    "review_findings": "actual specialist review",
+    "changes": "specific revisions or evidence-based reason none needed",
+    "captures": ["/actual/private/start.png", "/actual/private/end.png"]
+  }],
+  "unresolved_material_visual_defects": []
+}
+```
+
+Include every concept, matching the planned approach. Use distinct real browser captures (at least two per motion concept, one per stillness concept). Test actual reduced-motion preferences for both approaches. Do not use fabricated, duplicated, or artboard-only motion evidence.
+
+## 3d. Creative review of rendered prototypes — before Live (deep)
+
+After development of the local concept prototypes, use Impeccable and Playwright during `picasso.critique` to open, capture and inspect the actual browser-rendered directions on desktop and mobile. Compare each actual render side by side with its approved-for-prototyping artboard and shortlisted reference captures. Assess whether it carries the intended composition, imagery, distinctive brand idea and functional primary task; identify generic patterns and actual fixes (not simply palette/name/spacing changes). Compare against the strongest visual references and the explicit creative ambition. Look for an observable signature moment; if it is missing, revise composition, imagery, visual narrative or interaction, rather than performing only cosmetic cleanup. Do not use an aggregate rubric score to override a failed creative ambition check. If weak, rework within retry limits before allowing Live. Prefer a genuinely separate read-only reviewer if supported; otherwise do a separate critique pass. The final responsive/interaction QA after Live remains unchanged. Record the required `pre-live-review.json`:
 
 ```json
 {
@@ -135,6 +194,9 @@ After development of the local concept prototypes, use Impeccable and Playwright
     "reference_comparison": "what survives from observed sources and what is original",
     "brand_specific_strength": "recognisable useful visual idea",
     "genericity_check": "actual weak patterns observed or reason they are absent",
+    "creative_ambition_check": "specific observed comparison to ambition and strongest visual references",
+    "signature_moment_observed": "actual visible/interactive signature and where it occurs",
+    "ambition_met": true,
     "changes": "concrete revisions or evidence-based reason none needed",
     "decision": "ready"
   }]
@@ -209,3 +271,7 @@ Include all actual concept IDs and distinct screenshots. Every render also inclu
 ## Reduced scope
 
 Picasso refuses limited outcomes and dependency fallback even if an agent supplies a confirmation string. Fix the blocker or record blocked/failed. No placeholder JSON, simulated screenshots, or falsely recorded authorization. Existing runs on an older manifest must start a new run under the changed registry, reusing verified relevant research/prototypes without deleting them.
+
+## Targeted creative retries
+
+When the operator rejects a design as generic or insufficiently expressive, preserve verified research, market context, captures and previous prototypes. Reopen creative direction (or the earliest affected experience/artboard stage) and its descendants; do not restart an adequate discovery sweep solely because the synthesis failed. Reopen references only for a specific evidence or inspiration gap, and extend rather than discard valid captures. Keep the prior artifacts for comparison. Record what changed materially in the creative hypothesis and visible composition. If repeated bounded attempts fail, show the limitation honestly rather than approving the result yourself.

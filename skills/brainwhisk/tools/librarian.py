@@ -81,10 +81,11 @@ def resolve(skills, ids):
 
 def make_plan(m, mode, stack, depth, features):
     stages, deferred, ids = [], [], []
-    # Substantial design defaults to a real interactive Live session. Explicit
-    # live also works on a quick design. Missing selected Live blocks Picasso.
+    # Deep creative work includes deliberate motion exploration/review and a
+    # focused interaction experiment, not mandatory animation effects. External
+    # component-library services remain selected only when appropriate/authorized.
     features=set(features)
-    if depth=="deep" and "picasso" in m["profiles"][mode]:features.add("live")
+    if depth=="deep" and "picasso" in m["profiles"][mode]:features.update(("live","motion","variants"))
     for director in m["profiles"][mode]:
         for step in m["workflows"][director]:
             if step.get("depth") == "deep" and depth != "deep":
@@ -134,7 +135,7 @@ def make_plan(m, mode, stack, depth, features):
             # Inspector cannot certify a build until stack and implementation are known.
             break
     return {"mode":mode, "stack":stack, "depth":depth, "stages":stages,
-            "deferred":deferred, "skills":resolve(m["skills"], ids)}
+            "deferred":deferred, "skills":resolve(m["skills"], ids), "effective_features":sorted(features)}
 
 
 def digest(bundle):

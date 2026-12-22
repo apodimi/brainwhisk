@@ -52,3 +52,5 @@ New runs use installed skills by default. Previous ledgers without a dependency 
 ## Evolve the registry
 
 Add a skill only after identifying the problem, exact registered upstream and skill name/path, license, maintainers, compatibility, permissions and stage or feature. Assess whether it overlaps an existing capability; prefer the smallest graph. Update tests, generated Director entrypoints, prerequisite table and standard install script together. Do not self-install discovered sources or change global policy from a client brief.
+
+Deep Picasso automatically selects its existing Emil motion and focused prototype specialists in addition to Live. Install them through the same README prerequisite command; no additional package manager/setup. Motion review can conclude deliberate stillness. Components remain feature-selected for relevant authorized service use. Quick design retains explicit feature selection.

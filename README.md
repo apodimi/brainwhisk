@@ -62,8 +62,8 @@ First install the 40 ordinary specialist skills and native Impeccable (step 2), 
 | Default deep route | Required specialist skills |
 | --- | --- |
 | Sherlock · discovery | [interview-me](https://github.com/addyosmani/agent-skills), [product-marketing](https://github.com/coreyhaines31/marketingskills), [customer-research](https://github.com/coreyhaines31/marketingskills), [competitor-profiling](https://github.com/coreyhaines31/marketingskills), [seo-audit](https://github.com/coreyhaines31/marketingskills), [ai-seo](https://github.com/coreyhaines31/marketingskills), [content-strategy](https://github.com/coreyhaines31/marketingskills) |
-| Picasso · design | [emil-ui-research (ui-research)](https://github.com/emilkowalski/skills), [impeccable (native)](https://github.com/pbakaus/impeccable), [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), [idea-refine](https://github.com/addyosmani/agent-skills), [taste (design-taste-frontend)](https://github.com/Leonxlnx/taste-skill), [frontend-design](https://github.com/anthropics/skills), [playwright](https://github.com/openai/skills), [web-design-guidelines](https://github.com/vercel-labs/agent-skills) |
-| Studio | Sherlock + Picasso (15 selected specialists; deep includes native Live). |
+| Picasso · design | [emil-ui-research (ui-research)](https://github.com/emilkowalski/skills), [impeccable (native)](https://github.com/pbakaus/impeccable), [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), [idea-refine](https://github.com/addyosmani/agent-skills), [taste (design-taste-frontend)](https://github.com/Leonxlnx/taste-skill), [emil-find-animation-opportunities (find-animation-opportunities)](https://github.com/emilkowalski/skills), [emil-design-eng](https://github.com/emilkowalski/skills), [frontend-design](https://github.com/anthropics/skills), [emil-prototype (prototype)](https://github.com/emilkowalski/skills), [emil-review-animations (review-animations)](https://github.com/emilkowalski/skills), [playwright](https://github.com/openai/skills), [web-design-guidelines](https://github.com/vercel-labs/agent-skills) |
+| Studio | Sherlock + Picasso (19 selected specialists; deep includes native Live). |
 | MacGyver + Inspector · custom development | [spec-driven-development](https://github.com/addyosmani/agent-skills), [source-driven-development](https://github.com/addyosmani/agent-skills), [planning-and-task-breakdown](https://github.com/addyosmani/agent-skills), [test-driven-development](https://github.com/addyosmani/agent-skills), [code-simplification](https://github.com/addyosmani/agent-skills), [seo](https://github.com/addyosmani/web-quality-skills), [security-and-hardening](https://github.com/addyosmani/agent-skills), [code-review-and-quality](https://github.com/addyosmani/agent-skills), [playwright](https://github.com/openai/skills), [emil-break-ui (break-ui)](https://github.com/emilkowalski/skills), [accessibility-engineering](https://github.com/addyosmani/agent-skills), [web-design-guidelines](https://github.com/vercel-labs/agent-skills), [web-quality-audit](https://github.com/addyosmani/web-quality-skills) |
 | Inspector · review only | [playwright](https://github.com/openai/skills), [emil-break-ui (break-ui)](https://github.com/emilkowalski/skills), [accessibility-engineering](https://github.com/addyosmani/agent-skills), [web-design-guidelines](https://github.com/vercel-labs/agent-skills), [web-quality-audit](https://github.com/addyosmani/web-quality-skills), [security-and-hardening](https://github.com/addyosmani/agent-skills), [code-review-and-quality](https://github.com/addyosmani/agent-skills) |
 | Development · wordpress additions | [wordpress (wp-project-triage)](https://github.com/WordPress/agent-skills) |
@@ -81,8 +81,8 @@ Optional additions, only when the corresponding feature or route actually calls 
 | `api` | [api-and-interface-design](https://github.com/addyosmani/agent-skills) |
 | `bug` | [debugging-and-error-recovery](https://github.com/addyosmani/agent-skills) |
 | `security-scan` | [codex-security (native)](https://github.com/openai/codex-security) |
-| `motion` | [emil-find-animation-opportunities (find-animation-opportunities)](https://github.com/emilkowalski/skills), [emil-design-eng](https://github.com/emilkowalski/skills), [emil-review-animations (review-animations)](https://github.com/emilkowalski/skills) |
-| `variants` | [emil-prototype (prototype)](https://github.com/emilkowalski/skills) |
+| `motion` | Native Live / runtime requirement; no additional skill ID |
+| `variants` | Native Live / runtime requirement; no additional skill ID |
 | `live` | Native Live / runtime requirement; no additional skill ID |
 
 Registered extras not automatically selected by these routes: [wp-plugin-development](https://github.com/WordPress/agent-skills), [schema](https://github.com/coreyhaines31/marketingskills). Use only when explicitly justified and reviewed.
@@ -264,7 +264,7 @@ The orchestrator can adapt this sequence to small tasks. A typo fix should not t
 
 ## Design without the generic AI look
 
-Deep design now requires [structured visual research, genuinely distinct concept evidence, verified native Impeccable Live, reachable previews and visual quality gates](skills/brainwhisk/DESIGN_GATES.md). Quick work can select Live explicitly. All selected Picasso specialists are mandatory: verified installed specialist identities and phase-pinned fingerprints, verified native providers and per-stage skill usage evidence. No manual substitutes or limited outcomes; a missing dependency blocks design before coding. A simple HTML export is not Live. These validators check evidence structure and stage order, not aesthetic quality itself.
+Deep design now requires [structured visual research, genuinely distinct concept evidence, verified native Impeccable Live, reachable previews and visual quality gates](skills/brainwhisk/DESIGN_GATES.md). Deep design includes Live, motion and focused variants by default (19 selected external skills in Studio Deep, 20 when component sourcing is selected); quick work can select these explicitly. Motion review is mandatory in deep, animation itself is not. Component-service activation remains conditional and authorized. All selected Picasso specialists are mandatory: verified installed specialist identities and phase-pinned fingerprints, verified native providers and per-stage skill usage evidence. No manual substitutes or limited outcomes; a missing dependency blocks design before coding. A simple HTML export is not Live. These validators check evidence structure and stage order, not aesthetic quality itself.
 
 Picasso is intended to act as a creative collaborator, not a component catalog. For a substantial design project, the workflow should:
 
@@ -274,11 +274,14 @@ Picasso is intended to act as a creative collaborator, not a component catalog. 
 - Explain why each selected principle supports the audience and business goal.
 - Propose genuinely distinct directions when the decision matters.
 - Invent project-specific ideas that were not simply copied from a reference.
-- Create distinct rendered artboards before full prototypes; use authorized available image generation or low-cost local visual artboards, with no new required provider or paid service.
+- Define a project-specific creative ambition and signature moment, then plan the experience using the selected Emil motion skills.
+- Compare 2–3 lightweight composition studies per concept and select the strongest artboard before full prototypes; use authorized available image generation or low-cost local visual artboards, with no new required provider or paid service.
 - Establish a coherent visual system before assembling components.
-- Require structured creative review of actual browser renders against the artboards and research before opening Impeccable Live.
+- Use Emil Prototype to compare focused alternatives of the signature or critical layout/interaction; reuse code instead of building extra full websites. Verify the planned motion or justified stillness using actual browser and reduced-motion tests.
+- Require structured creative review of actual browser renders against the artboards, strongest references and explicit ambition before opening Impeccable Live. Strong usability scores do not excuse bland art direction.
+- If design feedback is negative, restart the affected creative stage, not a valid research sweep; preserve and reuse previous research and prototypes.
 - Review desktop and mobile renders, keyboard behavior, contrast and reduced-motion preferences.
-- Avoid effects that exist only to make the interface look impressive.
+- Make expressive visual experiences when the brief warrants them, without effects that compromise usability, accessibility, or performance. No fixed aesthetic.
 
 For example, a boutique hotel could combine the editorial typography of a magazine, the calm navigation of an architecture portfolio and an original booking interaction tailored to its guests. The outcome should belong to the hotel, not resemble a collage of three websites.
 

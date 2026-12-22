@@ -72,7 +72,7 @@ class InstalledTests(unittest.TestCase):
                 self.assertEqual(runner.main(),0)
             result=json.loads(out.getvalue())
             self.assertEqual(result["dependency_source"],"installed")
-            self.assertEqual(len(result["setup"]["dependencies"]),15)
+            self.assertEqual(len(result["setup"]["dependencies"]),19)
             self.assertTrue(all(v["status"] in installed.READY for v in result["setup"]["dependencies"].values()))
             with patch.object(sys,"argv",["runner.py","--project",str(self.project),"prepare",result["id"],"sherlock"]),contextlib.redirect_stdout(io.StringIO()) as out:
                 self.assertEqual(runner.main(),0)

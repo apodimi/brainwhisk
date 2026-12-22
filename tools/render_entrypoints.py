@@ -46,7 +46,7 @@ def stage_table(manifest, role):
             conditions = []
             if step.get("depth") == "deep": conditions.append("deep only")
             if step.get("stacks"): conditions.append(" / ".join(step["stacks"]))
-            if step.get("feature"): conditions.append("feature: " + step["feature"] + (" (default in deep design)" if step["feature"]=="live" else ""))
+            if step.get("feature"): conditions.append("feature: " + step["feature"] + (" (default in deep design)" if step["feature"] in ("live","motion","variants") else ""))
             if step.get("design_evidence"): conditions.append("structured design evidence; see DESIGN_GATES.md")
             if d == "inspector" and step["id"] not in ("baseline", "final"):
                 conditions.append("read-only after baseline; parallel if supported")

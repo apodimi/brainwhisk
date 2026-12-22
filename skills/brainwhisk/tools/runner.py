@@ -120,6 +120,7 @@ def report(r):
     return {"id":r["id"],"status":status,"mode":r["mode"],"stack":r["stack"],"phases":states,
             "ready":ready_ids,"deferred":r["plan"]["deferred"],
             "wall_seconds":round(max(0,stamp-r["created"]),2),"stage_seconds":stage_seconds,
+            "effective_features":r["plan"].get("effective_features",r["features"]),
             "active_seconds":round(elapsed(r),2),"limits":r["limits"],"preflight":r["preflight"],"tasks":r["tasks"],"setup":r.get("setup"),"dependency_scope":r.get("dependency_scope"),"dependency_source":r.get("dependency_source","cache"),"state_format":"workspace-v1"}
 
 

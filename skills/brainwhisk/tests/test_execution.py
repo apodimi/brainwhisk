@@ -75,13 +75,19 @@ class RunnerTests(Fixture):
         elif rule=="concepts":
             ref=runner.design_contract.previous(r,"picasso.references")
             ids=[x["id"] for x in ref["sources"]]
-            doc={"brief":{"objective":"fixture objective","audience":"fixture audience","primary_task":"fixture task","brand_context":"fixture context","style_intent":"fixture visual intent","style_origin":"research","scope":"fixture scope","critical_views":[{"id":"home","purpose":"fixture main"},{"id":"detail","purpose":"fixture detail"}]},"two_concepts_reason":"fixture reason","recommendation":"a","recommendation_reason":"fixture reason","rejected_generic_patterns":"fixture critique","concepts":[]}
+            doc={"brief":{"objective":"fixture objective","audience":"fixture audience","primary_task":"fixture task","brand_context":"fixture context","style_intent":"fixture visual intent","visual_ambition":"fixture specific visual impact","style_origin":"research","scope":"fixture scope","critical_views":[{"id":"home","purpose":"fixture main"},{"id":"detail","purpose":"fixture detail"}]},"two_concepts_reason":"fixture reason","recommendation":"a","recommendation_reason":"fixture reason","rejected_generic_patterns":"fixture critique","concepts":[]}
             for c in ("a","b"):
-                doc["concepts"].append({"id":c,"name":c,"brand_specific_idea":c+" idea","business_fit":"fixture","tradeoffs":"fixture",**{k:c+" "+k for k in runner.design_contract.FIELDS},"reference_to_decisions":[{"source_id":rid,"principle":"fixture","decision":"fixture"} for rid in (ids[0],ids[3],ids[4])]})
+                doc["concepts"].append({"id":c,"name":c,"brand_specific_idea":c+" idea","business_fit":"fixture","tradeoffs":"fixture","emotional_intent":c+" emotion","signature_moment":c+" signature","ambition_test":c+" observable test",**{k:c+" "+k for k in runner.design_contract.FIELDS},"reference_to_decisions":[{"source_id":rid,"principle":"fixture","decision":"fixture"} for rid in (ids[0],ids[3],ids[4])]})
+        elif rule=="motion-direction":
+            doc={"moments":[{"concept_id":c,"approach":"motion" if c=="a" else "stillness","experience_moment":c+" moment","behavior":"fixture behavior","task_value":"fixture task","reduced_motion_plan":"fixture alternative","rationale":"fixture rationale"} for c in ("a","b")]}
         elif rule=="artboards":
-            doc={"generation_method":"local-artboards","capability_note":"fixture, no generator","review_method":"fixture","unresolved_material_visual_defects":[],"artboards":[{"concept_id":c,"image":self.image(c+"-artboard"),"visual_hypothesis":"fixture","imagery_plan":"fixture","reference_comparison":"fixture","review_findings":"fixture","changes":"fixture","decision":"ready"} for c in ("a","b")]}
+            doc={"generation_method":"local-artboards","capability_note":"fixture, no generator","review_method":"fixture","unresolved_material_visual_defects":[],"studies":[{"concept_id":c,"image":self.image(c+"-study-"+str(i)),"composition":c+" composition "+str(i),"decision":"selected" if i==0 else "rejected","reason":"fixture reason"} for c in ("a","b") for i in range(2)],"artboards":[{"concept_id":c,"image":self.image(c+"-artboard"),"visual_hypothesis":"fixture","imagery_plan":"fixture","reference_comparison":"fixture","review_findings":"fixture","creative_ambition_check":"fixture","signature_moment_visible":"fixture","ambition_met":True,"changes":"fixture","decision":"ready"} for c in ("a","b")]}
+        elif rule=="focused-variants":
+            doc={"concept_id":"a","target":"fixture target","hypothesis":"fixture hypothesis","review_method":"fixture","decision_reason":"fixture reason","selected":"v1","variants":[{"id":v,"image":self.image(v+"-variant"),"meaningful_difference":v+" difference","observed_tradeoff":"fixture"} for v in ("v1","v2")]}
+        elif rule=="motion-review":
+            doc={"unresolved_material_visual_defects":[],"moments":[{"concept_id":c,"approach":"motion" if c=="a" else "stillness","observed_behavior":"fixture","task_check":"fixture","reduced_motion_observation":"fixture","review_findings":"fixture","changes":"fixture","reduced_motion_verified":True,"captures":[self.image(c+"-motion-"+str(i)) for i in range(2 if c=="a" else 1)]} for c in ("a","b")]}
         elif rule=="pre-live-review":
-            doc={"review_method":"fixture","unresolved_material_visual_defects":[],"renders":[{"concept_id":c,"desktop_screenshot":self.image(c+"-review-desktop"),"mobile_screenshot":self.image(c+"-review-mobile"),"artboard_comparison":"fixture","reference_comparison":"fixture","brand_specific_strength":"fixture","genericity_check":"fixture","changes":"fixture","decision":"ready"} for c in ("a","b")]}
+            doc={"review_method":"fixture","unresolved_material_visual_defects":[],"renders":[{"concept_id":c,"desktop_screenshot":self.image(c+"-review-desktop"),"mobile_screenshot":self.image(c+"-review-mobile"),"artboard_comparison":"fixture","reference_comparison":"fixture","brand_specific_strength":"fixture","genericity_check":"fixture","creative_ambition_check":"fixture","signature_moment_observed":"fixture","ambition_met":True,"changes":"fixture","decision":"ready"} for c in ("a","b")]}
         elif rule=="live-ready":
             sk=self.base/"SKILL.md";sk.write_text("fixture, never executed")
             doc={"provider_version":"fixture","skill_path":str(sk),"runtime_path":str(self.evidence),"live_reference_path":str(self.evidence),"probe_command":"fixture","probe_result":"synthetic","runtime_verified":True}
@@ -288,27 +294,56 @@ class RunnerTests(Fixture):
     def test_artboards_and_pre_live_review_reject_unready_duplicate_or_missing(self):
         r=runner.new_run(M,"design","undecided","deep",[])
         self.preflight(r,"picasso")
-        for sid in ("picasso.references","picasso.live-ready","picasso.ux","picasso.creative"):
+        for sid in ("picasso.references","picasso.live-ready","picasso.ux","picasso.creative","picasso.motion-direction"):
             self.take(r,sid);self.finish(r,sid)
         self.assertFalse(runner.ready(r,"picasso.prototype"))
         p=self.design_evidence(r,"picasso.visual-exploration");d=json.loads(p.read_text())
         d["artboards"][1]["image"]=d["artboards"][0]["image"];p.write_text(json.dumps(d))
         with self.assertRaises(ValueError):runner.design_contract.validate("artboards",p,r)
+        p=self.design_evidence(r,"picasso.visual-exploration");d=json.loads(p.read_text())
+        d["studies"].pop();p.write_text(json.dumps(d))
+        with self.assertRaises(ValueError):runner.design_contract.validate("artboards",p,r)
+        p=self.design_evidence(r,"picasso.visual-exploration");d=json.loads(p.read_text())
+        d["artboards"][0]["ambition_met"]=False;p.write_text(json.dumps(d))
+        with self.assertRaises(ValueError):runner.design_contract.validate("artboards",p,r)
         self.take(r,"picasso.visual-exploration");self.finish(r,"picasso.visual-exploration")
         self.take(r,"picasso.prototype");self.finish(r,"picasso.prototype")
         self.assertFalse(runner.ready(r,"picasso.live"))
+        for sid in ("picasso.alternative-prototypes","picasso.motion"):
+            self.take(r,sid)
+            if sid=="picasso.alternative-prototypes":
+                p=self.design_evidence(r,sid);d=json.loads(p.read_text())
+                d["variants"][1]["image"]=d["variants"][0]["image"];p.write_text(json.dumps(d))
+                with self.assertRaises(ValueError):runner.design_contract.validate("focused-variants",p,r)
+            if sid=="picasso.motion":
+                p=self.design_evidence(r,sid);d=json.loads(p.read_text())
+                d["moments"][0]["captures"][1]=d["moments"][0]["captures"][0];p.write_text(json.dumps(d))
+                with self.assertRaises(ValueError):runner.design_contract.validate("motion-review",p,r)
+                p=self.design_evidence(r,sid);d=json.loads(p.read_text())
+                d["moments"][0]["approach"]="stillness";p.write_text(json.dumps(d))
+                with self.assertRaises(ValueError):runner.design_contract.validate("motion-review",p,r)
+            self.finish(r,sid)
         p=self.design_evidence(r,"picasso.critique");d=json.loads(p.read_text())
         d["renders"][0]["decision"]="reject";p.write_text(json.dumps(d))
+        with self.assertRaises(ValueError):runner.design_contract.validate("pre-live-review",p,r)
+        p=self.design_evidence(r,"picasso.critique");d=json.loads(p.read_text())
+        d["renders"][0]["ambition_met"]=False;p.write_text(json.dumps(d))
         with self.assertRaises(ValueError):runner.design_contract.validate("pre-live-review",p,r)
         self.take(r,"picasso.critique");self.finish(r,"picasso.critique")
         self.assertTrue(runner.ready(r,"picasso.live"))
 
-    def test_design_routes_default_live_only_for_substantial_or_requested(self):
+    def test_design_routes_default_creative_features_only_for_substantial_or_requested(self):
         deep=lib.make_plan(M,"design","undecided","deep",[])
         quick=lib.make_plan(M,"design","undecided","quick",[])
         explicit=lib.make_plan(M,"design","undecided","quick",["live"])
         def stage(plan):return {s["id"] for s in plan["stages"]}
         self.assertIn("picasso.live",stage(deep));self.assertNotIn("picasso.live",stage(quick));self.assertIn("picasso.live",stage(explicit))
+        self.assertEqual(set(deep["effective_features"]),{"live","motion","variants"})
+        self.assertEqual(quick["effective_features"],[])
+        for sid in ("picasso.motion-direction","picasso.motion","picasso.alternative-prototypes"):
+            self.assertIn(sid,stage(deep));self.assertNotIn(sid,stage(quick))
+        self.assertNotIn("components",deep["skills"])
+        self.assertIn("components",lib.make_plan(M,"design","undecided","deep",["components"])["effective_features"])
 
 class InstallerTests(Fixture):
     def test_install_remove_and_isolation(self):

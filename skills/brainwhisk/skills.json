@@ -427,8 +427,16 @@
         "design_evidence": "concepts"
       },
       {
+        "id": "motion-direction",
+        "description": "Plan distinctive experience moments before artboards: use the actual brief and brand; explore purposeful interaction/motion or justified stillness, with reduced-motion behavior.",
+        "skills": ["emil-find-animation-opportunities", "emil-design-eng"],
+        "output": "motion-direction.json",
+        "feature": "motion",
+        "design_evidence": "motion-direction"
+      },
+      {
         "id": "visual-exploration",
-        "description": "Render distinct visual artboards before full prototypes; use authorized image generation when available or local low-cost artboards; critique the actual compositions against shortlisted references.",
+        "description": "Make at least two inexpensive composition studies per concept, choose one strong artboard each; explicitly review creative ambition and memorable signature moment against the strongest observed references before full prototypes.",
         "skills": ["idea-refine", "taste"],
         "output": "visual-exploration.json",
         "depth": "deep",
@@ -453,27 +461,29 @@
       },
       {
         "id": "alternative-prototypes",
-        "description": "Optional alternative interaction prototypes when variants need a switcher; avoid duplication with Impeccable Live.",
+        "description": "Compare two focused variations of a signature or critical interaction/layout with actual browser evidence; reuse shared prototype code; do not generate additional full sites or duplicate Impeccable Live.",
         "skills": [
           "emil-prototype"
         ],
-        "output": "interaction-variants",
-        "feature": "variants"
+        "output": "interaction-variants.json",
+        "feature": "variants",
+        "design_evidence": "focused-variants"
       },
       {
         "id": "motion",
-        "description": "Find useful motion and remove gratuitous animation; design and review interactions with reduced-motion fallback.",
+        "description": "Implement and review the planned signature experience, or justified stillness; test the actual browser behavior and reduced-motion before Live.",
         "skills": [
           "emil-find-animation-opportunities",
           "emil-design-eng",
           "emil-review-animations"
         ],
-        "output": "motion-spec",
-        "feature": "motion"
+        "output": "motion-review.json",
+        "feature": "motion",
+        "design_evidence": "motion-review"
       },
       {
         "id": "critique",
-        "description": "Use actual Impeccable critique and browser renders; compare each candidate to its artboard and sources, reject or rework generic compositions before the interactive Live session.",
+        "description": "Use actual Impeccable critique and browser renders; compare each candidate to its selected artboard, strongest source captures and explicit creative ambition, verify the signature experience, reject technically correct but bland compositions before the interactive Live session.",
         "skills": [
           "impeccable", "playwright"
         ],

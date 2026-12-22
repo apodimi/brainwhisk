@@ -106,6 +106,16 @@ class CatalogTests(unittest.TestCase):
         self.assertIn("do not forward questionnaires", (CORE / "SKILL.md").read_text())
         self.assertIn("no interview when evidence suffices", (CORE / "directors/sherlock.md").read_text())
 
+    def test_live_dynamic_source_fallback_completes_native_events(self):
+        live = (CORE / "LIVE_SESSION.md").read_text()
+        for phrase in ("element_not_found", "element_not_in_source", "file_is_generated",
+                       "agent-driven", "temporary native previews with the original intact",
+                       "persist the chosen change to true source", "documented error reply",
+                       "resume the same foreground poll", "Never revive an already resolved ID"):
+            self.assertIn(phrase, live)
+        for path in (CORE / "directors/picasso.md", REPO / "skills/brainwhisk-picasso/SKILL.md"):
+            self.assertIn("native agent-driven fallback in LIVE_SESSION.md", path.read_text())
+
     def test_checkout_links_full_entrypoints_and_preserves_old_migration(self):
         with tempfile.TemporaryDirectory() as d:
             target=Path(d)/"skills"

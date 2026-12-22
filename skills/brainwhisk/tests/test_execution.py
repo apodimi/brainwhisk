@@ -25,6 +25,8 @@ class Fixture(unittest.TestCase):
         self.evidence.write_text("Test fixture evidence; not live research.")
     def tearDown(self):
         self.tmp.cleanup()
+    def image(self,name):
+        p=self.base/(name+".png");p.write_bytes(b"\x89PNG\r\n\x1a\n"+name.encode());return str(p)
 
 class RunnerTests(Fixture):
     def preflight(self,r,d):
@@ -57,7 +59,7 @@ class RunnerTests(Fixture):
         if rule=="references":
             doc=research.new_research("fixture")
             for i in range(6):
-                research.add_source(doc,self.base,"https://"+str(i)+".example"+str(i)+".com","competitor" if i<3 else "cross-industry","visual","fixture observation","fixture principle","fixture fit",sector="architecture" if i%2 else "fashion",screenshot=self.image("source-"+str(i)))
+                research.add_source(doc,self.base,"https://"+str(i)+".example"+str(i)+".com","adjacent" if i<3 else "cross-industry","visual","fixture observation","fixture principle","fixture fit",sector="architecture" if i%2 else "fashion",screenshot=self.image("source-"+str(i)),reference_use="inspiration",search_scope="global",search_query=f"fixture distinct query {i}",search_language="en")
         elif rule=="concepts":
             ref=runner.design_contract.previous(r,"picasso.references")
             ids=[x["id"] for x in ref["sources"]]
@@ -296,11 +298,25 @@ class ResearchTests(Fixture):
         d=research.new_research("hotel","Greece","couples")
         self.assertTrue(any("Greece" in x["query"] for x in d["queries"]))
         self.assertEqual(research.coverage(d)["status"],"limited")
-        shot=self.base/"fixture.png";shot.write_bytes(b"\x89PNG\r\n\x1a\nTEST-ONLY-HEADER")
+        shot=self.image("market-only")
         for i in range(3):
             research.add_source(d,self.base,f"https://hotel{i}.example.com","competitor","visual","fixture observation","principle","fit",screenshot=shot)
-            research.add_source(d,self.base,f"https://other{i}.example.org","cross-industry","visual","fixture observation","principle","fit",sector=["architecture","fashion","fashion"][i],screenshot=shot)
+        self.assertEqual(research.coverage(d)["status"],"limited")
+        # Six good local references still cannot substitute for global exploration.
+        for i in range(6):
+            research.add_source(d,self.base,f"https://other{i}.example.org","adjacent" if i<3 else "cross-industry","visual","fixture observation","principle","fit",sector=["architecture","fashion"][i%2],screenshot=self.image(f"local-{i}"),reference_use="inspiration",search_scope="local")
+        verdict=research.coverage(d)
+        self.assertEqual(verdict["status"],"limited")
+        self.assertTrue(any("global" in g.lower() for g in verdict["gaps"]))
+        # Positive international inspirations need no direct competitor references.
+        d["sources"]=[]
+        for i in range(6):
+            research.add_source(d,self.base,f"https://international{i}.example.org","adjacent" if i<3 else "cross-industry","visual","fixture observation","principle","fit",sector=["architecture","fashion"][i%2],screenshot=self.image(f"global-{i}"),reference_use="inspiration",search_scope="global",search_query=f"distinct actual query fixture {i}",search_language="en")
         self.assertEqual(research.coverage(d)["status"],"coverage-met")
+        self.assertEqual(research.coverage(d)["competitor_domains"],[])
+        d["sources"][0]["reference_use"]="avoid"
+        self.assertEqual(research.coverage(d)["status"],"limited")
+        d["sources"][0]["reference_use"]="inspiration"
         Path(d["sources"][0]["screenshot"]["path"]).write_text("tampered")
         self.assertEqual(research.coverage(d)["status"],"limited")
         for url in ["http://127.0.0.1","http://192.168.1.1","http://test.local","file:///tmp/x","https://u:p@example.com"]:

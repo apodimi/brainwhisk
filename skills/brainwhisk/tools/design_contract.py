@@ -60,11 +60,11 @@ def validate(rule,artifact,run):
         demand(isinstance(doc.get("sources"),list),"Use research.py show RESEARCH_ID as evidence")
         verdict=research.coverage(doc,"deep")
         demand(verdict["status"]=="coverage-met","Visual evidence insufficient: "+"; ".join(verdict["gaps"]))
-        observed=[s for s in doc["sources"] if s.get("kind")=="visual" and s.get("category") in ("competitor","cross-industry") and s.get("screenshot")]
+        observed=[s for s in doc["sources"] if s.get("kind")=="visual" and s.get("reference_use")=="inspiration" and s.get("screenshot")]
         for s in observed:nonempty(s,("id","url","observation","principle","fit"))
         valid=[s for s in observed if image_hash(s["screenshot"]["path"])==s["screenshot"]["sha256"]]
         demand(len({s["screenshot"]["sha256"] for s in valid})>=6,"Need six different screenshot captures, not repeated images")
-        demand(len({s["host"] for s in valid})>=6,"Need six distinct domains across direct and unrelated references")
+        demand(len({s["host"] for s in valid})>=6,"Need six distinct shortlisted inspiration domains")
     elif rule=="concepts":
         concepts=doc.get("concepts")
         demand(isinstance(concepts,list) and 2<=len(concepts)<=3,"Require two or three substantially different original art directions")
@@ -87,11 +87,12 @@ def validate(rule,artifact,run):
             demand(isinstance(mapping,list) and len(mapping)>=3,"Map at least three observed principles per concept")
             for x in mapping:
                 nonempty(x,("source_id","principle","decision"))
-                if verified:demand(x["source_id"] in sources,"Concept cites unrecorded visual reference")
+                if verified:
+                    demand(x["source_id"] in sources,"Concept cites unrecorded visual reference")
+                    demand(sources[x["source_id"]].get("reference_use")=="inspiration","Market-only, rejected or unclassified references cannot dictate art direction")
             demand(len({x["source_id"] for x in mapping})>=3,"Concept must draw from independent references, not one template")
             if verified:
-                categories={sources[x["source_id"]]["category"] for x in mapping}
-                demand({"competitor","cross-industry"}<=categories,"Each concept must synthesize both industry and unrelated visual evidence")
+                demand(len({sources[x["source_id"]]["host"] for x in mapping})>=3,"Each concept must draw from three distinct shortlisted inspiration domains")
         demand(len({c["id"] for c in concepts})==len(concepts),"Duplicate concept IDs")
         demand(doc["recommendation"] in {c["id"] for c in concepts},"Recommendation must identify a real direction")
         for a,b in itertools.combinations(concepts,2):

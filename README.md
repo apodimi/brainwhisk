@@ -268,7 +268,7 @@ Deep design now requires [structured visual research, genuinely distinct concept
 
 Picasso is intended to act as a creative collaborator, not a component catalog. For a substantial design project, the workflow should:
 
-- Study direct competitors and excellent references outside the target industry.
+- Separate local competitor/SEO research (Sherlock) from aesthetic research (Picasso). Globally search English and relevant languages, expand into adjacent product categories or analogous tasks and unrelated sectors, and shortlist genuinely excellent visual references. Direct competitors are never a required aesthetic source. Start a new deep design run after upgrading from the old competitor-based contract; retain prior research and prototypes for comparison.
 - Identify useful individual patterns in typography, layout, navigation, hierarchy, imagery and motion.
 - Explain why each selected principle supports the audience and business goal.
 - Propose genuinely distinct directions when the decision matters.
@@ -360,7 +360,7 @@ See [DEPENDENCIES.md](skills/brainwhisk/DEPENDENCIES.md) for standard installed 
 
 ## Research and review artifacts
 
-[RESEARCH.md](skills/brainwhisk/RESEARCH.md) records brief-specific query leads, observations, source diversity, screenshots and feedback. The host actually searches and opens websites. Picasso derives original design decisions from competitors and cross-industry sources; the evidence recorder checks coverage, not aesthetic quality. Project preferences remain local unless the operator explicitly approves sanitized shared feedback.
+[RESEARCH.md](skills/brainwhisk/RESEARCH.md) records brief-specific query leads, observations, source diversity, screenshots and feedback. The host actually searches and opens websites. Picasso derives original design decisions from an explicitly shortlisted global inspiration pool, including adjacent and unrelated sectors. Market-only or rejected examples never count. Deep evidence checks require distinct captures, domains and actual English/global query provenance; they do not certify aesthetic quality. Project preferences remain local unless the operator explicitly approves sanitized shared feedback.
 
 ## Quality and evaluation
 

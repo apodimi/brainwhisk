@@ -132,7 +132,11 @@ class InstalledTests(unittest.TestCase):
         self.assertEqual(installed.inspect(M,p,self.project)["dependencies"]["taste"]["status"],"invalid-installation")
         new=runner.new_run(M,"studio","undecided","deep",[])["manifest_sha256"]
         old="f794e5a058cb29ff87816958fafa52bbe339078815c6049b9b1ce0393381bffc"
-        self.assertTrue(runner.compatible_manifest(old,new));self.assertFalse(runner.compatible_manifest("bad",new))
+        previous="fb594bd783ae74ba809b6705241671dd1d7ddaad973d9a47bc8d98e4e8196fb1"
+        self.assertTrue(runner.compatible_manifest(old,previous))
+        # The new design evidence contract is incompatible with prior completed reference gates.
+        self.assertFalse(runner.compatible_manifest(previous,new));self.assertFalse(runner.compatible_manifest(old,new));self.assertFalse(runner.compatible_manifest("bad",new))
+        self.assertTrue(runner.compatible_manifest(new,new))
 
     def test_missing_native_has_exact_install_command_existing_has_no_reinstall(self):
         plan={"skills":["impeccable"]}

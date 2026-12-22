@@ -18,7 +18,9 @@ import uuid
 import librarian as lib
 
 ROOT=Path(__file__).resolve().parents[1]
-CATEGORIES=("competitor","cross-industry","gallery","component","brand","seo")
+CATEGORIES=("competitor","adjacent","cross-industry","gallery","component","brand","seo")
+REFERENCE_USES=("inspiration","market","avoid","unclassified")
+SEARCH_SCOPES=("local","global","operator","unspecified")
 OBSERVATIONS=("visual","browser-text","text","metric")
 MAX_IMAGE=25*1024*1024
 
@@ -60,24 +62,22 @@ def query_plan(industry,region,audience):
     # Queries are leads, not results. The actual host must search and open them.
     local=" ".join(x for x in (industry,region) if x)
     return [
-        {"category":"competitor","query":f"{local} {audience} leading businesses websites".strip()},
-        {"category":"competitor","query":f"{local} independent local competitors customer reviews"},
-        {"category":"competitor","query":f"{local} premium innovative websites user journey"},
-        {"category":"cross-industry","query":"editorial architecture portfolio websites typography composition navigation case studies"},
-        {"category":"cross-industry","query":"independent fashion hospitality product design websites immersive storytelling interaction"},
-        {"category":"gallery","query":f"{industry} web design inspiration Awwwards Godly design studios"},
-        {"category":"gallery","query":f"{industry} website art direction independent agency portfolio case study"},
-        {"category":"gallery","query":f"{region} independent web design studio portfolio award-winning editorial commerce case studies"},
-        {"category":"cross-industry","query":f"premium independent brand storytelling digital flagship product photography design distinct editorial layout {audience}".strip()},
-        {"category":"gallery","query":f"{industry} innovative product discovery editorial commerce navigation interaction design real websites"},
-        {"category":"gallery","query":"site:awwwards.com visual art direction ecommerce experimental product storytelling"},
-        {"category":"component","query":f"unique product discovery navigation interaction UI {industry} 21st.dev Dribbble"},
-        {"category":"seo","query":f"{local} customer questions search intent keyword opportunities"}
+        {"category":"competitor","scope":"local","query":f"{local} {audience} leading businesses websites".strip()},
+        {"category":"seo","scope":"local","query":f"{local} customer questions search intent keyword opportunities"},
+        {"category":"adjacent","scope":"global","query":f"{industry} adjacent product categories exceptional brand websites art direction worldwide"},
+        {"category":"adjacent","scope":"global","query":f"{industry} similar shopping or user journeys independent design studio case studies"},
+        {"category":"gallery","scope":"global","query":f"{industry} award-winning website design Awwwards Godly design studios"},
+        {"category":"gallery","scope":"global","query":f"{industry} visual brand storytelling photography contemporary web design portfolio"},
+        {"category":"cross-industry","scope":"global","query":"editorial architecture portfolio websites typography composition navigation case studies"},
+        {"category":"cross-industry","scope":"global","query":"independent fashion hospitality product design websites storytelling interaction"},
+        {"category":"cross-industry","scope":"global","query":"exceptional independent brand digital flagship product photography design distinctive editorial layout"},
+        {"category":"gallery","scope":"local","query":f"{region} independent web design studio portfolio award-winning case studies".strip()},
+        {"category":"component","scope":"global","query":f"innovative product discovery navigation interaction UI {industry} 21st.dev Dribbble"}
     ]
 
 
 def new_research(industry,region="",audience=""):
-    return {"schema":1,"id":uuid.uuid4().hex,"created":time.time(),"industry":industry,"region":region,"audience":audience,
+    return {"schema":2,"id":uuid.uuid4().hex,"created":time.time(),"industry":industry,"region":region,"audience":audience,
             "queries":query_plan(industry,region,audience),"sources":[],"feedback":[]}
 
 
@@ -88,17 +88,22 @@ def image_kind(data):
     raise ValueError("Screenshot must be PNG, JPEG or WebP")
 
 
-def add_source(doc,base,url,category,kind,observation,principle,fit,sector="",screenshot=None,metric=None):
+def add_source(doc,base,url,category,kind,observation,principle,fit,sector="",screenshot=None,metric=None,reference_use=None,search_scope="unspecified",search_query="",search_language=""):
     domain=public_url(url)
     demand(category in CATEGORIES and kind in OBSERVATIONS,"Invalid evidence category/kind")
     demand(all(x.strip() for x in [observation,principle,fit]),"Observation, extracted principle and applicability are required")
     if kind=="visual":demand(screenshot,"Visual evidence requires captured screenshot")
-    if category=="cross-industry":demand(sector.strip(),"Record the distinct reference sector")
+    if category in ("adjacent","cross-industry"):demand(sector.strip(),"Record the actual reference sector")
+    use=reference_use or ("market" if category in ("competitor","seo") else "unclassified")
+    demand(use in REFERENCE_USES and search_scope in SEARCH_SCOPES,"Invalid reference use or search scope")
+    if search_scope=="global":
+        demand(search_query.strip() and re.fullmatch(r"[a-z]{2,3}(?:-[a-zA-Z0-9]+)*",search_language),"Global discoveries require the actual query and its language code")
     if metric:
         demand(kind=="metric" and all(metric.get(k) is not None and str(metric[k]).strip() for k in ("name","value","unit","date")),"Metric requires name, value, unit, date")
     if kind=="metric":demand(metric,"Never invent or omit the metric source details")
     entry={"id":uuid.uuid4().hex,"url":url,"host":domain,"category":category,"kind":kind,"observed_at":time.time(),
-           "sector":sector,"observation":observation,"principle":principle,"fit":fit}
+           "sector":sector,"observation":observation,"principle":principle,"fit":fit,
+           "reference_use":use,"search_scope":search_scope,"search_query":search_query,"search_language":search_language}
     if screenshot:
         file=Path(screenshot).expanduser().resolve()
         demand(file.is_file() and 0<file.stat().st_size<=MAX_IMAGE,"Screenshot file missing or too large")
@@ -116,16 +121,28 @@ def coverage(doc,depth="deep"):
         except (OSError,KeyError):return False
     visual=[s for s in doc["sources"] if s["kind"]=="visual" and valid_image(s)]
     competitors={s["host"] for s in visual if s["category"]=="competitor"}
-    cross={s["host"] for s in visual if s["category"]=="cross-industry"}
-    sectors={s["sector"].strip().lower() for s in visual if s["category"]=="cross-industry"}
-    threshold=3 if depth=="deep" else 1
+    inspirations=[s for s in visual if s.get("reference_use")=="inspiration"]
+    hosts={s["host"] for s in inspirations}
+    adjacent={s["host"] for s in inspirations if s["category"]=="adjacent"}
+    cross={s["host"] for s in inspirations if s["category"]=="cross-industry"}
+    sectors={s["sector"].strip().lower() for s in inspirations if s["category"]=="cross-industry" and s.get("sector", "").strip()}
+    global_sources=[s for s in inspirations if s.get("search_scope")=="global" and str(s.get("search_query", "")).strip() and re.fullmatch(r"[a-z]{2,3}(?:-[a-zA-Z0-9]+)*",str(s.get("search_language", "")))]
+    global_hosts={s["host"] for s in global_sources}
+    english=[s for s in global_sources if s["search_language"].split("-")[0]=="en"]
     gaps=[]
-    if len(competitors)<threshold:gaps.append(f"Need {threshold} visually observed direct competitor domains; have {len(competitors)}")
-    if len(cross)<threshold:gaps.append(f"Need {threshold} visually observed cross-industry domains; have {len(cross)}")
-    if len(sectors)<min(2,threshold):gaps.append("Need evidence from distinct unrelated industries")
+    if depth=="deep":
+        if len(hosts)<6:gaps.append("Need six distinct domains shortlisted for actual aesthetic inspiration; market/avoid sources do not count")
+        if len({s["screenshot"]["sha256"] for s in inspirations})<6:gaps.append("Need six distinct captured inspiration images")
+        if len(adjacent)<2:gaps.append("Need two strong adjacent-category or analogous user-journey domains")
+        if len(cross)<3 or len(sectors)<2:gaps.append("Need three strong cross-industry domains across at least two unrelated sectors")
+        if len(global_hosts)<3:gaps.append("Need three shortlisted domains from actual geography-unrestricted global searches")
+        if len({s["host"] for s in english})<2 or len({s["search_query"].strip().casefold() for s in english})<2:gaps.append("Need at least two distinct English-language global queries yielding distinct inspiration domains; translate the brief and broaden the product/task")
+        if not {"adjacent","cross-industry"}<={s["category"] for s in global_sources}:gaps.append("Global discovery must explore both adjacent and unrelated sectors")
+    elif not inspirations:gaps.append("Need at least one explicitly shortlisted visual inspiration")
     return {"status":"coverage-met" if not gaps else "limited","visual_sources":len(visual),"competitor_domains":sorted(competitors),
-            "cross_industry_domains":sorted(cross),"cross_industry_sectors":sorted(sectors),"gaps":gaps,
-            "note":"Counts and screenshot integrity only; the Director must judge actual reference quality, authenticity and originality."}
+            "inspiration_domains":sorted(hosts),"adjacent_domains":sorted(adjacent),"cross_industry_domains":sorted(cross),"cross_industry_sectors":sorted(sectors),
+            "global_inspiration_domains":sorted(global_hosts),"gaps":gaps,
+            "note":"Checks declared search provenance, shortlist diversity and screenshot integrity only; the Director must judge actual reference quality, authenticity and originality."}
 
 
 def preference(doc,kind,principle,reason,url=None):
@@ -150,6 +167,8 @@ def main():
     p.add_argument("--kind",choices=OBSERVATIONS,required=True);p.add_argument("--observation",required=True)
     p.add_argument("--principle",required=True);p.add_argument("--fit",required=True);p.add_argument("--sector",default="")
     p.add_argument("--screenshot",type=Path);p.add_argument("--metric",type=json.loads)
+    p.add_argument("--reference-use",choices=REFERENCE_USES);p.add_argument("--search-scope",choices=SEARCH_SCOPES,default="unspecified")
+    p.add_argument("--search-query",default="");p.add_argument("--search-language",default="")
     p=command("coverage");p.add_argument("--depth",choices=["quick","deep"],default="deep")
     p=command("feedback");p.add_argument("--kind",choices=["keep","avoid"],required=True);p.add_argument("--principle",required=True);p.add_argument("--reason",required=True)
     p.add_argument("--url");p.add_argument("--share",action="store_true");p.add_argument("--confirm-share",action="store_true",help="Confirm this is a generalized public preference, not client information")
@@ -170,7 +189,7 @@ def main():
                     if a.cmd=="show":out=doc
                     elif a.cmd=="coverage":out=coverage(doc,a.depth)
                     elif a.cmd=="add":
-                        out=add_source(doc,base,a.url,a.category,a.kind,a.observation,a.principle,a.fit,a.sector,a.screenshot,a.metric)
+                        out=add_source(doc,base,a.url,a.category,a.kind,a.observation,a.principle,a.fit,a.sector,a.screenshot,a.metric,a.reference_use,a.search_scope,a.search_query,a.search_language)
                         lib.atomic_json(path,doc)
                     elif a.cmd=="feedback":
                         demand(not a.share or a.confirm_share,"Explicit permission to share a generalized preference required")

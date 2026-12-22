@@ -60,6 +60,29 @@ class CatalogTests(unittest.TestCase):
         self.assertIn("Optional tracked/audit mode",(CORE/"RUNBOOK.md").read_text())
         self.assertIn("tracked/audited runs only",(CORE/"DESIGN_GATES.md").read_text())
 
+    def test_design_vocabulary_is_an_optional_shared_reference(self):
+        ref = CORE / "DESIGN_VOCABULARY.md"
+        self.assertTrue(ref.is_file())
+        guide = ref.read_text()
+        self.assertLess(len(guide.split()), 1250)
+        self.assertIn("not an official taxonomy", guide)
+        self.assertIn("No separate vocabulary deliverable or recurring research round", guide)
+        self.assertIn("not required downloads, subscriptions, copied content, tools or runtime dependencies", guide)
+        self.assertIn("No automatic sweep", guide)
+        for label in ("Cinematic", "Modern heritage", "Premium commerce", "Quiet luxury",
+                      "Product-led storytelling", "Art Direction for the Web",
+                      "Refactoring UI", "Baymard Institute"):
+            self.assertIn(label, guide)
+        for skill, target in ((CORE / "directors/picasso.md", "../DESIGN_VOCABULARY.md"),
+                              (REPO / "skills/brainwhisk-picasso/SKILL.md",
+                               "../brainwhisk/DESIGN_VOCABULARY.md")):
+            content = skill.read_text()
+            self.assertIn(f"]({target})", content)
+            self.assertEqual((skill.parent / target).resolve(), ref.resolve())
+            self.assertIn("selectively", content)
+            self.assertIn("not mandatory research", content)
+        self.assertIn("skills/brainwhisk/DESIGN_VOCABULARY.md", (REPO / "README.md").read_text())
+
     def test_checkout_links_full_entrypoints_and_preserves_old_migration(self):
         with tempfile.TemporaryDirectory() as d:
             target=Path(d)/"skills"

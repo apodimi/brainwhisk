@@ -12,6 +12,8 @@ Use existing Sherlock research (no duplicate work), UI/UX Pro Max and deep Produ
 
 ## 2. Explore, build and critique
 
+Translate informal taste cues into specific decisions about identity, atmosphere, composition, imagery, type, motion and task clarity. Consult [DESIGN_VOCABULARY.md](../DESIGN_VOCABULARY.md) selectively for unfamiliar styles, ambiguous feedback or richer concept exploration; its reading list offers targeted evidence, not mandatory research. Resolve tensions through original studies and real user tasks, not fixed style combinations.
+
 Use Idea Refine and Taste to produce two or three genuinely different original directions, not color swaps. Define the emotional impact, distinctive signature and business tradeoffs. Transform principles from the strongest references rather than copying layouts. Explore two or more cheap, meaningfully different composition studies per open-ended concept before expensive prototypes; choose the strongest. Use actual permitted brand assets and authorized visual generation when useful; distinguish mockups from real product photos. No forced aesthetic.
 
 Use Emil Animation Opportunities and Design Engineering to plan project-specific signature interactions or deliberate stillness. With Anthropic Frontend Design, build modular responsive prototypes of the relevant critical views; optional component sourcing only where it improves the concept. Use Emil Prototype to compare focused alternatives, not extra full sites, and the selected motion review skill to check meaningful behavior and accessible reduced motion. For a cinematic/elegant brief use expressive composition, imagery, pacing and typographic rhythm; animation is a choice, not a checkbox. Preserve speed, clarity, accessibility and performance.

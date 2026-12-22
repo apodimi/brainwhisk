@@ -272,7 +272,7 @@ Picasso is a **Creative Director**, not a component catalog. Deep design uses th
 4. Judge actual renders against the strongest visual references and the brief. Creative ambition, functional tasks, accessibility and grounded copy must all pass; neither bland usability nor impressive but unusable visuals are enough. Review desktop and mobile journeys with real browser actions.
 5. Compare/refine through actual native Impeccable Live and obtain explicit human selection before production implementation. Preserve the creative direction while fixing defects; do not redo valid research because one section needs refinement.
 
-[Art direction](skills/brainwhisk/ART_DIRECTION.md) and [experience architecture](skills/brainwhisk/EXPERIENCE_CONTRACT.md) are reference guides. The normal workflow is concise and leaves execution to existing specialists.
+[Art direction](skills/brainwhisk/ART_DIRECTION.md), [design vocabulary and reading list](skills/brainwhisk/DESIGN_VOCABULARY.md), and [experience architecture](skills/brainwhisk/EXPERIENCE_CONTRACT.md) are on-demand reference guides. Picasso interprets everyday taste cues as concrete visual and UX decisions, rather than selecting a preset aesthetic. The curated reading list helps resolve specific design questions; it is not a new dependency, compulsory research pass or substitute for real specialist skills. The normal workflow remains concise.
 
 ### Impeccable Live: native, not a second editor
 

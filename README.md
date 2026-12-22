@@ -62,7 +62,7 @@ First install the 40 ordinary specialist skills and native Impeccable (step 2), 
 | Default deep route | Required specialist skills |
 | --- | --- |
 | Sherlock · discovery | [interview-me](https://github.com/addyosmani/agent-skills), [product-marketing](https://github.com/coreyhaines31/marketingskills), [customer-research](https://github.com/coreyhaines31/marketingskills), [competitor-profiling](https://github.com/coreyhaines31/marketingskills), [seo-audit](https://github.com/coreyhaines31/marketingskills), [ai-seo](https://github.com/coreyhaines31/marketingskills), [content-strategy](https://github.com/coreyhaines31/marketingskills) |
-| Picasso · design | [emil-ui-research (ui-research)](https://github.com/emilkowalski/skills), [impeccable (native)](https://github.com/pbakaus/impeccable), [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), [idea-refine](https://github.com/addyosmani/agent-skills), [taste (design-taste-frontend)](https://github.com/Leonxlnx/taste-skill), [frontend-design](https://github.com/anthropics/skills), [web-design-guidelines](https://github.com/vercel-labs/agent-skills), [playwright](https://github.com/openai/skills) |
+| Picasso · design | [emil-ui-research (ui-research)](https://github.com/emilkowalski/skills), [impeccable (native)](https://github.com/pbakaus/impeccable), [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), [idea-refine](https://github.com/addyosmani/agent-skills), [taste (design-taste-frontend)](https://github.com/Leonxlnx/taste-skill), [frontend-design](https://github.com/anthropics/skills), [playwright](https://github.com/openai/skills), [web-design-guidelines](https://github.com/vercel-labs/agent-skills) |
 | Studio | Sherlock + Picasso (15 selected specialists; deep includes native Live). |
 | MacGyver + Inspector · custom development | [spec-driven-development](https://github.com/addyosmani/agent-skills), [source-driven-development](https://github.com/addyosmani/agent-skills), [planning-and-task-breakdown](https://github.com/addyosmani/agent-skills), [test-driven-development](https://github.com/addyosmani/agent-skills), [code-simplification](https://github.com/addyosmani/agent-skills), [seo](https://github.com/addyosmani/web-quality-skills), [security-and-hardening](https://github.com/addyosmani/agent-skills), [code-review-and-quality](https://github.com/addyosmani/agent-skills), [playwright](https://github.com/openai/skills), [emil-break-ui (break-ui)](https://github.com/emilkowalski/skills), [accessibility-engineering](https://github.com/addyosmani/agent-skills), [web-design-guidelines](https://github.com/vercel-labs/agent-skills), [web-quality-audit](https://github.com/addyosmani/web-quality-skills) |
 | Inspector · review only | [playwright](https://github.com/openai/skills), [emil-break-ui (break-ui)](https://github.com/emilkowalski/skills), [accessibility-engineering](https://github.com/addyosmani/agent-skills), [web-design-guidelines](https://github.com/vercel-labs/agent-skills), [web-quality-audit](https://github.com/addyosmani/web-quality-skills), [security-and-hardening](https://github.com/addyosmani/agent-skills), [code-review-and-quality](https://github.com/addyosmani/agent-skills) |
@@ -217,7 +217,7 @@ The full project workflow, from research to verified delivery. Each Director can
 flowchart TD
     R["🧠 <b>Ringleader</b><br/>Master Orchestrator"]
     S["🔎 <b>Sherlock — Research Director</b><br/>Market · Competitors · SEO · Strategy"]
-    P["🎨 <b>Picasso — Design Director</b><br/>Deep research · Art direction · Prototypes · Critique"]
+    P["🎨 <b>Picasso — Design Director</b><br/>Deep research · Art direction · Artboards · Prototypes · Critique"]
     A["✓ <b>Human design approval</b>"]
     M["🛠️ <b>MacGyver — Engineering Director</b><br/>Architecture · Development · Clean code<br/><br/>WordPress · WooCommerce · Payload · React · Custom"]
     I["🕵️ <b>Inspector — Quality Director</b><br/>Security · SEO · Accessibility · Testing · Performance"]
@@ -269,11 +269,14 @@ Deep design now requires [structured visual research, genuinely distinct concept
 Picasso is intended to act as a creative collaborator, not a component catalog. For a substantial design project, the workflow should:
 
 - Separate local competitor/SEO research (Sherlock) from aesthetic research (Picasso). Globally search English and relevant languages, expand into adjacent product categories or analogous tasks and unrelated sectors, and shortlist genuinely excellent visual references. Direct competitors are never a required aesthetic source. Start a new deep design run after upgrading from the old competitor-based contract; retain prior research and prototypes for comparison.
+- Complete an auditable discovery sweep across Awwwards, Godly, A1 Gallery, Dribbble, Behance, Pinterest, Mobbin, 21st.dev, agency portfolios and independent sites. Aim for 20 inspected actual project sites (12 minimum); record screenshots, actual queries, findings and alternate routes for inaccessible sources.
 - Identify useful individual patterns in typography, layout, navigation, hierarchy, imagery and motion.
 - Explain why each selected principle supports the audience and business goal.
 - Propose genuinely distinct directions when the decision matters.
 - Invent project-specific ideas that were not simply copied from a reference.
+- Create distinct rendered artboards before full prototypes; use authorized available image generation or low-cost local visual artboards, with no new required provider or paid service.
 - Establish a coherent visual system before assembling components.
+- Require structured creative review of actual browser renders against the artboards and research before opening Impeccable Live.
 - Review desktop and mobile renders, keyboard behavior, contrast and reduced-motion preferences.
 - Avoid effects that exist only to make the interface look impressive.
 

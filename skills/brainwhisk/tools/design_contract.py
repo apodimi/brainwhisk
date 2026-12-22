@@ -99,6 +99,36 @@ def validate(rule,artifact,run):
             different=sum(" ".join(a[k].lower().split())!=" ".join(b[k].lower().split()) for k in FIELDS)
             demand(different>=3,"Concepts must differ on >=3 structural axes, not just colors")
             demand(a["hero_structure"].strip().lower()!=b["hero_structure"].strip().lower() or a["page_sequence"].strip().lower()!=b["page_sequence"].strip().lower(),"Too similar: different hero structure or section narrative required")
+    elif rule=="artboards":
+        concepts=previous(run,"picasso.creative")
+        demand(concepts,"Complete creative direction before generating visual artboards")
+        nonempty(doc,("review_method","generation_method","capability_note"))
+        demand(doc["generation_method"] in ("image-generation","local-artboards","mixed"),"Record actual artboard generation method; do not require a separate installation")
+        boards=doc.get("artboards")
+        expected={c["id"] for c in concepts["concepts"]}
+        demand(isinstance(boards,list) and all(isinstance(b,dict) for b in boards) and len(boards)==len(expected) and {b.get("concept_id") for b in boards}==expected,"Create a visual artboard for every distinct concept")
+        hashes=[]
+        for b in boards:
+            nonempty(b,("concept_id","image","visual_hypothesis","imagery_plan","reference_comparison","review_findings","changes","decision"))
+            demand(b["decision"]=="ready","Reject or revise weak artboards before prototyping")
+            hashes.append(image_hash(b["image"]))
+        demand(len(set(hashes))==len(hashes),"Each concept needs a distinct visual artboard")
+        demand(doc.get("unresolved_material_visual_defects")==[],"Resolve material artboard defects before prototyping")
+    elif rule=="pre-live-review":
+        boards=previous(run,"picasso.visual-exploration")
+        demand(boards,"Complete artboards before pre-Live review")
+        nonempty(doc,("review_method",))
+        expected={b["concept_id"] for b in boards["artboards"]}
+        renders=doc.get("renders")
+        demand(isinstance(renders,list) and all(isinstance(r,dict) for r in renders) and len(renders)==len(expected) and {r.get("concept_id") for r in renders}==expected,"Critique every rendered direction before Live")
+        board_hashes={image_hash(b["image"]) for b in boards["artboards"]}
+        hashes=[]
+        for r in renders:
+            nonempty(r,("concept_id","desktop_screenshot","mobile_screenshot","artboard_comparison","reference_comparison","brand_specific_strength","genericity_check","changes","decision"))
+            demand(r["decision"]=="ready","Rework rejected/generic renders before Live")
+            hashes.extend((image_hash(r["desktop_screenshot"]),image_hash(r["mobile_screenshot"])))
+        demand(len(set(hashes))==len(hashes) and not board_hashes.intersection(hashes),"Need independent actual browser captures, not repeated artboards or screenshots")
+        demand(doc.get("unresolved_material_visual_defects")==[],"Resolve material visual defects before inviting user into Live")
     elif rule=="live-ready":
         nonempty(doc,("provider_version","skill_path","runtime_path","live_reference_path","probe_command","probe_result"))
         for k in ("skill_path","runtime_path","live_reference_path"):actual_file(doc[k])

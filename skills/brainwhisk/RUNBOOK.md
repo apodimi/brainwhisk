@@ -96,7 +96,7 @@ See [INTEGRATIONS.md](INTEGRATIONS.md). Every relevant Director checks its provi
 
 ## Research and creative feedback
 
-See [RESEARCH.md](RESEARCH.md). Sherlock and Picasso generate search queries from the brief each time, use real host search and rendered browser sources, separate Sherlock market/SEO competitors from Picasso global English-language visual research across adjacent and unrelated sectors rather than one template library, collect observations and actual screenshots, then synthesize original brand-specific ideas. The research tool records evidence, source diversity, and operator feedback. Only explicit sanitized shared preferences may be reused across projects. The operator is technical: do enough creative work before presenting alternatives, not another questionnaire about fonts and colors.
+See [RESEARCH.md](RESEARCH.md). Sherlock and Picasso generate search queries from the brief each time, use real host search and rendered browser sources, separate Sherlock market/SEO competitors from Picasso global English-language visual research across adjacent and unrelated sectors rather than one template library, collect observations and actual screenshots, complete the deep discovery-channel audit, then synthesize original brand-specific ideas. Picasso renders concept artboards before complete prototypes (authorized available generation or local studies), then records actual creative review evidence before Live. The research tool records evidence, source diversity, and operator feedback. Only explicit sanitized shared preferences may be reused across projects. The operator is technical: do enough creative work before presenting alternatives, not another questionnaire about fonts and colors.
 
 ## Quality and evaluation
 

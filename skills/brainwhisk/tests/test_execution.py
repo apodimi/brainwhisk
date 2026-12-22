@@ -28,6 +28,16 @@ class Fixture(unittest.TestCase):
     def image(self,name):
         p=self.base/(name+".png");p.write_bytes(b"\x89PNG\r\n\x1a\n"+name.encode());return str(p)
 
+    def record_fixture_channels(self,doc):
+        # Synthetic fixtures only; not real web activity.
+        for i,channel in enumerate(research.CHANNELS):
+            if channel=="pinterest":
+                research.record_channel(doc,channel,"unavailable","fixture attempted query","fixture unavailable",alternative="fixture alternative agency search")
+            elif channel=="21st.dev":
+                research.record_channel(doc,channel,"not-relevant","fixture UX task","fixture no component need",alternative="fixture native UI research")
+            else:
+                research.record_channel(doc,channel,"inspected",f"fixture query {i}","fixture finding",[doc["sources"][i%len(doc["sources"])]["id"]])
+
 class RunnerTests(Fixture):
     def preflight(self,r,d):
         plan=lib.make_plan(M,d,r["stack"],r["depth"],r["features"])
@@ -58,14 +68,19 @@ class RunnerTests(Fixture):
         if not rule:return self.evidence
         if rule=="references":
             doc=research.new_research("fixture")
-            for i in range(6):
-                research.add_source(doc,self.base,"https://"+str(i)+".example"+str(i)+".com","adjacent" if i<3 else "cross-industry","visual","fixture observation","fixture principle","fixture fit",sector="architecture" if i%2 else "fashion",screenshot=self.image("source-"+str(i)),reference_use="inspiration",search_scope="global",search_query=f"fixture distinct query {i}",search_language="en")
+            for i in range(12):
+                research.add_source(doc,self.base,"https://"+str(i)+".example"+str(i)+".com","adjacent" if i<3 else "cross-industry","visual","fixture observation","fixture principle","fixture fit",sector="architecture" if i%2 else "fashion",screenshot=self.image("source-"+str(i)),reference_use="inspiration" if i<6 else "avoid",search_scope="global",search_query=f"fixture distinct query {i}",search_language="en")
+            self.record_fixture_channels(doc)
         elif rule=="concepts":
             ref=runner.design_contract.previous(r,"picasso.references")
             ids=[x["id"] for x in ref["sources"]]
             doc={"brief":{"objective":"fixture objective","audience":"fixture audience","primary_task":"fixture task","brand_context":"fixture context","style_intent":"fixture visual intent","style_origin":"research","scope":"fixture scope","critical_views":[{"id":"home","purpose":"fixture main"},{"id":"detail","purpose":"fixture detail"}]},"two_concepts_reason":"fixture reason","recommendation":"a","recommendation_reason":"fixture reason","rejected_generic_patterns":"fixture critique","concepts":[]}
             for c in ("a","b"):
                 doc["concepts"].append({"id":c,"name":c,"brand_specific_idea":c+" idea","business_fit":"fixture","tradeoffs":"fixture",**{k:c+" "+k for k in runner.design_contract.FIELDS},"reference_to_decisions":[{"source_id":rid,"principle":"fixture","decision":"fixture"} for rid in (ids[0],ids[3],ids[4])]})
+        elif rule=="artboards":
+            doc={"generation_method":"local-artboards","capability_note":"fixture, no generator","review_method":"fixture","unresolved_material_visual_defects":[],"artboards":[{"concept_id":c,"image":self.image(c+"-artboard"),"visual_hypothesis":"fixture","imagery_plan":"fixture","reference_comparison":"fixture","review_findings":"fixture","changes":"fixture","decision":"ready"} for c in ("a","b")]}
+        elif rule=="pre-live-review":
+            doc={"review_method":"fixture","unresolved_material_visual_defects":[],"renders":[{"concept_id":c,"desktop_screenshot":self.image(c+"-review-desktop"),"mobile_screenshot":self.image(c+"-review-mobile"),"artboard_comparison":"fixture","reference_comparison":"fixture","brand_specific_strength":"fixture","genericity_check":"fixture","changes":"fixture","decision":"ready"} for c in ("a","b")]}
         elif rule=="live-ready":
             sk=self.base/"SKILL.md";sk.write_text("fixture, never executed")
             doc={"provider_version":"fixture","skill_path":str(sk),"runtime_path":str(self.evidence),"live_reference_path":str(self.evidence),"probe_command":"fixture","probe_result":"synthetic","runtime_verified":True}
@@ -231,6 +246,24 @@ class RunnerTests(Fixture):
         doc["renders"][0]["critical_views"].pop();p.write_text(json.dumps(doc))
         with self.assertRaises(ValueError):runner.design_contract.validate("renders",p,r)
 
+    def test_artboards_and_pre_live_review_reject_unready_duplicate_or_missing(self):
+        r=runner.new_run(M,"design","undecided","deep",[])
+        self.preflight(r,"picasso")
+        for sid in ("picasso.references","picasso.live-ready","picasso.ux","picasso.creative"):
+            self.take(r,sid);self.finish(r,sid)
+        self.assertFalse(runner.ready(r,"picasso.prototype"))
+        p=self.design_evidence(r,"picasso.visual-exploration");d=json.loads(p.read_text())
+        d["artboards"][1]["image"]=d["artboards"][0]["image"];p.write_text(json.dumps(d))
+        with self.assertRaises(ValueError):runner.design_contract.validate("artboards",p,r)
+        self.take(r,"picasso.visual-exploration");self.finish(r,"picasso.visual-exploration")
+        self.take(r,"picasso.prototype");self.finish(r,"picasso.prototype")
+        self.assertFalse(runner.ready(r,"picasso.live"))
+        p=self.design_evidence(r,"picasso.critique");d=json.loads(p.read_text())
+        d["renders"][0]["decision"]="reject";p.write_text(json.dumps(d))
+        with self.assertRaises(ValueError):runner.design_contract.validate("pre-live-review",p,r)
+        self.take(r,"picasso.critique");self.finish(r,"picasso.critique")
+        self.assertTrue(runner.ready(r,"picasso.live"))
+
     def test_design_routes_default_live_only_for_substantial_or_requested(self):
         deep=lib.make_plan(M,"design","undecided","deep",[])
         quick=lib.make_plan(M,"design","undecided","quick",[])
@@ -310,10 +343,15 @@ class ResearchTests(Fixture):
         self.assertTrue(any("global" in g.lower() for g in verdict["gaps"]))
         # Positive international inspirations need no direct competitor references.
         d["sources"]=[]
-        for i in range(6):
-            research.add_source(d,self.base,f"https://international{i}.example.org","adjacent" if i<3 else "cross-industry","visual","fixture observation","principle","fit",sector=["architecture","fashion"][i%2],screenshot=self.image(f"global-{i}"),reference_use="inspiration",search_scope="global",search_query=f"distinct actual query fixture {i}",search_language="en")
+        for i in range(12):
+            research.add_source(d,self.base,f"https://international{i}.example.org","adjacent" if i<3 else "cross-industry","visual","fixture observation","principle","fit",sector=["architecture","fashion"][i%2],screenshot=self.image(f"global-{i}"),reference_use="inspiration" if i<6 else "avoid",search_scope="global",search_query=f"distinct actual query fixture {i}",search_language="en")
+        self.assertEqual(research.coverage(d)["status"],"limited")  # missing channel audit
+        self.record_fixture_channels(d)
         self.assertEqual(research.coverage(d)["status"],"coverage-met")
         self.assertEqual(research.coverage(d)["competitor_domains"],[])
+        self.assertEqual(d["channels"]["pinterest"]["status"],"unavailable")
+        with self.assertRaises(ValueError):research.record_channel(d,"awwwards","inspected","fixture","no capture")
+        with self.assertRaises(ValueError):research.record_channel(d,"awwwards","not-relevant","fixture","skip core",alternative="fixture alternative")
         d["sources"][0]["reference_use"]="avoid"
         self.assertEqual(research.coverage(d)["status"],"limited")
         d["sources"][0]["reference_use"]="inspiration"

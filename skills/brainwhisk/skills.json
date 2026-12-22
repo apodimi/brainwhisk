@@ -427,6 +427,14 @@
         "design_evidence": "concepts"
       },
       {
+        "id": "visual-exploration",
+        "description": "Render distinct visual artboards before full prototypes; use authorized image generation when available or local low-cost artboards; critique the actual compositions against shortlisted references.",
+        "skills": ["idea-refine", "taste"],
+        "output": "visual-exploration.json",
+        "depth": "deep",
+        "design_evidence": "artboards"
+      },
+      {
         "id": "components",
         "description": "Optional component search only after direction; compare other sources",
         "skills": [
@@ -465,11 +473,12 @@
       },
       {
         "id": "critique",
-        "description": "Use actual Impeccable critique and inspect the rendered prototypes; resolve generic patterns before the interactive Live session.",
+        "description": "Use actual Impeccable critique and browser renders; compare each candidate to its artboard and sources, reject or rework generic compositions before the interactive Live session.",
         "skills": [
-          "impeccable"
+          "impeccable", "playwright"
         ],
-        "output": "refined-prototypes"
+        "output": "pre-live-review.json",
+        "design_evidence": "pre-live-review"
       },
       {
         "id": "live",

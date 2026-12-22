@@ -20,7 +20,7 @@ Use actual host search and visual browser. Separate Sherlock's market/SEO/compet
 
 Translate the project, broad product category, user tasks and desired visual qualities into English search terms. Make truly global queries without the client region or local-language filters. Discover excellent adjacent categories/analogous user journeys and unrelated sectors, including international independent agencies and portfolios, galleries and actual websites. Search other relevant languages or markets when useful. Follow gallery thumbnails to real inspected screens. If weak results, widen categories and search for the specific craft/technique (composition, typography, art-directed photography, motion, product discovery, etc.). Do not let weak local competitors or one gallery set the visual standard. A niche product can take inspiration from strong brands selling different but analogous products. No predetermined style.
 
-Capture actual screenshots and specific treatments of hierarchy, typography, composition, image framing, interactions and other observed elements. Classify each reference explicitly: `inspiration` only if a concrete high-quality technique merits transferring, `market` for commercial/UX context, `avoid` for weak/clichéd treatment. Rejected references never count toward the positive shortlist. For global discoveries record the actual search query, language code and global scope; do not invent provenance. Deep design requires six distinct shortlisted inspiration domains and screenshots, including at least two adjacent-category/analogous-task domains, three unrelated domains across at least two sectors, and three domains found via global searches covering adjacent and unrelated sectors. At least two distinct English global queries must yield distinct inspiration domains. The remainder can come from operator references, local examples or any other strong source. No direct competitor quota. Counts alone never prove good design: continue targeted exploration if the positive shortlist is mediocre or insufficient. See RESEARCH.md for exact recorder arguments.
+Capture actual screenshots and specific treatments of hierarchy, typography, composition, image framing, interactions and other observed elements. Classify each reference explicitly: `inspiration` only if a concrete high-quality technique merits transferring, `market` for commercial/UX context, `avoid` for weak/clichéd treatment. Rejected references never count toward the positive shortlist. For global discoveries record the actual search query, language code and global scope; do not invent provenance. Deep design requires six distinct shortlisted inspiration domains and screenshots, including at least two adjacent-category/analogous-task domains, three unrelated domains across at least two sectors, and three domains found via global searches covering adjacent and unrelated sectors. At least two distinct English global queries must yield distinct inspiration domains. The remainder can come from operator references, local examples or any other strong source. No direct competitor quota. Also complete all discovery-channel audit rows in RESEARCH.md and capture at least 12 distinct real brand/project domains and images (aim for 20). Inaccessible platforms are reported and replaced with concrete accessible discovery routes, not mandatory blockers. Galleries, component screenshots and market-only inspection do not count toward the 12 actual design candidates; at least two discovery channels must link captured visual evidence. Counts alone never prove good design: continue targeted exploration if the positive shortlist is mediocre or insufficient. See RESEARCH.md for exact recorder arguments.
 
 Use the existing research recorder, then export its actual record as JSON (not merely the coverage summary):
 
@@ -93,6 +93,55 @@ Use this `picasso.creative` artifact schema (fill the actual data, and repeat 2�
 ```
 
 The example is intentionally incomplete; the validator requires the resolved project-specific brief, style origin (operator, brand, research or mixed), declared critical views, 2–3 concepts (and a reason for only two), at least three distinct references each and substantive structural differences. Do not select a global style preset. The agent determines real critical views for the scope, not merely a homepage. It validates structure, not creative quality. If art directions are generic or too alike, reject and rethink before making more code. Do not ask the operator to invent the layout; allow the operator to judge actual high-quality alternatives.
+
+## 3a. Visual exploration — before full prototypes (deep)
+
+Create actual rendered artboards for every creative concept; compare the first viewport/composition, typographic hierarchy, image treatment, brand fit and visual rhythm with the actual shortlisted reference images. Use authorized available image generation for concept sketches if suitable; otherwise make local low-cost visual artboards with real permitted assets and text/layout studies. Do not require a separate installation, activation, paid service or private data transfer. Do not use a generated mockup as the real client product, actual browser screenshot or source asset. A separate review pass (independent reviewer where supported, otherwise distinct self-review) must reject generic or overly similar artboards and revise them. No full prototype or production build yet. Record `picasso.visual-exploration` as JSON:
+
+```json
+{
+  "generation_method": "image-generation | local-artboards | mixed (choose actual value)",
+  "capability_note": "actual generator/tool or reason for local artboards",
+  "review_method": "actual independent or separate visual review",
+  "unresolved_material_visual_defects": [],
+  "artboards": [{
+    "concept_id": "direction-a",
+    "image": "/actual/private/visual-artboard.png",
+    "visual_hypothesis": "specific composition and narrative",
+    "imagery_plan": "specific photo framing and provisionally labelled visuals",
+    "reference_comparison": "observed similarities, meaningful transformations and divergences from recorded sources",
+    "review_findings": "actual visual findings and tradeoffs",
+    "changes": "revisions made or evidence-based reason none needed",
+    "decision": "ready"
+  }]
+}
+```
+
+One distinct actual image per concept, with all concepts represented. If a direction is weak, revise it or mark blocked rather than claiming `ready`. No user approval is required at this internal checkpoint. All JSON examples show schema, not values to copy.
+
+## 3b. Creative review of rendered prototypes — before Live (deep)
+
+After development of the local concept prototypes, use Impeccable and Playwright during `picasso.critique` to open, capture and inspect the actual browser-rendered directions on desktop and mobile. Compare each actual render side by side with its approved-for-prototyping artboard and shortlisted reference captures. Assess whether it carries the intended composition, imagery, distinctive brand idea and functional primary task; identify generic patterns and actual fixes (not simply palette/name changes). If weak, rework within retry limits before allowing Live. Prefer a genuinely separate read-only reviewer if supported; otherwise do a separate critique pass. The final responsive/interaction QA after Live remains unchanged. Record the required `pre-live-review.json`:
+
+```json
+{
+  "review_method": "actual reviewer and visual comparison method",
+  "unresolved_material_visual_defects": [],
+  "renders": [{
+    "concept_id": "direction-a",
+    "desktop_screenshot": "/actual/private/desktop.png",
+    "mobile_screenshot": "/actual/private/mobile.png",
+    "artboard_comparison": "specific match or justified adaptation",
+    "reference_comparison": "what survives from observed sources and what is original",
+    "brand_specific_strength": "recognisable useful visual idea",
+    "genericity_check": "actual weak patterns observed or reason they are absent",
+    "changes": "concrete revisions or evidence-based reason none needed",
+    "decision": "ready"
+  }]
+}
+```
+
+Include all concepts, distinct actual browser screenshots, no recycled artboard images, no unresolved material visual defects. If no candidate meets the brief, reject/retry or block; do not present superficial concepts just because the runtime works. The validator verifies presence, correspondence and distinct image files, not subjective creative excellence.
 
 ## 4. Render real previews and start the real interactive session
 

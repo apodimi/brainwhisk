@@ -21,6 +21,8 @@ ROOT=Path(__file__).resolve().parents[1]
 CATEGORIES=("competitor","adjacent","cross-industry","gallery","component","brand","seo")
 REFERENCE_USES=("inspiration","market","avoid","unclassified")
 SEARCH_SCOPES=("local","global","operator","unspecified")
+CHANNELS=("awwwards","godly","a1-gallery","dribbble","behance","pinterest","mobbin","21st.dev","agency-portfolios","independent-sites")
+CHANNEL_STATUSES=("inspected","unavailable","not-relevant")
 OBSERVATIONS=("visual","browser-text","text","metric")
 MAX_IMAGE=25*1024*1024
 
@@ -77,8 +79,8 @@ def query_plan(industry,region,audience):
 
 
 def new_research(industry,region="",audience=""):
-    return {"schema":2,"id":uuid.uuid4().hex,"created":time.time(),"industry":industry,"region":region,"audience":audience,
-            "queries":query_plan(industry,region,audience),"sources":[],"feedback":[]}
+    return {"schema":3,"id":uuid.uuid4().hex,"created":time.time(),"industry":industry,"region":region,"audience":audience,
+            "queries":query_plan(industry,region,audience),"sources":[],"channels":{},"feedback":[]}
 
 
 def image_kind(data):
@@ -115,6 +117,20 @@ def add_source(doc,base,url,category,kind,observation,principle,fit,sector="",sc
     doc["sources"].append(entry);return entry
 
 
+def record_channel(doc,channel,status,query,note,source_ids=(),alternative=""):
+    demand(channel in CHANNELS and status in CHANNEL_STATUSES,"Invalid discovery channel/status")
+    demand(query.strip() and note.strip(),"Record actual search/attempt and observed findings or limitation")
+    ids=list(dict.fromkeys(source_ids))
+    known={s["id"] for s in doc["sources"] if s.get("kind")=="visual" and s.get("screenshot")}
+    demand(set(ids)<=known,"Channel must cite previously captured visual source IDs")
+    if status=="inspected":demand(ids,"Inspected channel needs an actual captured reference, including rejected findings")
+    else:
+        demand(not ids and alternative.strip(),"Unavailable/irrelevant channel needs a concrete alternate discovery route, not fabricated evidence")
+        if status=="not-relevant":demand(channel in ("mobbin","21st.dev"),"Core inspiration channels must be attempted; specialized UX/component channels can be inapplicable")
+    entry={"status":status,"query":query,"note":note,"source_ids":ids,"alternative":alternative,"recorded_at":time.time()}
+    doc.setdefault("channels",{})[channel]=entry;return entry
+
+
 def coverage(doc,depth="deep"):
     def valid_image(s):
         try:return hashlib.sha256(Path(s["screenshot"]["path"]).read_bytes()).hexdigest()==s["screenshot"]["sha256"]
@@ -131,6 +147,24 @@ def coverage(doc,depth="deep"):
     english=[s for s in global_sources if s["search_language"].split("-")[0]=="en"]
     gaps=[]
     if depth=="deep":
+        # Distinguish actually inspected designs from a list of links or gallery thumbnails.
+        inspected=[s for s in visual if s.get("category") in ("adjacent","cross-industry","competitor","brand") and s.get("reference_use") in ("inspiration","avoid")]
+        if len({s["host"] for s in inspected})<12 or len({s["screenshot"]["sha256"] for s in inspected})<12:
+            gaps.append("Inspect at least 12 distinct real brand/project domains and captures (aim for 20); galleries/components alone do not count")
+        by_id={s["id"] for s in visual}
+        audit=doc.get("channels",{})
+        valid_channels=set()
+        for channel in CHANNELS:
+            entry=audit.get(channel,{}) if isinstance(audit,dict) else {}
+            try:
+                demand(isinstance(entry,dict),"Invalid channel entry")
+                # Validate declared audit against actual untampered screenshot IDs.
+                copy={"sources":visual}
+                record_channel(copy,channel,entry.get("status"),entry.get("query",""),entry.get("note",""),entry.get("source_ids",[]),entry.get("alternative",""))
+                demand(set(entry.get("source_ids",[]))<=by_id,"Missing channel captures")
+                if entry["status"]=="inspected":valid_channels.add(channel)
+            except (ValueError,TypeError,AttributeError):gaps.append(f"Complete source-channel audit: {channel}")
+        if len(valid_channels)<2:gaps.append("Need visual evidence from at least two genuinely inspected discovery channels; use public alternatives when a platform is unavailable")
         if len(hosts)<6:gaps.append("Need six distinct domains shortlisted for actual aesthetic inspiration; market/avoid sources do not count")
         if len({s["screenshot"]["sha256"] for s in inspirations})<6:gaps.append("Need six distinct captured inspiration images")
         if len(adjacent)<2:gaps.append("Need two strong adjacent-category or analogous user-journey domains")
@@ -141,7 +175,7 @@ def coverage(doc,depth="deep"):
     elif not inspirations:gaps.append("Need at least one explicitly shortlisted visual inspiration")
     return {"status":"coverage-met" if not gaps else "limited","visual_sources":len(visual),"competitor_domains":sorted(competitors),
             "inspiration_domains":sorted(hosts),"adjacent_domains":sorted(adjacent),"cross_industry_domains":sorted(cross),"cross_industry_sectors":sorted(sectors),
-            "global_inspiration_domains":sorted(global_hosts),"gaps":gaps,
+            "global_inspiration_domains":sorted(global_hosts),"channel_audit":doc.get("channels",{}),"gaps":gaps,
             "note":"Checks declared search provenance, shortlist diversity and screenshot integrity only; the Director must judge actual reference quality, authenticity and originality."}
 
 
@@ -169,6 +203,8 @@ def main():
     p.add_argument("--screenshot",type=Path);p.add_argument("--metric",type=json.loads)
     p.add_argument("--reference-use",choices=REFERENCE_USES);p.add_argument("--search-scope",choices=SEARCH_SCOPES,default="unspecified")
     p.add_argument("--search-query",default="");p.add_argument("--search-language",default="")
+    p=command("channel");p.add_argument("--channel",choices=CHANNELS,required=True);p.add_argument("--status",choices=CHANNEL_STATUSES,required=True)
+    p.add_argument("--query",required=True);p.add_argument("--note",required=True);p.add_argument("--source-ids",nargs="*",default=[]);p.add_argument("--alternative",default="")
     p=command("coverage");p.add_argument("--depth",choices=["quick","deep"],default="deep")
     p=command("feedback");p.add_argument("--kind",choices=["keep","avoid"],required=True);p.add_argument("--principle",required=True);p.add_argument("--reason",required=True)
     p.add_argument("--url");p.add_argument("--share",action="store_true");p.add_argument("--confirm-share",action="store_true",help="Confirm this is a generalized public preference, not client information")
@@ -190,6 +226,9 @@ def main():
                     elif a.cmd=="coverage":out=coverage(doc,a.depth)
                     elif a.cmd=="add":
                         out=add_source(doc,base,a.url,a.category,a.kind,a.observation,a.principle,a.fit,a.sector,a.screenshot,a.metric,a.reference_use,a.search_scope,a.search_query,a.search_language)
+                        lib.atomic_json(path,doc)
+                    elif a.cmd=="channel":
+                        out=record_channel(doc,a.channel,a.status,a.query,a.note,a.source_ids,a.alternative)
                         lib.atomic_json(path,doc)
                     elif a.cmd=="feedback":
                         demand(not a.share or a.confirm_share,"Explicit permission to share a generalized preference required")

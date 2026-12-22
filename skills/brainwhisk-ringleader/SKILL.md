@@ -51,11 +51,12 @@ This table is generated from the authoritative registry, including transitive pr
 | `picasso.live-ready` | `impeccable` | live-readiness.json | feature: live (default in deep design); structured design evidence; see DESIGN_GATES.md |
 | `picasso.ux` | `ui-ux-pro-max` | ux-system | selected route |
 | `picasso.creative` | `idea-refine`, `taste` | art-directions.json | structured design evidence; see DESIGN_GATES.md |
+| `picasso.visual-exploration` | `idea-refine`, `taste` | visual-exploration.json | deep only; structured design evidence; see DESIGN_GATES.md |
 | `picasso.components` | `components` | component-inventory | feature: components |
 | `picasso.prototype` | `frontend-design` | prototypes | selected route |
 | `picasso.alternative-prototypes` | `emil-prototype` | interaction-variants | feature: variants |
 | `picasso.motion` | `emil-find-animation-opportunities`, `emil-design-eng`, `emil-review-animations` | motion-spec | feature: motion |
-| `picasso.critique` | `impeccable` | refined-prototypes | selected route |
+| `picasso.critique` | `impeccable`, `playwright` | pre-live-review.json | structured design evidence; see DESIGN_GATES.md |
 | `picasso.live` | `impeccable` | live-session.json | feature: live (default in deep design); structured design evidence; see DESIGN_GATES.md |
 | `picasso.visual-qa` | `web-design-guidelines`, `playwright` | visual-qa.json | structured design evidence; see DESIGN_GATES.md |
 | `picasso.approval` | — | design-spec.md | explicit human design gate |

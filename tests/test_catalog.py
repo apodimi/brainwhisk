@@ -116,6 +116,26 @@ class CatalogTests(unittest.TestCase):
         for path in (CORE / "directors/picasso.md", REPO / "skills/brainwhisk-picasso/SKILL.md"):
             self.assertIn("native agent-driven fallback in LIVE_SESSION.md", path.read_text())
 
+    def test_creative_brief_and_prototype_fidelity_are_shared_lightweight_guides(self):
+        for role, resource, terms in (
+                ("picasso", "CREATIVE_BRIEF.md", ("creative-brief profile", "no prototype or native Live", "Prompt delivery is not design approval")),
+                ("macgyver", "PROTOTYPE_FIDELITY.md", ("immutable approved baseline", "native WooCommerce", "actual admin editing", "Missing visual evidence")),
+                ("inspector", "PROTOTYPE_FIDELITY.md", ("Independently compare equivalent browser captures", "duplicate/replay", "admin edits", "block unconditional readiness"))):
+            ref=CORE/resource
+            self.assertTrue(ref.is_file())
+            self.assertLess(len(ref.read_text().split()),1250)
+            for path,target in ((CORE/("directors/"+role+".md"),"../"+resource),
+                                (REPO/"skills"/("brainwhisk-"+role)/"SKILL.md","../brainwhisk/"+resource)):
+                content=path.read_text()
+                self.assertIn(f"]({target})",content)
+                self.assertEqual((path.parent/target).resolve(),ref.resolve())
+                for term in terms:
+                    self.assertIn(term,content)
+        readme=(REPO/"README.md").read_text()
+        self.assertIn("Picasso · creative brief",readme)
+        self.assertIn("MacGyver: prototype-first development",readme)
+        self.assertIn("not an unconditional pass",readme)
+
     def test_checkout_links_full_entrypoints_and_preserves_old_migration(self):
         with tempfile.TemporaryDirectory() as d:
             target=Path(d)/"skills"

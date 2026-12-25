@@ -432,6 +432,36 @@ class RunnerTests(Fixture):
         self.assertNotIn("components",deep["skills"])
         self.assertIn("components",lib.make_plan(M,"design","undecided","deep",["components"])["effective_features"])
 
+    def test_creative_brief_selects_only_research_and_concept_skills(self):
+        plan=lib.make_plan(M,"creative-brief","undecided","deep",[])
+        self.assertEqual([s["id"] for s in plan["stages"]],
+                         ["picasso.references","picasso.ux","picasso.creative"])
+        self.assertEqual(set(plan["skills"]),{"emil-ui-research","ui-ux-pro-max","product-marketing",
+                                             "content-strategy","idea-refine","taste"})
+        self.assertEqual(plan["effective_features"],[])
+        self.assertTrue(all("design_evidence" not in s and "gate" not in s for s in plan["stages"]))
+        self.assertTrue(all(s["output"] == "One creative brief / portable prompt handoff" for s in plan["stages"]))
+        quick=lib.make_plan(M,"creative-brief","undecided","quick",[])
+        self.assertNotIn("content-strategy",quick["skills"])
+        motion=lib.make_plan(M,"creative-brief","undecided","deep",["motion"])
+        self.assertEqual(motion["stages"][-1]["id"],"picasso.motion-direction")
+        self.assertIn("emil-design-eng",motion["skills"])
+        self.assertNotIn("emil-review-animations",motion["skills"])
+        self.assertNotIn("impeccable",motion["skills"])
+        for feature in set(lib.FEATURES)-{"motion"}:
+            with self.assertRaisesRegex(ValueError,"Creative brief supports only"):
+                lib.make_plan(M,"creative-brief","undecided","deep",[feature])
+
+    def test_creative_brief_does_not_start_tracked_production_or_design(self):
+        with self.assertRaisesRegex(ValueError,"Creative brief is lightweight"):
+            runner.new_run(M,"creative-brief","undecided","deep",[])
+        cases=lib.read_json(ROOT/"evals/cases.json")
+        for case in cases:
+            result=benchmark.plan(case,self.base)
+            if case["mode"]=="creative-brief":
+                self.assertIn("$brainwhisk-picasso",result["brainwhisk"][-1])
+        self.assertIn("prototype-fidelity",{c["id"] for c in cases})
+
 class InstallerTests(Fixture):
     def test_install_remove_and_isolation(self):
         target=self.base/"skills"

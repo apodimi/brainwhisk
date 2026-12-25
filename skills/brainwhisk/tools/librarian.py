@@ -85,9 +85,14 @@ def make_plan(m, mode, stack, depth, features):
     # focused interaction experiment, not mandatory animation effects. External
     # component-library services remain selected only when appropriate/authorized.
     features=set(features)
-    if depth=="deep" and "picasso" in m["profiles"][mode]:features.update(("live","motion","variants"))
+    if mode == "creative-brief":
+        demand(features <= {"motion"}, "Creative brief supports only optional motion direction; use design for prototypes/Live or development for implementation")
+    elif depth=="deep" and "picasso" in m["profiles"][mode]:features.update(("live","motion","variants"))
     for director in m["profiles"][mode]:
         for step in m["workflows"][director]:
+            # A portable brief is an evidence-led concept, not a local design run.
+            if mode == "creative-brief" and step["id"] not in ("references","ux","creative","motion-direction"):
+                continue
             if step.get("depth") == "deep" and depth != "deep":
                 continue
             if step.get("feature") and step["feature"] not in features:
@@ -98,6 +103,9 @@ def make_plan(m, mode, stack, depth, features):
             if step.get("stacks") and stack not in step["stacks"]:
                 continue
             entry = dict(step, director=director, id=f"{director}.{step['id']}")
+            if mode == "creative-brief":
+                entry.pop("design_evidence", None)
+                entry["output"] = "One creative brief / portable prompt handoff"
             entry["after"] = [stages[-1]["id"]] if stages else []
             # Business context is the common input. Search and market research can
             # overlap; AI visibility consumes search evidence; content joins all.

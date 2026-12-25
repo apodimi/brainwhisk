@@ -10,9 +10,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 ROLES = {
     "sherlock": ("discovery", "Conduct business, competitor, customer, search intent and market research; deliver a sourced discovery brief, not code."),
-    "picasso": ("design", "Create original, evidence-led UI art direction and prototype variants; stop at design approval and handoff, not production implementation."),
-    "macgyver": ("dev", "Implement an existing approved design or requirements with a confirmed stack, clean structure and independent quality checks; skip unrelated design."),
-    "inspector": ("review", "Audit an existing project independently for security, accessibility, SEO, functionality, performance and code quality; do not edit without authorization."),
+    "picasso": ("design", "Create original research-led art direction, portable creative prompts, responsive prototypes or scoped Live refinement; stop before production implementation."),
+    "macgyver": ("dev", "Implement approved prototypes or requirements with a confirmed stack, visual fidelity, clean structure and independent quality checks; skip unrelated design."),
+    "inspector": ("review", "Audit actual builds independently for prototype fidelity, security, accessibility, SEO, functionality, performance and code quality; do not edit without authorization."),
     "librarian": ("librarian", "Resolve, inspect and update BrainWhisk skill dependencies; perform dependency maintenance only."),
     "timekeeper": ("timekeeper", "Inspect run budgets, progress, checkpoints and efficiency; do not start an unrelated workflow."),
     "ringleader": ("full", "Coordinate an end-to-end BrainWhisk project with research, design approval, engineering and quality gates."),

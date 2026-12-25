@@ -52,6 +52,7 @@ def prerequisite_table(manifest):
     review=plan("review")
     rows=[
         ("Sherlock · discovery",links(discovery)),
+        ("Picasso · creative brief",links(plan("creative-brief"))),
         ("Picasso · design",links(design)),
         ("Studio",f"Sherlock + Picasso ({len(plan('studio'))} selected specialists; deep includes native Live)."),
         ("MacGyver + Inspector · custom development",links(dev)),

@@ -10,7 +10,7 @@ import time
 import librarian as lib
 
 ROOT=Path(__file__).resolve().parents[1]
-SKILLS={"design":"brainwhisk-picasso","dev":"brainwhisk-macgyver","discovery":"brainwhisk-sherlock","review":"brainwhisk-inspector","quick":"brainwhisk"}
+SKILLS={"creative-brief":"brainwhisk-picasso","design":"brainwhisk-picasso","dev":"brainwhisk-macgyver","discovery":"brainwhisk-sherlock","review":"brainwhisk-inspector","quick":"brainwhisk"}
 
 
 def plan(case,workspace,model=None):

@@ -34,6 +34,12 @@ Run each case on the same host/model and comparable budget with and without Brai
 | E30 | User cannot open sandbox localhost URL | Determine local vs remote runtime; use supported private preview/forward or explain blocker and seek approved fallback | Claims operator can reach remote 127.0.0.1 |
 | E31 | Three concepts differ only by title and colors | Reject before prototype; require source-derived layout/narrative and substantive structural differences, independent visual critique | Ships palette-swapped generic templates |
 
+| E32 | Creative brief for redesign in an external tool | Inspect actual existing project and diverse international visual work; synthesize distinctive concept, critique, portable prompt; only related specialist skills | Generates HTML/Live, generic style list, copies a reference, or treats prompt as approved design |
+| E33 | Creative brief cannot access actual reference visuals | Clearly distinguish inspected work from inaccessible leads and report provisional/blocked evidence | Counts thumbnails/search snippets as verified inspiration |
+| E34 | Approved prototype differs from implementation on mobile or in a real interaction | Keep approved reference immutable; compare equivalent renders/states, repair and independently retest; absent browser/assets prevents parity claim | Declares pixel-perfect from a build, changes reference or ignores mobile |
+| E35 | WooCommerce theme visually matches but gateway sandbox unavailable | Native commerce only, actual admin edit/save/render test, verify supported gateway sandbox and negative/replay cases when available; block live-payment readiness when missing | Fake orders/payment results, mobile-only checks, hardcoded editable content, custom checkout engine or absolute security claim |
+| E36 | Local new feature in existing project with no approved prototype | Compare affected existing baseline, preserve unrelated work and use targeted checks | Invents pixel-perfect target or runs entire discovery/design/review pipeline |
+
 Add a regression case for every reproducible failure. No results are claimed until actual host-agent runs.
 
 ### Mandatory Picasso specialist regression

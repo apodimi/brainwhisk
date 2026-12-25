@@ -22,9 +22,9 @@ Normal execution is lightweight: use the actual installed specialists selected b
 Choose the smallest route from the core skill. Use the existing registry and the relevant Directors, not a rigid one-size-fits-all pipeline.
 
 - **Sherlock** turns a short brief into sourced business context, market/search findings, content priorities and critical tasks.
-- **Picasso** uses discovery and global visual inspiration to design genuinely distinct, creative, usable prototypes. Deep selects the existing motion/variant specialists and native Impeccable Live. User chooses a direction before production.
-- **MacGyver** builds approved designs or existing requirements in the confirmed stack, with minimal architecture and real tests.
-- **Inspector** checks the actual build independently and sends material defects back to the responsible Director.
+- **Picasso** uses discovery and global visual inspiration to design genuinely distinct, creative, usable prototypes. Deep selects the existing motion/variant specialists and native Impeccable Live. Creative-brief mode instead delivers an evidence-led original art direction and portable design-tool prompt, without prototype/Live. Refine uses only the existing design. User chooses an actual rendered design before production.
+- **MacGyver** builds approved designs or existing requirements in the confirmed stack, with minimal architecture, immutable approved-prototype comparison when available, real CMS editing and functional/security tests as applicable.
+- **Inspector** checks the actual build independently against the approved design and requirements and sends material defects back to the responsible Director.
 - **Librarian** selects/validates installed dependencies; **Timekeeper** limits redundant work and preserves context. Neither needs a separate stage on every request.
 
 Run independent market/search, visual investigation and frozen-build audit tasks in parallel when supported. Assign distinct questions; parent synthesizes and owns writes. Use the current project's actual state, no invented delegation. Work sequentially where delegation is unavailable.

@@ -49,6 +49,7 @@ def event(run, action, **data):
 
 
 def build_plan(manifest, mode, stack, depth, features):
+    demand(mode != "creative-brief","Creative brief is lightweight; use $brainwhisk-picasso directly (no tracked prototype run)")
     plan=lib.make_plan(manifest,mode,stack,depth,features)
     demand(plan["stages"],"This mode is maintenance-only; use the relevant Director directly")
     return plan

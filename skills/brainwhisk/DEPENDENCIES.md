@@ -15,9 +15,10 @@ For normal read-only skill selection/inspection without starting a run:
 ```sh
 python3 tools/librarian.py --project /path/to/project check --mode studio
 python3 tools/librarian.py --project /path/to/project plan --mode design
+python3 tools/librarian.py --project /path/to/project plan --mode creative-brief
 ```
 
-Use `--scope project` before `check` only for an authorized project installation. The report lists targeted standard install commands for missing/unverified Git skills and native setup requirements for external providers. There are no downloads or writes to skill directories. The project runner saves private evidence only under `.brainwhisk-runtime/state/`. Dependency validation may succeed with no network; live research and rendering must still pass their real evidence gates.
+The creative-brief profile selects only relevant research/UX/concept specialists (optional `--feature motion` for motion direction); it does not select Impeccable or prototype/production stages. Invoke Picasso directly for that lightweight workflow. Use `--scope project` before `check` only for an authorized project installation. The report lists targeted standard install commands for missing/unverified Git skills and native setup requirements for external providers. There are no downloads or writes to skill directories. The project runner saves private evidence only under `.brainwhisk-runtime/state/`. Dependency validation may succeed with no network; live research and rendering must still pass their real evidence gates.
 
 | Status | Meaning |
 | --- | --- |

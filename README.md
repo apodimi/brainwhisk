@@ -62,6 +62,7 @@ First install the 40 ordinary specialist skills and native Impeccable (step 2), 
 | Default deep route | Required specialist skills |
 | --- | --- |
 | Sherlock · discovery | [interview-me](https://github.com/addyosmani/agent-skills), [product-marketing](https://github.com/coreyhaines31/marketingskills), [customer-research](https://github.com/coreyhaines31/marketingskills), [competitor-profiling](https://github.com/coreyhaines31/marketingskills), [seo-audit](https://github.com/coreyhaines31/marketingskills), [ai-seo](https://github.com/coreyhaines31/marketingskills), [content-strategy](https://github.com/coreyhaines31/marketingskills) |
+| Picasso · creative brief | [emil-ui-research (ui-research)](https://github.com/emilkowalski/skills), [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), [product-marketing](https://github.com/coreyhaines31/marketingskills), [content-strategy](https://github.com/coreyhaines31/marketingskills), [idea-refine](https://github.com/addyosmani/agent-skills), [taste (design-taste-frontend)](https://github.com/Leonxlnx/taste-skill) |
 | Picasso · design | [emil-ui-research (ui-research)](https://github.com/emilkowalski/skills), [impeccable (native)](https://github.com/pbakaus/impeccable), [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), [product-marketing](https://github.com/coreyhaines31/marketingskills), [content-strategy](https://github.com/coreyhaines31/marketingskills), [idea-refine](https://github.com/addyosmani/agent-skills), [taste (design-taste-frontend)](https://github.com/Leonxlnx/taste-skill), [emil-find-animation-opportunities (find-animation-opportunities)](https://github.com/emilkowalski/skills), [emil-design-eng](https://github.com/emilkowalski/skills), [frontend-design](https://github.com/anthropics/skills), [emil-prototype (prototype)](https://github.com/emilkowalski/skills), [emil-review-animations (review-animations)](https://github.com/emilkowalski/skills), [playwright](https://github.com/openai/skills), [web-design-guidelines](https://github.com/vercel-labs/agent-skills) |
 | Studio | Sherlock + Picasso (19 selected specialists; deep includes native Live). |
 | MacGyver + Inspector · custom development | [spec-driven-development](https://github.com/addyosmani/agent-skills), [source-driven-development](https://github.com/addyosmani/agent-skills), [planning-and-task-breakdown](https://github.com/addyosmani/agent-skills), [test-driven-development](https://github.com/addyosmani/agent-skills), [code-simplification](https://github.com/addyosmani/agent-skills), [seo](https://github.com/addyosmani/web-quality-skills), [security-and-hardening](https://github.com/addyosmani/agent-skills), [code-review-and-quality](https://github.com/addyosmani/agent-skills), [playwright](https://github.com/openai/skills), [emil-break-ui (break-ui)](https://github.com/emilkowalski/skills), [accessibility-engineering](https://github.com/addyosmani/agent-skills), [web-design-guidelines](https://github.com/vercel-labs/agent-skills), [web-quality-audit](https://github.com/addyosmani/web-quality-skills) |
@@ -136,7 +137,7 @@ That's it. Open Codex in your project and invoke a Director. You do not need Fin
 
 **No BrainWhisk cache, duplicate downloads, manual prepare command or mandatory runner.** BrainWhisk selects actual installed specialists, verifies their identity once per relevant phase, and lets their native instructions do the work. Real research, design, tests and user decisions flow through ordinary project artifacts and a concise handoff. No per-stage JSON or leases unless you explicitly request tracked mode.
 
-For Picasso, native Impeccable still needs the actual runtime and Live verification as described in [native prerequisite installation](skills/brainwhisk/DEPENDENCIES.md#native-impeccable-prerequisite). An installed Markdown skill alone is not Live. Use already verified native installations; do not reinstall them merely to start a new project.
+For Picasso's full deep design or explicit Live refinement, native Impeccable still needs the actual runtime and Live verification as described in [native prerequisite installation](skills/brainwhisk/DEPENDENCIES.md#native-impeccable-prerequisite). An installed Markdown skill alone is not Live. Use already verified native installations; do not reinstall them merely to start a new project.
 
 Use the existing installation's update mechanism periodically:
 
@@ -164,7 +165,7 @@ Create original design directions and stop at design approval.
 | `$brainwhisk` | Select the smallest appropriate workflow |
 | `$brainwhisk-ringleader` | Discovery → design → implementation → QA; Studio stops at design approval |
 | `$brainwhisk-sherlock` | Research only |
-| `$brainwhisk-picasso` | Design and prototype only |
+| `$brainwhisk-picasso` | Creative brief / external design prompt, full design, or scoped refinement |
 | `$brainwhisk-macgyver` | Development and QA, no unrelated design |
 | `$brainwhisk-inspector` | Independent review |
 | `$brainwhisk-librarian` | Dependency/provider review and maintenance |
@@ -201,9 +202,9 @@ Tell the Director to use explicitly authorized project scope (the read-only chec
 | --- | --- | --- |
 | 🎪 **Ringleader** | Orchestration, prioritization and handoffs | Project plan, decisions, acceptance criteria |
 | 🔎 **Sherlock** | Discovery, competitors and user needs | Evidence, opportunities, research notes |
-| 🎨 **Picasso** | Creative direction, UI/UX and visual synthesis | Design directions, rationale, tokens and interaction guidance |
-| 🛠️ **MacGyver** | Implementation and integration | Working changes, technical decisions and tests |
-| 🕵️ **Inspector** | Functional, visual and accessibility review | Findings, severity, verification evidence |
+| 🎨 **Picasso** | Creative direction, UI/UX and visual synthesis | Research-led creative brief / portable prompt, or prototypes and design handoff |
+| 🛠️ **MacGyver** | Prototype-led implementation and integration | Working changes, visual comparison evidence, editable content and tests |
+| 🕵️ **Inspector** | Independent visual fidelity, functional, accessibility and security review | Findings, severity, verification evidence |
 | 📚 **Librarian** | Skill and tool discovery | Capability inventory, compatibility and license notes |
 | ⏱️ **Timekeeper** | Cost, time and iteration control | Budget decisions and stopping criteria |
 
@@ -217,10 +218,10 @@ The full project workflow, from research to verified delivery. Each Director can
 flowchart TD
     R["🧠 <b>Ringleader</b><br/>Master Orchestrator"]
     S["🔎 <b>Sherlock — Research Director</b><br/>Market · Competitors · SEO · Strategy"]
-    P["🎨 <b>Picasso — Design Director</b><br/>Deep research · Art direction · Artboards · Prototypes · Critique"]
+    P["🎨 <b>Picasso — Design Director</b><br/>Deep research · Creative brief / Design · Prototypes · Critique"]
     A["✓ <b>Human design approval</b>"]
-    M["🛠️ <b>MacGyver — Engineering Director</b><br/>Architecture · Development · Clean code<br/><br/>WordPress · WooCommerce · Payload · React · Custom"]
-    I["🕵️ <b>Inspector — Quality Director</b><br/>Security · SEO · Accessibility · Testing · Performance"]
+    M["🛠️ <b>MacGyver — Engineering Director</b><br/>Approved prototype fidelity · Development · Clean code<br/><br/>WordPress · WooCommerce · Payload · React · Custom"]
+    I["🕵️ <b>Inspector — Quality Director</b><br/>Visual parity · Security · SEO · Accessibility · Testing · Performance"]
 
     R --> S --> P --> A --> M --> I
 
@@ -256,8 +257,8 @@ This diagram represents the logical workflow, not a running multi-agent service.
 | Discover | Understand business goals, audience, constraints and existing stack | Acceptance criteria are clear |
 | Explore | Find relevant references and competitor patterns | Evidence and limitations recorded |
 | Direct | Compare meaningful creative directions and recommend one | Direction fits the brand and operator explicitly approves before production build |
-| Build | Implement using appropriate existing skills and libraries | Working result available for inspection |
-| Review | Check actual output, behavior and accessibility | Material defects fixed or disclosed |
+| Build | Implement using existing skills and libraries; compare against approved prototype where available | Working result with visual and functional evidence |
+| Review | Independently check actual output, visual fidelity, behavior, security and accessibility | Material defects fixed and retested, or readiness explicitly blocked/conditional |
 | Deliver | Summarize changes, evidence and outstanding issues | Operator can understand and reproduce the outcome |
 
 The orchestrator adapts to scope. A typo or a local Live change should not trigger a discovery pipeline. For substantial work run independent market/search, visual investigation and frozen-build audits in parallel when supported; the parent owns synthesis and code writes. Reuse earlier decisions and evidence whenever they still apply.
@@ -273,6 +274,27 @@ Picasso is a **Creative Director**, not a component catalog. Deep design uses th
 5. Compare/refine through actual native Impeccable Live and obtain explicit human selection before production implementation. Preserve the creative direction while fixing defects; do not redo valid research because one section needs refinement.
 
 [Art direction](skills/brainwhisk/ART_DIRECTION.md), [design vocabulary and reading list](skills/brainwhisk/DESIGN_VOCABULARY.md), and [experience architecture](skills/brainwhisk/EXPERIENCE_CONTRACT.md) are on-demand reference guides. Picasso interprets everyday taste cues as concrete visual and UX decisions, rather than selecting a preset aesthetic. The curated reading list helps resolve specific design questions; it is not a new dependency, compulsory research pass or substitute for real specialist skills. The normal workflow remains concise.
+
+### Picasso: three ways to work
+
+| Mode | What happens | Output / stopping point |
+| --- | --- | --- |
+| **Creative brief** | Deep international visual and business/UX research, original concept synthesis, critical review | One self-contained, ready-to-paste design prompt for Gemini, Stitch, OpenDesign or another requested tool; no HTML, Live or deployment |
+| **Design** (default) | Full existing research, artboards, prototypes, critique, native Live when selected | Rendered directions and explicit user selection |
+| **Refine / Live-only** | Continue the existing prototype or targeted change; no duplicated discovery | Scoped revision and affected-task verification |
+
+For example, open Codex in an existing project:
+
+```text
+$brainwhisk-picasso Create a creative brief for redesigning this existing project.
+Deeply research international references beyond direct competitors.
+Develop an original art direction and a ready-to-paste prompt for Gemini.
+Do not implement the redesign or start Live.
+```
+
+Picasso investigates the actual project, learns from excellent observed design across industries and creative disciplines, and explains how individual visual principles can be combined into a distinctive brand-specific idea. It critiques that idea for originality and real business/UX usefulness before creating the prompt. No fixed aesthetic, vague style-word stacking, copied layout, mandatory research quota or lengthy interview. The handoff includes concrete composition, imagery, typography, interaction, content, responsive views and useful source links, not just instructions to “make it premium.” Copy the prompt into the design tool and supply any permitted reference assets separately if needed. That tool's result must still be reviewed: a prompt is not an approved prototype.
+
+The creative-brief route uses a subset of the existing installed specialists, **not** Impeccable or the implementation skills. The existing read-only Librarian `plan`/`check` accepts `--mode creative-brief --depth deep` (optional `--feature motion` for motion direction). Normal invocation is just the skill, with no additional command. See the [creative brief guide](skills/brainwhisk/CREATIVE_BRIEF.md). A blocked source or missing capability is reported, not invented.
 
 ### Impeccable Live: native, not a second editor
 
@@ -292,7 +314,7 @@ For a new design-only project needing market context, select Studio. Direct Pica
 
 ### Optional tracked/audit mode
 
-For a high-accountability task, explicitly request **tracked mode**. This retains the previous runner, leases, output schema, per-skill usage files, numeric research coverage, real task evidence, native round-trip evidence, timing, retries, approvals and recovery. See [RUNBOOK.md](skills/brainwhisk/RUNBOOK.md), [DESIGN_GATES.md](skills/brainwhisk/DESIGN_GATES.md) and [RESEARCH.md](skills/brainwhisk/RESEARCH.md). For tracked runs created before the Live-only registry revision, keep the previous BrainWhisk revision until the run ends; do not silently migrate the frozen plan. Normal work does not need these administrative steps. Both modes use actual browser/functional checks and explicit human approval; no paperwork guarantees creative quality.
+For a high-accountability task, explicitly request **tracked mode**. This retains the previous runner, leases, output schema, per-skill usage files, numeric research coverage, real task evidence, native round-trip evidence, timing, retries, approvals and recovery. See [RUNBOOK.md](skills/brainwhisk/RUNBOOK.md), [DESIGN_GATES.md](skills/brainwhisk/DESIGN_GATES.md) and [RESEARCH.md](skills/brainwhisk/RESEARCH.md). For tracked runs created under an earlier registry revision, keep that exact BrainWhisk revision until the run ends; do not silently migrate the frozen plan. Normal work does not need these administrative steps. Both modes use actual browser/functional checks and explicit human approval; no paperwork guarantees creative quality.
 
 ### Candidate ecosystem
 
@@ -309,6 +331,28 @@ The following are research candidates, not bundled dependencies or verified inte
 | Browser inspection | Host-provided browser or screenshot tooling |
 
 Librarian should verify availability, compatibility, terms and licensing before use. A required specialist or substantive outcome cannot silently be skipped. Use an honest limitation or a narrower operator-approved scope, not a fake success.
+
+## MacGyver: prototype-first development
+
+Once an external or Picasso-generated design is actually approved, hand the complete prototype (HTML/source, assets, relevant states, interactions) to MacGyver. The engineering goal is to preserve that design, not reinterpret it.
+
+```text
+$brainwhisk-macgyver Implement the approved prototype in ./prototype as a custom
+native WooCommerce theme. Preserve the approved design, responsive behavior,
+typography, interactions and assets. Use the existing stack and official docs;
+keep editable content in WordPress admin and use native WooCommerce functionality.
+Compare real browser renders to the prototype and ask Inspector to review.
+Use only gateway sandbox tests and do not deploy.
+```
+
+1. **Baseline:** preserve the approved source unchanged; capture reproducible responsive views, components and real interactions; identify dynamic data and missing assets.
+2. **Implement and compare:** pick the simplest supported architecture using current official stack documentation and the installed specialists. Compare each meaningful slice to the baseline (same relevant browser conditions and fixtures); fix differences rather than redesigning or changing the reference.
+3. **Real features and editability:** verify critical tasks, states, actual CMS admin editing, persistence and rendering. Choose native editorial controls where suitable; no unnecessary page-builder clone.
+4. **Independent delivery gate:** Inspector reviews a frozen build against the reference, tests tasks, accessibility, technical SEO, performance and security, returns material defects for correction and retests. Unverified parity, broken core behavior or missing mandatory security/editability evidence is not an unconditional pass.
+
+For native WooCommerce, the theme owns presentation while WooCommerce owns catalog, cart, checkout, stock, pricing, orders and supported payment integrations. No duplicated commerce engine or custom payment processing; React only when justified, no unnecessary headless architecture. Use official supported gateway integration and sandbox tests, verify order/amount/currency, authenticated payment events, idempotency, failure paths and absence of sensitive card data; review current official security guidance and applicable OWASP/PCI scope. No live charges, absolute security promise or PCI certification from a theme audit. Independent assessment and merchant/provider requirements apply before enabling live payments.
+
+See [prototype fidelity and handoff](skills/brainwhisk/PROTOTYPE_FIDELITY.md). Missing a complete reference, fonts/assets, real browser or payment test environment? Report the exact limitation; do not claim pixel perfection or release readiness. A localized feature without an approved prototype uses the existing baseline and targeted checks instead of all of this. No extra visual-diff framework, service or dependency is required.
 
 ## Example prompts
 
@@ -372,10 +416,12 @@ The benchmark defaults to a plan; `--execute --case hotel-design --confirm-usage
 | Usability | Task completion and interaction clarity |
 | Visual craft | Typography, hierarchy, spacing and composition |
 | Accessibility | Keyboard, focus, contrast and motion |
-| Engineering | Maintainability, functionality and regression tests |
+| Engineering | Maintainability, real functionality, regression tests and CMS editability where applicable |
+| Prototype fidelity | Comparable desktop/mobile renders and interactions against approved reference |
+| Creative brief | Evidence quality, distinct concept, real UX constraints and usability of portable prompt |
 | Efficiency | Elapsed time, effort and human revisions |
 
-No live comparative benchmark results are claimed.
+The creative-brief and prototype-fidelity scenarios are available as benchmark plans (see cases.json); they have not been run as live model comparisons. No live comparative benchmark results are claimed.
 
 ## Security, privacy and permissions
 
